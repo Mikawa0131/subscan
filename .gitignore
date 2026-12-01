@@ -1,0 +1,12 @@
+# Claude Code / エディタのローカル設定
+.claude/
+.vscode/
+
+# OS が作るファイル
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# 書き出したデータ（個人の支払い情報なので公開しない）
+subscriptions-*.json
+*.ics
