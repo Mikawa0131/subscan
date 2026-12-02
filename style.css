@@ -721,6 +721,26 @@ html.locked .lock-screen[hidden] { display: grid !important; } /* 起動直後�
 .sv-mini { display: grid; gap: 4px; margin-bottom: 10px; }
 .sv-mini-head { display: flex; justify-content: space-between; font-size: .88rem; font-variant-numeric: tabular-nums; }
 
+/* ===================== 今日のまとめ ===================== */
+.today-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.today-head .note { margin-top: 4px; }
+.today-progress { display: grid; justify-items: center; gap: 2px; }
+.focus-ring.small { width: 72px; height: 72px; }
+.focus-ring.small .focus-time { font-size: 1rem; }
+.timeline { list-style: none; margin: 0; padding: 0 0 0 4px; display: grid; gap: 0; border-left: 2px solid var(--border); }
+.timeline li { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: center; padding: 8px 10px; position: relative; }
+.timeline li::before { content: ''; position: absolute; left: -7px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); }
+.timeline li.past { opacity: .5; }
+.timeline li.late .tl-time { color: var(--warn); font-weight: 700; }
+.timeline li.tl-now { padding: 2px 10px; }
+.timeline li.tl-now::before { background: var(--warn); }
+.timeline li.tl-now .tl-time, .timeline li.tl-now .tl-body { color: var(--warn); font-size: .78rem; font-weight: 700; }
+.timeline li.empty { display: block; color: var(--muted); }
+.timeline li.empty::before { display: none; }
+.tl-time { font-size: .85rem; color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+#td-habits { margin-top: 10px; }
+#td-info li[data-go] { cursor: pointer; }
+
 /* ===================== データの整理 ===================== */
 .cl-usage { display: grid; gap: 6px; }
 .cl-total { font-size: .88rem; }

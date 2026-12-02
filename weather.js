@@ -139,5 +139,17 @@
     if (!$('#wx-form').hidden) $('#wx-form').elements.city.focus();
   });
 
-  Pages.weather = { render: () => load(false), refresh: () => load(true) };
+  Pages.weather = {
+    render: () => load(false),
+    refresh: () => load(true),
+    // 今日の天気をひとことで（取得済みのデータから。なければ null）
+    brief: () => {
+      const ui = getUI();
+      const c = ui.wxCache;
+      if (!ui.wxLoc || !c || c.key !== `${ui.wxLoc.lat},${ui.wxLoc.lon}`) return null;
+      const d = c.data;
+      const [icon, text] = wx(d.current.weather_code);
+      return { icon, text, place: ui.wxLoc.name, temp: Math.round(d.current.temperature_2m), hi: Math.round(d.daily.temperature_2m_max[0]), lo: Math.round(d.daily.temperature_2m_min[0]), rain: d.daily.precipitation_probability_max[0], hints: hints(d) };
+    },
+  };
 })();

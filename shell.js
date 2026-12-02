@@ -4,7 +4,7 @@
 (() => {
   // 下のタブ（グループ）と、その中のサブページ。まだ無いページは自動的に除く
   const GROUPS = {
-    home: [['home', '🏠 ホーム']],
+    home: [['home', '🏠 ホーム'], ['today', '📋 今日のまとめ']],
     events: [['events', '📅 カレンダー'], ['anniv', '🎂 記念日'], ['expiry', '⏳ 期限']],
     todo: [['todo', '✅ ToDo'], ['chores', '🧹 家事・お手入れ']],
     habits: [['habits', '🔥 習慣'], ['health', '🩺 体調・気分'], ['meds', '💊 お薬']],

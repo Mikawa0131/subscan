@@ -163,6 +163,30 @@
       </div>
     </section>
 
+    <!-- ===================== 今日のまとめ ===================== -->
+    <section class="page" data-page="today" hidden>
+      <section class="panel today-head">
+        <div>
+          <h2 class="page-title" id="td-date">—</h2>
+          <p class="note" id="td-weather"></p>
+        </div>
+        <div class="today-progress" id="td-progress"></div>
+      </section>
+      <section class="panel">
+        <h2>⏰ 時間の決まっていること</h2>
+        <ul id="td-timeline" class="timeline"></ul>
+      </section>
+      <section class="panel">
+        <h2>✅ 今日やること</h2>
+        <ul id="td-tasks" class="check-list big"></ul>
+        <div id="td-habits" class="habit-chips"></div>
+      </section>
+      <section class="panel">
+        <h2>📌 今日のお知らせ</h2>
+        <ul id="td-info" class="date-list compact"></ul>
+      </section>
+    </section>
+
     <!-- ===================== 予定 ===================== -->
     <section class="page" data-page="events" hidden>
       <div class="page-head">
@@ -1258,6 +1282,7 @@
   <script src="sync.js"></script>
   <script src="nlp.js"></script>
   <script src="search.js"></script>
+  <script src="today.js"></script>
   <script src="features.js"></script>
   <script src="cleanup.js"></script>
   <script src="photos.js"></script>

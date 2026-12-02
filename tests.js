@@ -205,6 +205,23 @@
     ok(!$('#tabbar [data-page="budget"]').hidden, '元に戻りません');
   });
 
+  await t('今日のまとめ', '予定・ToDoが1画面に時刻順で並び、チェックで完了できる', async () => {
+    Pages.events.add({ title: 'テスト：朝の会議', date: T(), time: '09:00' });
+    Pages.events.add({ title: 'テスト：夜の約束', date: T(), time: '20:30' });
+    const todo = Pages.todo.addFull({ title: 'テスト：今日の用事', due: T() });
+    Pages.show('today');
+    const times = [...$('#td-timeline').querySelectorAll('.tl-item .tl-time')].map((x) => x.textContent.trim()).filter((x) => x !== '終日');
+    eq([...times].sort(), times, '時刻順になっていません：');
+    ok($('#td-timeline').textContent.includes('朝の会議') && $('#td-timeline').textContent.includes('夜の約束'), '予定が出ていません');
+    const tick = $(`#td-tasks [data-todo="${todo.id}"] .tick`);
+    ok(tick, 'ToDoが出ていません');
+    tick.checked = true;
+    tick.dispatchEvent(new Event('change', { bubbles: true }));
+    await wait(300);
+    ok(Pages.todo.all().find((x) => x.id === todo.id).done, 'チェックしても完了になりません');
+    Pages.show('home');
+  });
+
   // ---------- 使いやすさ（読み上げ・キーボード） ----------
   // 名前のないボタン・入力欄は、画面読み上げで「ボタン」としか読まれないので見つける
   const nameOf = (el) => (el.getAttribute('aria-label') || el.getAttribute('title') || el.textContent || '').trim();
