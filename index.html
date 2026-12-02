@@ -992,6 +992,8 @@
               </select>
             </label>
             <label class="check"><input type="checkbox" name="high" /> 重要</label>
+            <label>プロジェクト<input name="project" list="td-projects" maxlength="30" placeholder="引っ越し準備 など" style="width:150px" /></label>
+            <datalist id="td-projects"></datalist>
             <span class="spacer"></span>
             <button type="button" id="td-cancel" class="ghost" hidden>編集をやめる</button>
             <button class="primary" id="td-submit">追加</button>
@@ -1005,7 +1007,11 @@
           <button role="tab" data-f="all">すべて</button>
           <button role="tab" data-f="done">完了</button>
         </div>
-        <button id="td-clear" class="ghost" hidden>完了したものを削除</button>
+        <div class="actions">
+          <select id="td-project-filter" aria-label="プロジェクトで絞り込み" hidden></select>
+          <button id="td-template" class="ghost">📋 ひな形から作る</button>
+          <button id="td-clear" class="ghost" hidden>完了したものを削除</button>
+        </div>
       </div>
       <section class="panel">
         <ul id="td-list" class="check-list big"></ul>
@@ -1100,6 +1106,10 @@
         <form id="hb-form" class="inline-add">
           <input name="emoji" class="emoji-input" maxlength="4" placeholder="🏃" aria-label="絵文字" />
           <input name="name" aria-label="新しい習慣の名前" placeholder="新しい習慣（例：ストレッチ、読書10分）" maxlength="40" autocomplete="off" required />
+          <select name="freq" aria-label="頻度" style="max-width:110px">
+            <option value="0">毎日</option><option value="1">週1回</option><option value="2">週2回</option><option value="3">週3回</option>
+            <option value="4">週4回</option><option value="5">週5回</option><option value="6">週6回</option>
+          </select>
           <button class="primary">追加</button>
         </form>
       </section>
@@ -1272,6 +1282,21 @@
         <span class="spacer"></span>
         <button type="button" id="rc-cancel" class="ghost">キャンセル</button>
         <button type="submit" class="primary">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-template">
+    <form id="tp-form" class="dlg-form" method="dialog">
+      <h2>ひな形からやることを作る</h2>
+      <p class="note">引っ越しや入学など、やることが多いイベントのチェックリストを、日付つきのToDo（プロジェクト）としてまとめて作ります。あとから自由に直せます。</p>
+      <div class="tp-picks" id="tp-picks" role="radiogroup" aria-label="ひな形"></div>
+      <label id="tp-date-label">基準の日<input name="date" type="date" required /></label>
+      <ul id="tp-preview" class="date-list compact tp-preview"></ul>
+      <div class="dlg-actions">
+        <span class="spacer"></span>
+        <button type="button" id="tp-cancel" class="ghost">キャンセル</button>
+        <button class="primary" id="tp-ok">作る</button>
       </div>
     </form>
   </dialog>
@@ -1477,6 +1502,7 @@
   <script src="cards.js"></script>
   <script src="goals.js"></script>
   <script src="chores.js"></script>
+  <script src="templates.js"></script>
   <script src="trips.js"></script>
   <script src="family.js"></script>
   <script src="shopping.js"></script>

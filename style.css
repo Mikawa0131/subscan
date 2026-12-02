@@ -770,6 +770,18 @@ html.locked .lock-screen[hidden] { display: grid !important; } /* 起動直後�
 #td-habits { margin-top: 10px; }
 #td-info li[data-go] { cursor: pointer; }
 
+/* ===================== 小さなタスク・ひな形 ===================== */
+.sub-toggle { font-size: .72rem; padding: 1px 8px; margin: 0; }
+.check-list li .subs { grid-column: 1 / -1; list-style: none; margin: 4px 0 0 28px; padding: 0; display: grid; gap: 2px; }
+.subs li { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; padding: 4px 6px; background: var(--surface); border-radius: 6px; }
+.subs li.done .td-title { text-decoration: line-through; color: var(--muted); }
+.subs li.sub-add { display: block; background: none; padding: 2px 0; }
+.sub-tick { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
+.tp-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.tp-picks .feature-pick input { position: absolute; opacity: 0; }
+.tp-preview { max-height: 260px; overflow: auto; }
+#dlg-template { width: min(620px, calc(100vw - 24px)); }
+
 /* ===================== カテゴリ別の予算 ===================== */
 .cat-budget-head { margin-top: 14px; }
 .cat-budget-head h3 { margin: 0; font-size: .92rem; }

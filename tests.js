@@ -255,6 +255,36 @@
     ok(text.startsWith('🛒 買い物リスト') && text.includes('・テスト共有たまご'), text);
     ok(typeof shareText === 'function', '共有の関数がありません');
   });
+  await t('ToDo', '小さなタスクとプロジェクト', async () => {
+    const todo = Pages.todo.addFull({ title: 'テスト：大掃除', due: T(), project: 'テストPJ' });
+    Pages.todo.addSub(todo.id, '窓');
+    Pages.todo.addSub(todo.id, '換気扇');
+    eq(todo.subs.map((s) => s.text), ['窓', '換気扇']);
+    ok(Pages.todo.projects().includes('テストPJ'), 'プロジェクトが一覧に出ません');
+    Pages.show('todo');
+    $(`#td-list li[data-id="${todo.id}"] [data-expand]`).click();
+    ok($(`#td-list li[data-id="${todo.id}"] .subs`), '小さなタスクが開きません');
+    $(`#td-list li[data-id="${todo.id}"] .sub-tick`).click();
+    eq(todo.subs[0].done, true);
+  });
+  await t('ひな形', '引っ越しのひな形から、日付つきのやることがまとめてできる', () => {
+    const tp = Pages.templates.all.find((x) => x.id === 'move');
+    const base = plus(30);
+    const made = Pages.todo.createFromTemplate('📦 テスト引っ越し', base, tp.items);
+    eq(made.length, tp.items.length);
+    const last = made.find((x) => x.title.startsWith('転入届'));
+    eq(last.due, toISO(addDays(parseDate(base), 14)));
+    ok(made.some((x) => x.subs.length > 0), '小さなタスクが入っていません');
+  });
+  await t('習慣', '週3回の習慣：今週の回数と、達成した週の連続', () => {
+    const h = Pages.habits.add({ name: 'テスト：ジム', week: 3 });
+    const mon = addDays(today(), -((today().getDay() + 6) % 7));
+    // 先週と先々週に3回ずつ
+    for (const w of [-7, -14]) for (const d of [0, 2, 4]) Pages.habits.toggle(h.id, toISO(addDays(mon, w + d)));
+    eq(Pages.habits.streak(h.id), 2, '連続週：');
+    const item = Pages.habits.list().find((x) => x.id === h.id);
+    eq([item.week, item.weekCount], [3, 0]);
+  });
   await t('体調', '気分を記録できる', () => { Pages.health.setMood(4); eq(Pages.health.day(T()).mood, 4); });
   await t('レベル', '記録すると経験値がたまる', () => ok(Pages.game.stats().xp > 0, '経験値が0のまま'));
   await t('機能選択', '初期状態ではすべての機能が使える', () => eq(['events', 'habits', 'budget', 'shop', 'notes'].map((g) => Pages.features.enabled(g)), [true, true, true, true, true]));

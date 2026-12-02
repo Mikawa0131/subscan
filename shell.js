@@ -194,7 +194,7 @@
     $('#home-habits').innerHTML = habits.length
       ? habits.map((h) => `
         <button class="chip ${h.doneToday ? 'on' : ''}" data-id="${h.id}" aria-pressed="${h.doneToday}">
-          <span>${esc(h.emoji || '✨')}</span> ${esc(h.name)}${h.streak ? ` <small>🔥${h.streak}</small>` : ''}
+          <span>${esc(h.emoji || '✨')}</span> ${esc(h.name)}${h.week ? ` <small>今週${h.weekCount}/${h.week}</small>` : h.streak ? ` <small>🔥${h.streak}</small>` : ''}
         </button>`).join('') + `<p class="note">${doneH}/${habits.length} 達成${doneH === habits.length ? ' 🎉 全部できました！' : ''}</p>`
       : '<p class="empty">習慣はまだありません。<a href="#habits">習慣タブ</a>から追加できます。</p>';
 
