@@ -5,12 +5,12 @@
   // 下のタブ（グループ）と、その中のサブページ。まだ無いページは自動的に除く
   const GROUPS = {
     home: [['home', '🏠 ホーム'], ['today', '📋 今日のまとめ']],
-    events: [['events', '📅 カレンダー'], ['anniv', '🎂 記念日'], ['expiry', '⏳ 期限']],
+    events: [['events', '📅 カレンダー'], ['anniv', '🎂 記念日'], ['expiry', '⏳ 期限'], ['trips', '🧳 旅行']],
     todo: [['todo', '✅ ToDo'], ['chores', '🧹 家事・お手入れ']],
     habits: [['habits', '🔥 習慣'], ['health', '🩺 体調・気分'], ['meds', '💊 お薬']],
     budget: [['budget', '📒 家計簿'], ['subs', '💳 支払い'], ['savings', '🎯 貯金'], ['wish', '🛍️ 欲しいもの'], ['split', '🧮 割り勘'], ['points', '🎁 ふるさと納税・ポイント']],
     shop: [['shop', '🛒 買い物リスト'], ['stock', '📦 在庫'], ['recipes', '🍳 レシピ・献立']],
-    notes: [['notes', '📝 メモ'], ['media', '📚 読書・映画'], ['cards', '🃏 単語帳'], ['goals', '🏁 目標']],
+    notes: [['notes', '📝 メモ'], ['media', '📚 読書・映画'], ['cards', '🃏 単語帳'], ['goals', '🏁 目標'], ['family', '👪 家族・ペット']],
   };
   const exists = (p) => !!document.querySelector(`.page[data-page="${p}"]`);
   for (const g of Object.keys(GROUPS)) GROUPS[g] = GROUPS[g].filter(([p]) => exists(p));
@@ -143,6 +143,7 @@
     // もうすぐの記念日（14日以内）・期限（知らせる期間に入ったもの）
     const soon = [
       ...Pages.anniv.soon(14).map(({ e, next, days }) => ({ days, html: `<li data-go="#anniv"><span class="dl-main">🎂 ${esc(Pages.events.titleOf(e, next).replace(/^🎂 /, ''))}</span><span class="dl-when">${fmtDate(parseDate(next))}<small>${days === 0 ? '今日' : `あと${days}日`}</small></span></li>` })),
+      ...Pages.trips.soon(30).map(({ tr, days }) => ({ days, html: `<li data-go="#trips" class="${days <= 3 ? 'soon' : ''}"><span class="dl-main">🧳 ${esc(tr.title)}</span><span class="dl-when">${fmtDate(parseDate(tr.start))}<small>${days === 0 ? '今日から' : `あと${days}日`}</small></span></li>` })),
       ...Pages.points.soon(30).map(({ p, days }) => ({ days, html: `<li data-go="#points" class="${days < 0 ? 'over' : 'soon'}"><span class="dl-main">💳 ${esc(p.name)}${p.amount != null ? ` <span class="note">${Number(p.amount).toLocaleString()}${esc(p.unit)}</span>` : ''}</span><span class="dl-when">${fmtDate(parseDate(p.expiry))}<small>${days < 0 ? `${-days}日過ぎ` : days === 0 ? '今日まで' : `あと${days}日`}</small></span></li>` })),
       ...Pages.expiry.attention().map(({ x, days }) => ({ days, html: `<li data-go="#expiry" class="${days < 0 ? 'over' : 'soon'}"><span class="dl-main">⏳ ${esc(x.name)}</span><span class="dl-when">${fmtDate(parseDate(x.date))}<small>${days < 0 ? `${-days}日過ぎ` : days === 0 ? '今日まで' : `あと${days}日`}</small></span></li>` })),
     ].sort((a, b) => a.days - b.days);

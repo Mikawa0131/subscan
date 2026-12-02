@@ -192,6 +192,22 @@
     const names = Pages.points.soon(30).map((x) => x.p.name);
     ok(names.includes('テスト近いpt') && !names.includes('テスト遠いpt'), names.join(','));
   });
+  await t('旅行', '作るとカレンダーに毎日入り、使った金額は家計簿にも入る', () => {
+    const tr = Pages.trips.create({ title: 'テスト旅行', place: '京都', start: plus(10), end: plus(12), budget: 50000, cal: true });
+    ok(tr, '作れません');
+    eq([plus(10), plus(11), plus(12), plus(13)].map((d) => Pages.events.on(d).some((e) => e.title === '🧳 テスト旅行')), [true, true, true, false]);
+    Pages.budget.addTx({ amount: 3000, category: '趣味・娯楽', memo: '🧳テスト旅行：お昼' });
+    eq(Pages.trips.spent(tr), 3000);
+    ok(Pages.trips.soon(30).some((x) => x.tr.id === tr.id), 'もうすぐの旅行に出ていません');
+  });
+  await t('家族', '誕生日を記念日に入れると、毎年の記念日になる', () => {
+    const y = today().getFullYear();
+    const p = Pages.family.create({ name: 'テストのポチ', kind: 'pet', birthday: `${y - 3}-01-15` }, true);
+    const e = Pages.events.all().find((x) => x.id === p.annivId);
+    ok(e && e.kind === 'anniv' && e.repeat === 'yearly', '記念日になっていません');
+    ok(Pages.events.occursOn(e, `${y + 1}-01-15`), '毎年になっていません');
+    ok(/歳|か月/.test(Pages.family.age(p)), '年齢が出ません');
+  });
   await t('体調', '気分を記録できる', () => { Pages.health.setMood(4); eq(Pages.health.day(T()).mood, 4); });
   await t('レベル', '記録すると経験値がたまる', () => ok(Pages.game.stats().xp > 0, '経験値が0のまま'));
   await t('機能選択', '初期状態ではすべての機能が使える', () => eq(['events', 'habits', 'budget', 'shop', 'notes'].map((g) => Pages.features.enabled(g)), [true, true, true, true, true]));

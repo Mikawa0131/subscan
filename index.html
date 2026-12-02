@@ -836,6 +836,103 @@
       </section>
     </section>
 
+    <!-- ===================== 旅行・お出かけ ===================== -->
+    <section class="page" data-page="trips" hidden>
+      <section class="panel">
+        <div class="list-head">
+          <h2>🧳 旅行・お出かけ</h2>
+          <div class="actions">
+            <select id="tr-select" aria-label="旅行を選ぶ"></select>
+            <button id="tr-new" class="primary">＋ 新しく作る</button>
+          </div>
+        </div>
+        <form id="tr-form" class="stack-form" hidden>
+          <div class="row">
+            <label>名前<input name="title" required maxlength="40" placeholder="京都旅行" /></label>
+            <label>行き先<input name="place" maxlength="40" placeholder="京都" /></label>
+          </div>
+          <div class="row three">
+            <label>出発<input name="start" type="date" required /></label>
+            <label>帰り<input name="end" type="date" required /></label>
+            <label>予算（円）<input name="budget" type="number" min="0" step="1" inputmode="numeric" /></label>
+          </div>
+          <label class="check"><input type="checkbox" name="cal" checked /> 予定（カレンダー）にも入れる</label>
+          <div class="dlg-actions"><button type="button" id="tr-form-cancel" class="ghost">キャンセル</button><span class="spacer"></span><button class="primary">作る</button></div>
+        </form>
+        <p class="empty" id="tr-empty">旅行やお出かけを作ると、持ち物チェックリスト・予算と使った金額・カレンダー・割り勘をまとめて管理できます。</p>
+      </section>
+      <div id="tr-body" class="subview" hidden>
+        <section class="panel">
+          <div class="list-head"><h2 id="tr-title">—</h2><span class="tag" id="tr-when"></span></div>
+          <p class="note" id="tr-info"></p>
+          <div id="tr-budget"></div>
+          <form id="tr-spend" class="inline-add">
+            <input name="memo" aria-label="使ったもの" placeholder="使ったもの（例：お昼ごはん）" maxlength="40" />
+            <input name="amount" aria-label="金額" type="number" min="1" step="1" placeholder="金額" required inputmode="numeric" style="max-width:110px" />
+            <button class="primary">記録</button>
+          </form>
+          <p class="note">ここで記録した支出は、家計簿にも「🧳旅行名」つきで入ります。</p>
+        </section>
+        <section class="panel">
+          <div class="list-head"><h2 id="tr-check-title">持ち物チェック</h2><button id="tr-template" class="ghost mini">よく使う持ち物を追加</button></div>
+          <ul id="tr-checklist" class="check-list"></ul>
+          <form id="tr-check-form" class="inline-add">
+            <input name="text" aria-label="持ち物" placeholder="持ち物・やること（例：カメラ）" maxlength="40" required />
+            <button class="ghost">追加</button>
+          </form>
+        </section>
+        <section class="panel">
+          <label>メモ（宿・交通・行きたい場所など）<textarea id="tr-memo" rows="4"></textarea></label>
+          <div class="actions" style="margin-top:10px">
+            <button id="tr-split" class="ghost">🧮 割り勘を作る</button>
+            <button id="tr-delete" class="danger">この旅行を削除</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ===================== 家族・ペット ===================== -->
+    <section class="page" data-page="family" hidden>
+      <section class="panel">
+        <div class="list-head"><h2>👪 家族・ペット</h2><button id="fm-new" class="primary">＋ 追加</button></div>
+        <div id="fm-list" class="fm-list"></div>
+      </section>
+      <section class="panel" id="fm-editor" hidden>
+        <h2 id="fm-title">プロフィール</h2>
+        <form id="fm-form" class="stack-form">
+          <div class="row three">
+            <label>名前<input name="name" required maxlength="30" autocomplete="off" /></label>
+            <label>種類<select name="kind"><option value="family">家族</option><option value="pet">ペット</option></select></label>
+            <label>誕生日<input name="birthday" type="date" /></label>
+          </div>
+          <label class="check"><input type="checkbox" name="anniv" checked /> 誕生日を「記念日」に入れる（毎年お知らせ）</label>
+          <div class="row three">
+            <label>服のサイズ<input name="clothes" maxlength="20" placeholder="M・120cm" /></label>
+            <label>靴のサイズ<input name="shoes" maxlength="20" placeholder="24.5cm" /></label>
+            <label>血液型<input name="blood" maxlength="10" /></label>
+          </div>
+          <div class="row">
+            <label>アレルギー・苦手なもの<input name="allergy" maxlength="80" placeholder="卵、そば" /></label>
+            <label>かかりつけ（病院・動物病院）<input name="clinic" maxlength="60" /></label>
+          </div>
+          <label>メモ（好きなもの・プレゼントの候補など）<textarea name="memo" rows="3"></textarea></label>
+          <div class="dlg-actions">
+            <button type="button" id="fm-delete" class="danger">削除</button>
+            <span class="spacer"></span>
+            <button type="button" id="fm-cancel" class="ghost">閉じる</button>
+            <button class="primary">保存</button>
+          </div>
+        </form>
+        <h2 style="margin-top:14px">記録（予防接種・通院・身長体重など）</h2>
+        <form id="fm-rec-form" class="inline-add">
+          <input name="date" type="date" aria-label="日付" style="max-width:160px" required />
+          <input name="text" aria-label="記録" placeholder="狂犬病の予防接種、身長 120cm など" maxlength="80" required />
+          <button class="ghost">追加</button>
+        </form>
+        <ul id="fm-records" class="date-list compact"></ul>
+      </section>
+    </section>
+
     <!-- ===================== ToDo ===================== -->
     <section class="page" data-page="todo" hidden>
       <section class="panel focus" id="focus-panel">
@@ -1333,6 +1430,8 @@
   <script src="cards.js"></script>
   <script src="goals.js"></script>
   <script src="chores.js"></script>
+  <script src="trips.js"></script>
+  <script src="family.js"></script>
   <script src="shopping.js"></script>
   <script src="stock.js"></script>
   <script src="recipes.js"></script>

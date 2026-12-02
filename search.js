@@ -31,6 +31,9 @@
     ['🃏', '単語帳で復習', () => go('#cards')],
     ['🏁', '目標', () => go('#goals')],
     ['🧹', '家事・お手入れ', () => go('#chores')],
+    ['🧳', '旅行・お出かけ', () => go('#trips')],
+    ['👪', '家族・ペット', () => go('#family')],
+    ['📋', '今日のまとめ', () => go('#today')],
     ['✅', 'ToDo', () => go('#todo')],
     ['🔥', '習慣', () => go('#habits')],
     ['📒', '家計簿', () => go('#budget')],
@@ -135,6 +138,12 @@
       icon: Pages.media.TYPES[x.type][0], title: x.title, sub: `読書・映画ログ${x.creator ? `・${x.creator}` : ''}${x.rating ? `・${'★'.repeat(x.rating)}` : ''}`,
       run: () => { go('#media'); setTimeout(() => Pages.media.edit(x.id), 50); },
     })), 4);
+    push(Pages.trips.all().filter((x) => hit(x.title, x.place, x.memo)).map((x) => ({
+      icon: '🧳', title: x.title, sub: `旅行・${dLabel(x.start)}〜${dLabel(x.end)}${x.place ? `・${x.place}` : ''}`, run: () => go('#trips'),
+    })), 3);
+    push(Pages.family.all().filter((p) => hit(p.name, p.allergy, p.memo, p.clinic, (p.records || []).map((r) => r.text).join(' '))).map((p) => ({
+      icon: p.kind === 'pet' ? '🐾' : '🙂', title: p.name, sub: `家族・ペット${Pages.family.age(p) ? `・${Pages.family.age(p)}` : ''}${p.allergy ? `・⚠️${p.allergy}` : ''}`, run: () => go('#family'),
+    })), 3);
     push(Pages.chores.all().filter((x) => hit(x.name)).map((x) => ({
       icon: '🧹', title: x.name, sub: `家事・${x.every}日ごと・${Pages.chores.left(x) <= 0 ? 'いまやると良い' : `あと${Pages.chores.left(x)}日`}`, run: () => go('#chores'),
     })), 3);

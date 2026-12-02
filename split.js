@@ -141,5 +141,17 @@
     render();
   });
 
-  Pages.split = { render, settle, all: () => groups };
+  Pages.split = {
+    render,
+    settle,
+    all: () => groups,
+    create: (title, members) => {
+      const g = { id: uid(), title: title || '割り勘', members, pays: [], done: false, created: Date.now() };
+      groups.push(g);
+      curId = g.id;
+      try { localStorage.setItem(CUR_KEY, curId); } catch { /* 無視 */ }
+      save();
+      return g;
+    },
+  };
 })();

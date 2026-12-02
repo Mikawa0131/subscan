@@ -770,6 +770,10 @@ html.locked .lock-screen[hidden] { display: grid !important; } /* 起動直後�
 #td-habits { margin-top: 10px; }
 #td-info li[data-go] { cursor: pointer; }
 
+/* ===================== 家族・ペット ===================== */
+.fm-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.fm-card.editing { border-color: var(--accent); }
+
 /* ===================== データの整理 ===================== */
 .cl-usage { display: grid; gap: 6px; }
 .cl-total { font-size: .88rem; }
