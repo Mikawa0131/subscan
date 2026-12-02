@@ -9,7 +9,7 @@
     'kurashi-expiry-v1': '⏳ 期限', 'kurashi-savings-v1': '🎯 貯金', 'kurashi-health-v1': '🩺 体調', 'kurashi-meds-v1': '💊 お薬',
     'kurashi-wish-v1': '🛍️ 欲しいもの', 'kurashi-split-v1': '🧮 割り勘', 'kurashi-media-v1': '📚 読書・映画', 'kurashi-cards-v1': '🃏 単語帳',
     'kurashi-goals-v1': '🏁 目標', 'kurashi-chores-v1': '🧹 家事', 'kurashi-points-v1': '🎁 ふるさと納税・ポイント',
-    'kurashi-trips-v1': '🧳 旅行', 'kurashi-family-v1': '👪 家族・ペット',
+    'kurashi-trips-v1': '🧳 旅行', 'kurashi-family-v1': '👪 家族・ペット', 'kurashi-emergency-v1': '🆘 もしものとき',
   };
   const fmt = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)}MB` : `${Math.max(1, Math.round(bytes / 1024))}KB`);
 

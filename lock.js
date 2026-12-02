@@ -33,6 +33,7 @@
   function unlock() {
     document.documentElement.classList.remove('locked');
     $('#lock-screen').hidden = true;
+    $('#lock-em-card').hidden = true;
     pin = '';
     fails = 0;
   }

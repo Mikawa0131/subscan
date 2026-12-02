@@ -285,6 +285,36 @@
     const item = Pages.habits.list().find((x) => x.id === h.id);
     eq([item.week, item.weekCount], [3, 0]);
   });
+  await t('予定の取り込み', '.ics の終日・時刻（世界標準時→日本時間）・毎週・二重取り込みなし', async () => {
+    const ics = [
+      'BEGIN:VCALENDAR', 'BEGIN:VEVENT', 'UID:t1@test', 'DTSTART;VALUE=DATE:20270105', 'SUMMARY:テスト終日', 'END:VEVENT',
+      'BEGIN:VEVENT', 'UID:t2@test', 'DTSTART:20270106T010000Z', 'DTEND:20270106T020000Z', 'SUMMARY:テスト会議\\, 定例', 'LOCATION:会議室A', 'END:VEVENT',
+      'BEGIN:VEVENT', 'UID:t3@test', 'DTSTART;TZID=Asia/Tokyo:20270107T190000', 'RRULE:FREQ=WEEKLY;UNTIL=20270228T000000Z', 'SUMMARY:テストヨガ', 'END:VEVENT',
+      'END:VCALENDAR'].join('\r\n');
+    const list = Pages.icsImport.parse(ics);
+    const local = new Date(Date.UTC(2027, 0, 6, 1, 0));
+    const hm = `${String(local.getHours()).padStart(2, '0')}:${String(local.getMinutes()).padStart(2, '0')}`;
+    eq(list.map((x) => [x.title, x.date, x.time, x.repeat]), [['テスト終日', '2027-01-05', '', ''], ['テスト会議, 定例', toISO(local), hm, ''], ['テストヨガ', '2027-01-07', '19:00', 'weekly']]);
+    const file = new File([ics], 'cal.ics');
+    eq(await Pages.icsImport.importFile(file, { confirmFn: () => true }), 3);
+    eq(await Pages.icsImport.importFile(file, { confirmFn: () => true }), 0, '2回目：');
+    ok(Pages.events.on('2027-01-14').some((e) => e.title === 'テストヨガ'), '毎週になっていません');
+  });
+  await t('もしも', '緊急連絡先の読み取りと、お薬の自動表示', () => {
+    eq(Pages.emergency.parseContacts('山田花子,母,090-1234-5678\n佐藤,03-1111-2222'), [{ name: '山田花子', rel: '母', tel: '090-1234-5678' }, { name: '佐藤', rel: '', tel: '03-1111-2222' }]);
+    Pages.emergency.setData({ name: 'テスト太郎', contacts: [{ name: '母', rel: '', tel: '090-0000-0000' }], showOnLock: true });
+    const html = Pages.emergency.cardHTML();
+    ok(html.includes('tel:09000000000') && html.includes('テスト太郎'), '電話のリンクがありません');
+    ok(!$('#lock-emergency').hidden, 'ロック画面のボタンが出ません');
+  });
+  await t('1年のまとめ', '今年の記録が集計される', () => {
+    const s = Pages.yearly.stats(today().getFullYear());
+    ok(s.expense > 0 && s.todo >= 1, `支出 ${s.expense}・ToDo ${s.todo}`);
+    eq(s.byMonth.length, 12);
+    Pages.show('yearly');
+    ok($('#yr-body').textContent.includes('お金'), '画面に出ていません');
+    Pages.show('home');
+  });
   await t('体調', '気分を記録できる', () => { Pages.health.setMood(4); eq(Pages.health.day(T()).mood, 4); });
   await t('レベル', '記録すると経験値がたまる', () => ok(Pages.game.stats().xp > 0, '経験値が0のまま'));
   await t('機能選択', '初期状態ではすべての機能が使える', () => eq(['events', 'habits', 'budget', 'shop', 'notes'].map((g) => Pages.features.enabled(g)), [true, true, true, true, true]));

@@ -29,6 +29,7 @@ const DATA_KEYS = [
   'kurashi-points-v1',   // ふるさと納税・ポイント
   'kurashi-trips-v1',    // 旅行・お出かけ
   'kurashi-family-v1',   // 家族・ペット
+  'kurashi-emergency-v1', // もしものときのカード
 ];
 
 // CSV ファイルとして保存（Excel で文字化けしないよう BOM つき UTF-8）

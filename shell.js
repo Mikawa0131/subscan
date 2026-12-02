@@ -4,13 +4,13 @@
 (() => {
   // 下のタブ（グループ）と、その中のサブページ。まだ無いページは自動的に除く
   const GROUPS = {
-    home: [['home', '🏠 ホーム'], ['today', '📋 今日のまとめ']],
+    home: [['home', '🏠 ホーム'], ['today', '📋 今日のまとめ'], ['yearly', '📖 1年のまとめ']],
     events: [['events', '📅 カレンダー'], ['anniv', '🎂 記念日'], ['expiry', '⏳ 期限'], ['trips', '🧳 旅行']],
     todo: [['todo', '✅ ToDo'], ['chores', '🧹 家事・お手入れ']],
     habits: [['habits', '🔥 習慣'], ['health', '🩺 体調・気分'], ['meds', '💊 お薬']],
     budget: [['budget', '📒 家計簿'], ['subs', '💳 支払い'], ['savings', '🎯 貯金'], ['wish', '🛍️ 欲しいもの'], ['split', '🧮 割り勘'], ['points', '🎁 ふるさと納税・ポイント']],
     shop: [['shop', '🛒 買い物リスト'], ['stock', '📦 在庫'], ['recipes', '🍳 レシピ・献立']],
-    notes: [['notes', '📝 メモ'], ['media', '📚 読書・映画'], ['cards', '🃏 単語帳'], ['goals', '🏁 目標'], ['family', '👪 家族・ペット']],
+    notes: [['notes', '📝 メモ'], ['media', '📚 読書・映画'], ['cards', '🃏 単語帳'], ['goals', '🏁 目標'], ['family', '👪 家族・ペット'], ['emergency', '🆘 もしものとき']],
   };
   const exists = (p) => !!document.querySelector(`.page[data-page="${p}"]`);
   for (const g of Object.keys(GROUPS)) GROUPS[g] = GROUPS[g].filter(([p]) => exists(p));

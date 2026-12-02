@@ -770,6 +770,34 @@ html.locked .lock-screen[hidden] { display: grid !important; } /* 起動直後�
 #td-habits { margin-top: 10px; }
 #td-info li[data-go] { cursor: pointer; }
 
+/* ===================== もしものとき ===================== */
+.em-card { display: grid; gap: 6px; }
+.em-name { font-size: 1.4rem; font-weight: 700; }
+.em-row { display: grid; grid-template-columns: 130px 1fr; gap: 10px; padding: 8px 10px; background: var(--bg); border-radius: 8px; font-size: 1rem; }
+.em-label { color: var(--muted); font-size: .85rem; }
+.em-value { font-weight: 600; display: grid; gap: 4px; overflow-wrap: anywhere; }
+.em-tel { color: var(--accent); text-decoration: none; font-size: 1.05rem; }
+.lock-em { text-align: left; width: 100%; max-height: 50vh; overflow: auto; margin-top: 8px; }
+#lock-emergency { margin-top: 10px; }
+@media (max-width: 760px) { .em-row { grid-template-columns: 1fr; gap: 2px; } }
+
+/* ===================== 1年のまとめ ===================== */
+.yr-body { display: grid; gap: 16px; }
+.yr-chart { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; height: 150px; align-items: end; margin-top: 12px; }
+.yr-col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 2px; }
+.yr-col .bar-v { width: 70%; background: var(--accent); border-radius: 4px 4px 0 0; min-height: 2px; }
+.yr-col .val, .yr-col .lbl { font-size: .68rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.yr-list { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; columns: 2; }
+@media (max-width: 760px) { .yr-list { columns: 1; } }
+/* 印刷するときは、まとめだけを白い紙向けに出す */
+@media print {
+  .topbar, .tabbar, #subnav, .no-print, .toast, .alert, .skip-link { display: none !important; }
+  body { background: #fff; color: #000; padding: 0; }
+  main { max-width: none; padding: 0; }
+  .panel { break-inside: avoid; border-color: #ccc; background: #fff; }
+  :root { --bg: #f3f4f6; --surface: #fff; --text: #000; --muted: #555; --border: #ccc; }
+}
+
 /* ===================== 小さなタスク・ひな形 ===================== */
 .sub-toggle { font-size: .72rem; padding: 1px 8px; margin: 0; }
 .check-list li .subs { grid-column: 1 / -1; list-style: none; margin: 4px 0 0 28px; padding: 0; display: grid; gap: 2px; }

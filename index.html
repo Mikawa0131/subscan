@@ -187,6 +187,19 @@
       </section>
     </section>
 
+    <!-- ===================== 1年のまとめ ===================== -->
+    <section class="page" data-page="yearly" hidden>
+      <div class="page-head no-print">
+        <div class="month-nav">
+          <button id="yr-prev" class="ghost" aria-label="前の年">‹</button>
+          <h2 class="page-title" id="yr-title">—</h2>
+          <button id="yr-next" class="ghost" aria-label="次の年">›</button>
+        </div>
+        <button id="yr-print" class="ghost">🖨️ 印刷・PDFに保存</button>
+      </div>
+      <div id="yr-body" class="yr-body"></div>
+    </section>
+
     <!-- ===================== 予定 ===================== -->
     <section class="page" data-page="events" hidden>
       <div class="page-head">
@@ -195,7 +208,10 @@
           <h2 class="page-title" id="ev-month">—</h2>
           <button id="ev-next" class="ghost" aria-label="次の月">›</button>
         </div>
-        <button id="ev-today" class="ghost">今日</button>
+        <div class="actions">
+          <label class="ghost btn-like" title="Googleカレンダーなどから書き出した .ics ファイルを読み込む">📥 予定を取り込む<input id="ics-file" type="file" accept=".ics,text/calendar" hidden /></label>
+          <button id="ev-today" class="ghost">今日</button>
+        </div>
       </div>
       <div class="grid">
         <section class="panel">
@@ -950,6 +966,36 @@
       </section>
     </section>
 
+    <!-- ===================== もしものとき ===================== -->
+    <section class="page" data-page="emergency" hidden>
+      <section class="panel">
+        <div class="list-head"><h2>🆘 もしものときのカード</h2><button id="em-edit" class="ghost">編集する</button></div>
+        <div id="em-card" class="em-card"></div>
+      </section>
+      <section class="panel" id="em-form-panel" hidden>
+        <form id="em-form" class="stack-form">
+          <div class="row three">
+            <label>名前<input name="name" maxlength="30" /></label>
+            <label>生年月日<input name="birthday" type="date" /></label>
+            <label>血液型<input name="blood" maxlength="10" /></label>
+          </div>
+          <label>緊急連絡先（1行に「名前,続柄,電話番号」）<textarea name="contacts" rows="3" placeholder="山田花子,母,090-1234-5678"></textarea></label>
+          <div class="row">
+            <label>持病・既往歴<input name="conditions" maxlength="120" /></label>
+            <label>アレルギー<input name="allergy" maxlength="120" /></label>
+          </div>
+          <div class="row">
+            <label>かかりつけの病院<input name="clinic" maxlength="80" /></label>
+            <label>保険証などの保管場所<input name="insurance" maxlength="80" placeholder="財布の中、リビングの引き出し など" /></label>
+          </div>
+          <label>そのほか（伝えてほしいこと）<textarea name="memo" rows="2"></textarea></label>
+          <label class="check"><input type="checkbox" name="showOnLock" /> ロック中でも、ロック画面の「🆘」から見られるようにする</label>
+          <p class="note">飲んでいる薬は「お薬」に登録したものを自動で表示します。保険証の番号などは入れないことをおすすめします（ロック中に見せる設定にした場合、誰でも見られるため）。</p>
+          <div class="dlg-actions"><span class="spacer"></span><button type="button" id="em-cancel" class="ghost">やめる</button><button class="primary">保存</button></div>
+        </form>
+      </section>
+    </section>
+
     <!-- ===================== ToDo ===================== -->
     <section class="page" data-page="todo" hidden>
       <section class="panel focus" id="focus-panel">
@@ -1165,6 +1211,8 @@
         <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
         <button data-k="clear" aria-label="全部消す">C</button><button data-k="0">0</button><button data-k="back" aria-label="1文字消す">⌫</button>
       </div>
+      <button id="lock-emergency" class="ghost" hidden>🆘 もしものとき</button>
+      <div id="lock-em-card" class="em-card lock-em" hidden></div>
     </div>
   </div>
 
@@ -1515,6 +1563,9 @@
   <script src="sync.js"></script>
   <script src="nlp.js"></script>
   <script src="search.js"></script>
+  <script src="icsimport.js"></script>
+  <script src="emergency.js"></script>
+  <script src="yearly.js"></script>
   <script src="today.js"></script>
   <script src="features.js"></script>
   <script src="cleanup.js"></script>
