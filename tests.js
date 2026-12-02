@@ -315,6 +315,22 @@
     ok($('#yr-body').textContent.includes('お金'), '画面に出ていません');
     Pages.show('home');
   });
+  await t('バーコード', '初めてのバーコードは名前を覚え、2回目からは自動で在庫が増える', () => {
+    const op = window.prompt;
+    window.prompt = () => 'テストのティッシュ';
+    try { ok(Pages.barcode.handle('4900000000001', 'stock'), '処理されません'); } finally { window.prompt = op; }
+    eq(Pages.stock.find('テストのティッシュ').qty, 1);
+    window.prompt = () => { throw new Error('2回目は名前を聞かないはず'); };
+    try { Pages.barcode.handle('4900000000001', 'stock'); } finally { window.prompt = op; }
+    eq(Pages.stock.find('テストのティッシュ').qty, 2);
+    Pages.barcode.handle('4900000000001', 'shop');
+    ok(Pages.shopping.has('テストのティッシュ'), '買い物リストに入りません');
+  });
+  await t('レシート', '読み取った文字から合計・日付・お店を取り出す', () => {
+    const text = 'スーパーみどり 駅前店\nTEL 03-0000-0000\n2026年12月01日(火) 18:32\n牛乳 ¥238\n食パン ¥178\n小計 ¥416\n(内消費税 ¥30)\n合計 ¥416\nお預り ¥1,000\nお釣り ¥584';
+    eq(Pages.receipt.extract(text), { amount: 416, date: '2026-12-01', store: 'スーパーみどり 駅前店' });
+    eq(Pages.receipt.extract('ローソン\n2026/11/30\nおにぎり 150\nお買上計 ￥１，２８０').amount, 1280);
+  });
   await t('体調', '気分を記録できる', () => { Pages.health.setMood(4); eq(Pages.health.day(T()).mood, 4); });
   await t('レベル', '記録すると経験値がたまる', () => ok(Pages.game.stats().xp > 0, '経験値が0のまま'));
   await t('機能選択', '初期状態ではすべての機能が使える', () => eq(['events', 'habits', 'budget', 'shop', 'notes'].map((g) => Pages.features.enabled(g)), [true, true, true, true, true]));

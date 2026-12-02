@@ -30,6 +30,7 @@ const DATA_KEYS = [
   'kurashi-trips-v1',    // 旅行・お出かけ
   'kurashi-family-v1',   // 家族・ペット
   'kurashi-emergency-v1', // もしものときのカード
+  'kurashi-barcodes-v1', // バーコードと商品名の対応
 ];
 
 // CSV ファイルとして保存（Excel で文字化けしないよう BOM つき UTF-8）

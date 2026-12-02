@@ -423,7 +423,7 @@
             <label>メモ<input name="memo" maxlength="80" placeholder="スーパー、ランチ など" /></label>
             <div class="dlg-actions">
               <button type="button" id="bd-cancel" class="ghost" hidden>編集をやめる</button>
-              <button type="button" id="bd-to-quick" class="ghost" title="今の入力内容を、かんたん記録のボタンにする">ボタンに登録</button>
+              <button type="button" id="bd-to-quick" class="ghost" title="今の入力内容を、かんたん記録のボタンにする">ボタンに登録</button><label class="ghost btn-like" title="レシートの写真から金額・日付・お店を読み取る（試験版）">📷 レシート<input id="rc-photo" type="file" accept="image/*" capture="environment" hidden /></label>
               <span class="spacer"></span>
               <button class="primary" id="bd-submit">追加</button>
             </div>
@@ -1079,7 +1079,7 @@
         <div class="list-head">
           <h2 id="sh-title">買うもの</h2>
           <div class="actions">
-            <button id="sh-share" class="ghost" title="LINEなどで送る">📤 送る</button>
+            <button id="sh-scan" class="ghost" title="バーコードで買い物リストに追加">📷 バーコード</button><button id="sh-share" class="ghost" title="LINEなどで送る">📤 送る</button>
             <button id="sh-record" class="ghost" hidden>チェック済みを家計簿に記録</button>
             <button id="sh-clear" class="ghost" hidden>チェック済みを消す</button>
           </div>
@@ -1115,7 +1115,7 @@
       <section class="panel">
         <div class="list-head">
           <h2 id="st-title">在庫</h2>
-          <button id="st-to-shop" class="ghost" hidden>少ないものを買い物リストへ</button>
+          <div class="actions"><button id="st-scan" class="ghost" title="バーコードで在庫を1つ増やす・登録する">📷 バーコード</button><button id="st-to-shop" class="ghost" hidden>少ないものを買い物リストへ</button></div>
         </div>
         <div id="st-list" class="st-list"></div>
       </section>
@@ -1349,6 +1349,15 @@
     </form>
   </dialog>
 
+  <dialog id="dlg-scan" class="scan-dlg">
+    <div class="dlg-form">
+      <h2 id="scan-title">バーコードを読み取る</h2>
+      <video id="scan-video" playsinline muted aria-label="カメラの映像"></video>
+      <p class="note" id="scan-msg">商品のバーコードをカメラに映してください。</p>
+      <div class="dlg-actions"><span class="spacer"></span><button type="button" id="scan-close" class="primary">閉じる</button></div>
+    </div>
+  </dialog>
+
   <dialog id="dlg-import" class="import-dlg">
     <form id="im-form" class="dlg-form" method="dialog">
       <h2>明細を取り込む</h2>
@@ -1564,6 +1573,8 @@
   <script src="nlp.js"></script>
   <script src="search.js"></script>
   <script src="icsimport.js"></script>
+  <script src="barcode.js"></script>
+  <script src="receipt.js"></script>
   <script src="emergency.js"></script>
   <script src="yearly.js"></script>
   <script src="today.js"></script>

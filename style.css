@@ -770,6 +770,10 @@ html.locked .lock-screen[hidden] { display: grid !important; } /* 起動直後�
 #td-habits { margin-top: 10px; }
 #td-info li[data-go] { cursor: pointer; }
 
+/* ===================== バーコード ===================== */
+.scan-dlg { width: min(520px, calc(100vw - 24px)); }
+#scan-video { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #000; border-radius: 10px; }
+
 /* ===================== もしものとき ===================== */
 .em-card { display: grid; gap: 6px; }
 .em-name { font-size: 1.4rem; font-weight: 700; }
