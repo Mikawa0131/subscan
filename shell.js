@@ -53,6 +53,12 @@
   }
   Pages.refresh = refresh;
   Pages.show = show;
+
+  // 上のバーの高さに合わせて、タブを真下に固定する（文字の大きさを変えても重ならないように）
+  const syncTopbar = () => document.documentElement.style.setProperty('--topbar-h', `${$('.topbar').offsetHeight}px`);
+  syncTopbar();
+  window.addEventListener('resize', syncTopbar);
+  new ResizeObserver(syncTopbar).observe($('.topbar'));
   window.addEventListener('hashchange', () => { show(location.hash.slice(1)); window.scrollTo(0, 0); });
   // ToDoの期限・今日の予定を1日1回通知（支払いの通知と同じ設定）
   const notifyDaily = () => { Pages.todo.notify(); Pages.events.notify(); Pages.anniv.notify(); Pages.expiry.notify(); Pages.meds.notify(); Pages.chores.notify(); Pages.points.notify(); };

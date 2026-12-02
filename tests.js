@@ -412,6 +412,7 @@
     const btn = document.createElement('button');
     btn.className = 'primary';
     btn.textContent = 'test';
+    btn.style.transition = 'none'; // 色の切り替えアニメーションの途中を測らないように
     document.body.append(btn);
     const bad = [];
     for (const theme of ['light', 'dark']) {
