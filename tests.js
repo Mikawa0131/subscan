@@ -252,6 +252,32 @@
     ok(r >= 4.5, `コントラスト ${r.toFixed(2)}:1`);
   });
 
+  await t('使いやすさ', 'どのテーマカラーでも、ボタンの文字が読みやすい（ライト・ダークとも4.5:1以上）', () => {
+    const rgb = (c) => c.match(/\d+/g).slice(0, 3).map(Number);
+    const lum = (c) => { const [r, g, b] = rgb(c).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+    const html = document.documentElement;
+    const keep = { theme: html.dataset.theme, accent: html.dataset.accent };
+    const btn = document.createElement('button');
+    btn.className = 'primary';
+    btn.textContent = 'test';
+    document.body.append(btn);
+    const bad = [];
+    for (const theme of ['light', 'dark']) {
+      for (const accent of ['', 'green', 'teal', 'purple', 'pink', 'gray']) {
+        html.dataset.theme = theme;
+        if (accent) html.dataset.accent = accent; else delete html.dataset.accent;
+        const s = getComputedStyle(btn);
+        const r = ratio(s.color, s.backgroundColor);
+        if (r < 4.5) bad.push(`${theme}/${accent || 'blue'} ${r.toFixed(2)}`);
+      }
+    }
+    btn.remove();
+    if (keep.theme) html.dataset.theme = keep.theme; else delete html.dataset.theme;
+    if (keep.accent) html.dataset.accent = keep.accent; else delete html.dataset.accent;
+    eq(bad, [], '読みにくい組み合わせ：');
+  });
+
   // ---------- 全ページを開いてエラーが出ないか ----------
   await t('画面', 'すべてのページを開いてもエラーが出ない', async () => {
     const before = errors.length;

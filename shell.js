@@ -301,7 +301,8 @@
     const t = ui.theme === 'light' || ui.theme === 'dark' ? ui.theme : '';
     if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
     const dark = t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches);
-    document.querySelector('meta[name="theme-color"]').content = dark ? '#1b2029' : '#3b6ef5';
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#3b6ef5';
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#1b2029' : accent;
   }
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
   const dlgSettings = $('#dlg-settings');
@@ -309,6 +310,7 @@
     ui = readStore(UI_KEY, {}) || {};
     $('#form-settings').elements.theme.value = ui.theme || 'auto';
     $('#form-settings').elements.font.value = String(ui.font || 100);
+    $('#form-settings').elements.accent.value = ui.accent || '';
     Pages.sync.renderSettings();
     Pages.lock.renderSettings();
     Pages.features.renderSettings();
@@ -319,6 +321,13 @@
   $('#form-settings').querySelectorAll('input[name="theme"]').forEach((r) => r.addEventListener('change', (e) => {
     ui = { ...(readStore(UI_KEY, {}) || {}), theme: e.target.value };
     writeStore(UI_KEY, ui);
+    applyTheme();
+  }));
+  // テーマカラー
+  $('#form-settings').querySelectorAll('input[name="accent"]').forEach((r) => r.addEventListener('change', (e) => {
+    ui = { ...(readStore(UI_KEY, {}) || {}), accent: e.target.value };
+    writeStore(UI_KEY, ui);
+    if (e.target.value) document.documentElement.dataset.accent = e.target.value; else delete document.documentElement.dataset.accent;
     applyTheme();
   }));
   // 文字の大きさ（画面全体を拡大・縮小）
