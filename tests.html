@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>くらし帳 自動テスト</title>
+  <style>
+    :root { --bg: #f6f7f9; --surface: #fff; --text: #1c2230; --muted: #6b7385; --border: #e3e6ec; --ok: #1f8a4c; --ng: #d63939; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #12151c; --surface: #1b2029; --text: #e6e9ef; --muted: #949bab; --border: #2b313d; --ok: #5fd08f; --ng: #ff6b6b; } }
+    body { margin: 0; padding: 20px 16px 60px; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; line-height: 1.6; }
+    main { max-width: 860px; margin: 0 auto; display: grid; gap: 14px; }
+    h1 { margin: 0; font-size: 1.3rem; }
+    .box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    #summary { font-size: 1.1rem; font-weight: 700; }
+    #summary.ok { color: var(--ok); } #summary.ng { color: var(--ng); }
+    ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+    li { display: grid; grid-template-columns: 24px 110px 1fr; gap: 8px; font-size: .9rem; }
+    li .g { color: var(--muted); }
+    li.ng { color: var(--ng); }
+    .msg { grid-column: 3; font-size: .8rem; }
+    table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    td, th { padding: 4px 12px; border-bottom: 1px solid var(--border); text-align: right; }
+    td:first-child, th:first-child { text-align: left; }
+    iframe { width: 100%; height: 420px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+    a { color: #3b6ef5; }
+    p { margin: 0; color: var(--muted); font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>🧪 くらし帳 自動テスト</h1>
+    <p>アプリを<b>保存できない隔離環境</b>で開いて動作を確認します。あなたのデータには一切触れません。
+      <a href="?perf">1年分のデータで負荷テスト</a>／<a href="?">ふつうのテスト</a>／<a href="./">アプリに戻る</a></p>
+    <div class="box"><div id="summary">実行中…</div><div id="errors"></div></div>
+    <div class="box" id="perf-box" hidden><b>負荷テスト（1年分のデータ：家計簿2,190件・ToDo 400件・予定150件・メモ300件）</b><table id="perf"></table></div>
+    <div class="box"><ul id="results"></ul></div>
+    <iframe id="app" sandbox="allow-scripts" title="テスト中のアプリ"></iframe>
+  </main>
+  <script>
+    const frame = document.getElementById('app');
+    const perfMode = location.search.includes('perf');
+    // アプリの HTML を読み込んで、隔離した iframe に直接入れる（srcdoc）。
+    // 先頭に「ファイルの場所」と「テストの印」を足す
+    // 隔離した iframe からはファイルを取りに行けない環境があるので、
+    // スクリプトとスタイルの中身もこのページで読んで、HTML に直接埋め込む。
+    (async () => {
+      const get = async (u) => (await fetch(u, { cache: 'no-store' })).text();
+      const safe = (js) => js.replace(/<\/script/gi, '<\\/script');
+      let html = await get('index.html');
+      const css = await get('style.css');
+      html = html
+        .replace(/<link rel="(manifest|icon|apple-touch-icon)"[^>]*>/g, '')
+        .replace('<link rel="stylesheet" href="style.css" />', () => `<style>${css}</style>`);
+      const srcs = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]);
+      const codes = await Promise.all(srcs.map(get));
+      srcs.forEach((s, i) => { html = html.replace(`<script src="${s}"><\/script>`, () => `<script>/* ${s} */\n${safe(codes[i])}\n<\/script>`); });
+      const tests = await get('tests.js');
+      html = html
+        .replace('<head>', `<head><script>window.__KURASHI_TEST__ = '${perfMode ? 'perf' : '1'}'; window.__KURASHI_TEST_INLINE__ = true;<\/script>`)
+        .replace('</body>', () => `<script>/* tests.js */\n${safe(tests)}\n<\/script></body>`);
+      frame.srcdoc = html;
+    })();
+    const started = Date.now();
+    const timer = setTimeout(() => { document.getElementById('summary').textContent = '⚠️ 30秒たっても結果が返ってきません（読み込みに失敗した可能性）'; }, 30000);
+    const loadErrors = [];
+    window.addEventListener('message', (e) => {
+      if (e.source !== frame.contentWindow || !e.data) return;
+      if (e.data.type === 'kurashi-test-error') {
+        loadErrors.push(e.data.msg);
+        document.getElementById('errors').textContent = `読み込み中のエラー：${loadErrors.join(' / ')}`;
+        window.__loadErrors = loadErrors;
+        return;
+      }
+      if (e.data.type === 'kurashi-test-progress') {
+        window.__progress = (window.__progress || []).concat(e.data.name);
+        if (!window.__testResult) document.getElementById('summary').textContent = `実行中… ${e.data.name}`;
+        return;
+      }
+      if (e.data.type !== 'kurashi-test-result') return;
+      clearTimeout(timer);
+      const { results, errors, pass, total, perf } = e.data;
+      const sum = document.getElementById('summary');
+      const allOk = pass === total && !errors.length;
+      sum.textContent = `${allOk ? '✅' : '❌'} ${pass} / ${total} 件 成功（${((Date.now() - started) / 1000).toFixed(1)}秒）`;
+      sum.className = allOk ? 'ok' : 'ng';
+      document.getElementById('errors').textContent = errors.length ? `画面のエラー：${errors.join(' / ')}` : '';
+      const ul = document.getElementById('results');
+      ul.innerHTML = '';
+      for (const r of results) {
+        const li = document.createElement('li');
+        li.className = r.ok ? 'ok' : 'ng';
+        li.innerHTML = `<span>${r.ok ? '✅' : '❌'}</span><span class="g"></span><span class="n"></span>${r.ok ? '' : '<span class="msg"></span>'}`;
+        li.querySelector('.g').textContent = r.group;
+        li.querySelector('.n').textContent = r.name;
+        if (!r.ok) li.querySelector('.msg').textContent = r.msg;
+        ul.append(li);
+      }
+      if (perf) {
+        document.getElementById('perf-box').hidden = false;
+        document.getElementById('perf').innerHTML = '<tr><th>画面・処理</th><th>かかった時間</th></tr>'
+          + Object.entries(perf).map(([k, v]) => `<tr><td>${k}</td><td style="color:${v > 200 ? 'var(--ng)' : 'inherit'}">${v} ms</td></tr>`).join('');
+      }
+      window.__testResult = e.data;
+    });
+  </script>
+</body>
+</html>

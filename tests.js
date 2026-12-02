@@ -1,0 +1,218 @@
+'use strict';
+
+// ===================== 自動テスト =====================
+// tests.html から「保存できない隔離環境（sandbox の iframe）」で ?test をつけて開いたときだけ読み込まれる。
+// 隔離されていない（＝本物のデータに触れる）環境だと分かったら、何もせずに止まる。
+(async () => {
+  const results = [];
+  const errors = [];
+  window.addEventListener('error', (e) => errors.push(e.message));
+  window.addEventListener('unhandledrejection', (e) => errors.push(String(e.reason)));
+
+  const t = async (group, name, fn) => {
+    parent.postMessage({ type: 'kurashi-test-progress', name: `${group}：${name}` }, '*');
+    try {
+      // 1件のテストが10秒以上止まったら失敗にする（全体が止まらないように）
+      await Promise.race([fn(), new Promise((_, rej) => setTimeout(() => rej(new Error('10秒たっても終わりません')), 10000))]);
+      results.push({ group, name, ok: true });
+    } catch (e) { results.push({ group, name, ok: false, msg: e.message }); }
+  };
+  parent.postMessage({ type: 'kurashi-test-progress', name: 'テスト開始' }, '*');
+  const eq = (actual, expected, label = '') => {
+    const a = JSON.stringify(actual), b = JSON.stringify(expected);
+    if (a !== b) throw new Error(`${label}期待：${b}／実際：${a}`);
+  };
+  const ok = (v, msg = '条件を満たしていません') => { if (!v) throw new Error(msg); };
+  const iso = (y, m, d) => toISO(new Date(y, m - 1, d));
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const T = () => toISO(today());
+  const plus = (n) => toISO(addDays(today(), n));
+
+  function finish() {
+    const pass = results.filter((r) => r.ok).length;
+    parent.postMessage({ type: 'kurashi-test-result', results, errors, pass, total: results.length, perf: window.__perf || null }, '*');
+  }
+
+  // ---------- 安全確認：保存できない環境でなければ中止 ----------
+  let canStore = true;
+  try { localStorage.setItem('__kurashi_test__', '1'); localStorage.removeItem('__kurashi_test__'); } catch { canStore = false; }
+  await t('安全', '隔離環境で動いている（本物のデータに触れない）', () => ok(!canStore, 'データを保存できる環境です。テストを中止しました'));
+  if (canStore) { finish(); return; }
+
+  // ---------- 日付・支払いの計算 ----------
+  await t('日付', '1/31 の1か月後は 2/28（うるう年でない）', () => eq(toISO(addMonths(new Date(2027, 0, 31), 1)), '2027-02-28'));
+  await t('日付', 'うるう年は 2/29', () => eq(toISO(addMonths(new Date(2028, 0, 31), 1)), '2028-02-29'));
+  await t('支払い', '月末払い：2月は28日、3月は31日に戻る', () => {
+    const s = { start: '2025-01-31', cycle: 'monthly' };
+    eq(toISO(nextDate(s, new Date(2027, 1, 1))), '2027-02-28');
+    eq(toISO(nextDate(s, new Date(2027, 2, 1))), '2027-03-31');
+  });
+  await t('支払い', '2か月ごと', () => eq(toISO(nextDate({ start: '2026-01-15', cycle: 'bimonthly' }, new Date(2026, 1, 1))), '2026-03-15'));
+  await t('支払い', '2/29 の年払いは、うるう年でない年は 2/28', () => eq(toISO(nextDate({ start: '2024-02-29', cycle: 'yearly' }, new Date(2025, 0, 1))), '2025-02-28'));
+  await t('支払い', '毎週', () => eq(toISO(nextDate({ start: '2026-12-01', cycle: 'weekly' }, new Date(2026, 11, 2))), '2026-12-08'));
+  await t('支払い', '月あたりへの換算', () => {
+    eq(monthlyOf(12000, 'yearly'), 1000, '年払い：');
+    eq(monthlyOf(6000, 'bimonthly'), 3000, '2か月ごと：');
+    eq(monthlyOf(1200, 'weekly'), 5200, '毎週：');
+  });
+  await t('支払い', 'その月の支払日（毎週・12月は5回）', () => eq(datesInMonth({ start: '2026-12-01', cycle: 'weekly' }, 2026, 11).map(toISO).map((d) => d.slice(8)), ['01', '08', '15', '22', '29']));
+
+  // ---------- ことばの読み取り ----------
+  await t('ことば', '「明日10時に歯医者」→ 予定', () => {
+    const p = NLP.parse('明日10時に歯医者');
+    eq([p.intent, p.title, p.date, p.time], ['event', '歯医者', plus(1), '10:00']);
+  });
+  await t('ことば', '「ランチ 1,200円」→ 支出', () => { const p = NLP.parse('ランチ 1,200円'); eq([p.intent, p.title, p.amount], ['expense', 'ランチ', 1200]); });
+  await t('ことば', '「牛乳、卵を買う」→ 買い物', () => { const p = NLP.parse('牛乳、卵を買う'); eq([p.intent, p.title], ['shop', '牛乳、卵']); });
+  await t('ことば', '「午後3時半」→ 15:30', () => eq(NLP.parse('午後3時半 会議').time, '15:30'));
+  await t('ことば', '全角数字もOK（「１２／２４」）', () => eq(NLP.parse('１２／２４ プレゼント').date.slice(5), '12-24'));
+  await t('ことば', '「来週月曜」', () => {
+    const t0 = today();
+    const monday = addDays(t0, -((t0.getDay() + 6) % 7) + 7);
+    eq(NLP.parse('来週月曜に燃えないゴミ').date, toISO(monday));
+  });
+  await t('ことば', '「金曜までに◯◯」→ 期限つきToDo（「までに」は消える）', () => { const p = NLP.parse('金曜までにレポート提出'); eq([p.intent, p.title], ['todo', 'レポート提出']); });
+  await t('ことば', 'カテゴリの推測', () => { eq(NLP.guessCategory('スタバでコーヒー'), '外食'); eq(NLP.guessCategory('電車'), '交通'); eq(NLP.guessCategory('よく分からない'), 'その他'); });
+
+  // ---------- 予定のくり返し ----------
+  await t('予定', '毎週・除外日・終了日', () => {
+    const e = { date: '2026-12-01', repeat: 'weekly', until: '2027-01-31', skip: ['2026-12-08'] };
+    const on = (d) => Pages.events.occursOn(e, d);
+    eq([on('2026-12-01'), on('2026-12-08'), on('2026-12-15'), on('2026-12-16'), on('2027-02-02')], [true, false, true, false, false]);
+  });
+  await t('予定', '毎月31日 → 短い月は月末', () => {
+    const e = { date: '2026-01-31', repeat: 'monthly' };
+    eq(['2026-02-28', '2026-04-30', '2026-04-29'].map((d) => Pages.events.occursOn(e, d)), [true, true, false]);
+  });
+  await t('予定', '2/29 の記念日', () => {
+    const e = { date: '2000-02-29', repeat: 'yearly' };
+    eq(['2027-02-28', '2028-02-29', '2028-02-28'].map((d) => Pages.events.occursOn(e, d)), [true, true, false]);
+  });
+  await t('予定', '次の記念日・◯歳', () => {
+    const y = today().getFullYear();
+    const e = { date: `${y - 60}-12-31`, repeat: 'yearly', kind: 'anniv', title: '母の誕生日' };
+    eq(Pages.events.nextOccurrence(e, `${y}-01-01`), `${y}-12-31`);
+    eq(Pages.events.annivLabel(e, `${y}-12-31`), '60歳');
+  });
+
+  // ---------- 割り勘 ----------
+  await t('割り勘', '精算の受け渡しが正しい', () => {
+    const s = Pages.split.settle({ members: ['A', 'B', 'C'], pays: [{ who: 'A', amount: 30000, for: [] }, { who: 'B', amount: 9000, for: [] }, { who: 'C', amount: 1000, for: ['B'] }] });
+    eq(s.total, 40000);
+    eq(s.moves, [{ from: 'C', to: 'A', amount: 12000 }, { from: 'B', to: 'A', amount: 5000 }]);
+  });
+  await t('割り勘', '割り切れない金額も1円もずれない', () => {
+    const s = Pages.split.settle({ members: ['A', 'B', 'C'], pays: [{ who: 'A', amount: 100, for: [] }] });
+    eq(Object.values(s.owe).reduce((a, v) => a + v, 0), 100);
+    eq(s.moves.reduce((a, m) => a + m.amount, 0), 66);
+  });
+
+  // ---------- 安全まわり ----------
+  await t('安全', 'HTML の特殊文字を無害化', () => eq(esc('<a href="x">&</a>'), '&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;'));
+  await t('安全', 'CSV：カンマ・引用符・BOM', () => eq(toCSV([['a', 'b,c', 'd"e']]), '﻿a,"b,c","d""e"\r\n'));
+  await t('同期', '暗号化 → 復号で元に戻る・中身は読めない', async () => {
+    const enc = await Pages.sync._encrypt({ secret: 'ひみつ' }, 'pass-1234');
+    ok(!JSON.stringify(enc).includes('ひみつ'), '暗号文に元の文字が見えています');
+    eq(await Pages.sync._decrypt(enc, 'pass-1234'), { secret: 'ひみつ' });
+  });
+  await t('同期', '違う合言葉では開けない', async () => {
+    const enc = await Pages.sync._encrypt({ a: 1 }, 'right-pass');
+    let code = '';
+    try { await Pages.sync._decrypt(enc, 'wrong-pass'); } catch (e) { code = e.code; }
+    eq(code, 'bad-pass');
+  });
+
+  // ---------- 実際の操作（隔離環境なので保存はされない） ----------
+  await t('ToDo', '毎週のToDoを完了すると、期限が1週間後に進む', () => {
+    const todo = Pages.todo.addFull({ title: 'テスト：ゴミ出し', due: T(), repeat: 'weekly' });
+    Pages.todo.toggle(todo.id);
+    eq([todo.due, todo.done], [plus(7), false]);
+    ok((Pages.todo.log()[T()] || 0) >= 1, '完了の記録が増えていません');
+  });
+  await t('家計簿', '支出を記録すると集計に入る', () => {
+    const before = Pages.budget.expenseBetween(T(), T());
+    Pages.budget.addTx({ amount: 1234, category: '食費', memo: 'テスト' });
+    eq(Pages.budget.expenseBetween(T(), T()) - before, 1234);
+  });
+  await t('買い物', '同じものは二重に入らない', () => {
+    eq(Pages.shopping.add('テスト牛乳', { quiet: true }), true);
+    eq(Pages.shopping.add('テスト牛乳', { quiet: true }), false);
+  });
+  await t('在庫', '少なくなったら買い物リストに自動で入る', () => {
+    Pages.stock.add({ name: 'テストトイレットペーパー', qty: 1, min: 1, auto: true });
+    ok(Pages.shopping.has('テストトイレットペーパー'), '買い物リストに入っていません');
+  });
+  await t('在庫', '買い物でチェックすると在庫が増える', () => {
+    ok(Pages.stock.add({ name: 'テスト洗剤', qty: 3, min: 1, unit: '本', auto: false }), '在庫に追加できません');
+    Pages.stock.bought('テスト洗剤', 1);
+    eq(Pages.stock.find('テスト洗剤').qty, 4);
+  });
+  await t('予定', '毎週の予定の回数を数える', () => {
+    Pages.events.add({ title: 'テスト：ヨガ', date: T(), repeat: 'weekly' });
+    ok(Pages.events.inRange(T(), plus(13)) >= 2, '2週間で2回以上あるはず');
+  });
+  await t('体調', '気分を記録できる', () => { Pages.health.setMood(4); eq(Pages.health.day(T()).mood, 4); });
+  await t('レベル', '記録すると経験値がたまる', () => ok(Pages.game.stats().xp > 0, '経験値が0のまま'));
+  await t('機能選択', '初期状態ではすべての機能が使える', () => eq(['events', 'habits', 'budget', 'shop', 'notes'].map((g) => Pages.features.enabled(g)), [true, true, true, true, true]));
+  await t('機能選択', 'はじめて開いたとき（データなし）は案内が出る', () => {
+    const flag = window.KURASHI_TEST;
+    window.KURASHI_TEST = null;
+    try { Pages.features.maybeWelcome(); } finally { window.KURASHI_TEST = flag; }
+    ok($('#dlg-welcome').open, '案内が開いていません');
+    eq($('#welcome-features').querySelectorAll('input:checked').length, 5);
+    $('#dlg-welcome').close();
+  });
+  await t('機能選択', '機能を外すと、タブとホームのカードが隠れる（あとで戻せる）', () => {
+    Pages.features.renderSettings();
+    const box = $('#settings-features');
+    const money = box.querySelector('input[value="budget"]');
+    money.checked = false;
+    money.dispatchEvent(new Event('change', { bubbles: true }));
+    ok($('#tabbar [data-page="budget"]').hidden, '「お金」タブが隠れていません');
+    ok($('[data-card="budget"]').classList.contains('feature-off'), 'ホームの家計カードが隠れていません');
+    location.hash = '#budget';
+    money.checked = true;
+    money.dispatchEvent(new Event('change', { bubbles: true }));
+    ok(!$('#tabbar [data-page="budget"]').hidden, '元に戻りません');
+  });
+
+  // ---------- 全ページを開いてエラーが出ないか ----------
+  await t('画面', 'すべてのページを開いてもエラーが出ない', async () => {
+    const before = errors.length;
+    const pages = [...document.querySelectorAll('.page')].map((p) => p.dataset.page);
+    for (const p of pages) { location.hash = `#${p}`; await wait(30); }
+    location.hash = '#home';
+    await wait(30);
+    eq(errors.slice(before), [], 'エラー：');
+    eq(pages.length >= 20, true, 'ページ数：');
+  });
+
+  // ---------- 負荷テスト（?test=perf のとき）：1年分のデータで各画面の表示時間を測る ----------
+  if (window.KURASHI_TEST === 'perf') {
+    const t0 = today();
+    for (let i = 0; i < 365; i++) {
+      const d = toISO(addDays(t0, -i));
+      for (let k = 0; k < 6; k++) Pages.budget.addTx({ amount: 300 + k * 100, category: ['食費', '外食', '交通', '日用品'][k % 4], memo: `負荷${k}`, date: d });
+    }
+    for (let i = 0; i < 400; i++) Pages.todo.addFull({ title: `負荷ToDo${i}`, due: toISO(addDays(t0, (i % 60) - 30)), done: i % 3 === 0, doneAt: Date.now() });
+    for (let i = 0; i < 150; i++) Pages.events.add({ title: `負荷予定${i}`, date: toISO(addDays(t0, (i % 120) - 60)), repeat: ['', '', 'weekly', 'monthly', 'yearly'][i % 5], time: '10:00' });
+    for (let i = 0; i < 300; i++) Pages.notes.create({ title: `負荷メモ${i}`, body: '本文'.repeat(50), diary: i < 200 ? toISO(addDays(t0, -i)) : null });
+    window.__perf = {};
+    for (const p of ['home', 'events', 'todo', 'habits', 'health', 'budget', 'subs', 'notes', 'shop', 'goals']) {
+      const s = performance.now();
+      location.hash = '#x';
+      location.hash = `#${p}`;
+      await new Promise((r) => requestAnimationFrame(() => r()));
+      window.__perf[p] = Math.round(performance.now() - s);
+    }
+    const s = performance.now();
+    Pages.game.stats();
+    window.__perf['レベル計算'] = Math.round(performance.now() - s);
+    const s2 = performance.now();
+    Pages.search.open('負荷');
+    window.__perf['全体検索'] = Math.round(performance.now() - s2);
+    $('#dlg-search').close();
+  }
+
+  finish();
+})();

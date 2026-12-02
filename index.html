@@ -15,6 +15,18 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="style.css" />
   <script>
+    // 自動テストのときは、読み込み中のエラーもテスト画面に知らせる
+    // テストモード：tests.html が埋め込んだ印（__KURASHI_TEST__）か、URL の ?test
+    window.KURASHI_TEST = window.__KURASHI_TEST__ || new URLSearchParams(location.search).get('test');
+    if (window.KURASHI_TEST != null) {
+      addEventListener('error', (e) => parent.postMessage({
+        type: 'kurashi-test-error',
+        msg: e.target && e.target !== window ? `読み込めないファイル：${e.target.src || e.target.href}` : `${e.message} @${(e.filename || '').split('/').pop()}:${e.lineno}`,
+      }, '*'), true);
+      // 各スクリプトが読み込まれた順番も知らせる（どこで止まったか分かるように）
+      document.addEventListener('load', (e) => { if (e.target.tagName === 'SCRIPT') parent.postMessage({ type: 'kurashi-test-progress', name: `読み込み：${e.target.src.split('/').pop()}` }, '*'); }, true);
+      parent.postMessage({ type: 'kurashi-test-progress', name: 'アプリの読み込み開始' }, '*');
+    }
     // 画面のちらつきを防ぐため、テーマ（ライト/ダーク）は最初に反映する
     try {
       const t = JSON.parse(localStorage.getItem('kurashi-ui-v1') || '{}').theme;
@@ -1054,6 +1066,20 @@
     <div class="pal-foot">↑↓ 選ぶ・Enter 実行・Esc 閉じる</div>
   </dialog>
 
+  <dialog id="dlg-welcome" class="welcome">
+    <form id="form-welcome" class="dlg-form" method="dialog">
+      <h2>くらし帳へようこそ 👋</h2>
+      <p>予定・ToDo・習慣・お金・買い物・メモを、ひとつにまとめたアプリです。<br />まずは<b>使いたい機能</b>を選んでください（あとから ⚙️ 設定でいつでも変えられます）。</p>
+      <div class="feature-picks" id="welcome-features"></div>
+      <div class="welcome-tips">
+        <div>🔍 <b>検索・追加</b>：「明日10時に歯医者」「ランチ 1200円」のように書くだけで追加できます（<kbd>Ctrl</kbd>+<kbd>K</kbd>）</div>
+        <div>✏️ <b>ホームを編集</b>：よく見るカードを上に、いらないカードは非表示に</div>
+        <div>🔒 データはこの端末の中だけに保存されます。PC とスマホで使うときは ⚙️ 設定の「同期」を</div>
+      </div>
+      <div class="dlg-actions"><span class="spacer"></span><button class="primary" id="welcome-start">はじめる</button></div>
+    </form>
+  </dialog>
+
   <dialog id="dlg-settings">
     <form id="form-settings" class="dlg-form" method="dialog">
       <h2>設定</h2>
@@ -1065,6 +1091,12 @@
           <label class="check"><input type="radio" name="theme" value="light" /> ライト</label>
           <label class="check"><input type="radio" name="theme" value="dark" /> ダーク</label>
         </div>
+      </div>
+
+      <div class="set-section">
+        <div class="hist-title">使う機能</div>
+        <p class="note">チェックを外した機能は、下のタブとホームから隠れます（データは消えません）。</p>
+        <div class="feature-picks" id="settings-features"></div>
       </div>
 
       <div class="set-section">
@@ -1167,6 +1199,7 @@
   <script src="sync.js"></script>
   <script src="nlp.js"></script>
   <script src="search.js"></script>
+  <script src="features.js"></script>
   <script src="photos.js"></script>
   <script src="lock.js"></script>
   <script src="shell.js"></script>

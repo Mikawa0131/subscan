@@ -21,7 +21,7 @@
 
   // ---------- 画面の切り替え（URLの #home などで管理） ----------
   function show(name) {
-    if (!PAGE_NAMES.includes(name)) name = 'home';
+    if (!PAGE_NAMES.includes(name) || !Pages.features.enabled(GROUP_OF[name])) name = 'home';
     currentPage = name;
     document.querySelectorAll('.page').forEach((p) => { p.hidden = p.dataset.page !== name; });
     const tab = GROUP_OF[name];
@@ -293,6 +293,7 @@
     $('#form-settings').elements.theme.value = ui.theme || 'auto';
     Pages.sync.renderSettings();
     Pages.lock.renderSettings();
+    Pages.features.renderSettings();
     dlgSettings.showModal();
   });
   $('#settings-close').addEventListener('click', () => dlgSettings.close());
@@ -369,9 +370,20 @@
       if (sub && GROUP_OF[sub] === tab) document.querySelector(`#tabbar [data-page="${tab}"]`).setAttribute('href', `#${sub}`);
     } catch { /* 無視 */ }
   }
-  if (location.hash.slice(1) !== first) history.replaceState(null, '', `#${first}`);
+  if (location.hash.slice(1) !== first) {
+    try { history.replaceState(null, '', `#${first}`); } catch { /* テスト用の隔離環境では使えない */ }
+  }
   show(first);
   notifyDaily();
+  Pages.features.maybeWelcome();
+
+  // 自動テスト（tests.html から ?test で開かれたときだけ読み込む）
+  if (window.KURASHI_TEST != null) parent.postMessage({ type: 'kurashi-test-progress', name: 'アプリの読み込み完了' }, '*');
+  if (window.KURASHI_TEST != null && !window.__KURASHI_TEST_INLINE__) {
+    const s = document.createElement('script');
+    s.src = 'tests.js';
+    document.body.append(s);
+  }
 
   // ---------- ホーム画面アイコンのショートカット（?action=…） ----------
   const action = new URLSearchParams(location.search).get('action');

@@ -28,12 +28,15 @@ const DATA_KEYS = [
 ];
 
 // CSV ファイルとして保存（Excel で文字化けしないよう BOM つき UTF-8）
-function downloadCSV(filename, rows) {
+function toCSV(rows) {
   const cell = (v) => {
     const s = v == null ? '' : String(v);
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  const text = '﻿' + rows.map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
+  return '﻿' + rows.map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
+}
+function downloadCSV(filename, rows) {
+  const text = toCSV(rows);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
   a.download = filename;

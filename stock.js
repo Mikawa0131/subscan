@@ -128,6 +128,14 @@
   Pages.stock = {
     render,
     find,
+    add: (fields) => {
+      const x = { id: uid(), name: '', place: '', qty: 0, unit: '', min: 1, auto: true, ...fields };
+      if (!x.name || find(x.name)) return null;
+      items.push(x);
+      save();
+      checkLow(x);
+      return x;
+    },
     all: () => items,
     // 買い物リストでチェックしたとき：在庫にあれば数を増やす（チェックを外したら戻す）
     bought: (name, d) => {

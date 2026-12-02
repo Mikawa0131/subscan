@@ -64,6 +64,8 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   // GitHub API（同期）など、ほかのサイトへの通信には手を出さない
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  // 自動テスト（隔離環境）のページはキャッシュを通さない
+  if (new URL(req.url).searchParams.has('test') || req.url.includes('tests.')) return;
   e.respondWith(
     // ブラウザのHTTPキャッシュに古い版が残っていても、必ずサーバーに最新か確認する
     fetch(req, { cache: 'no-cache' })

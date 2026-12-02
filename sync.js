@@ -324,5 +324,5 @@
   renderSettings();
   if (cfg.token) { setBadge('ok'); setTimeout(() => sync(), 800); }
 
-  Pages.sync = { sync, renderSettings, _snapshot: snapshot, _hash: hash };
+  Pages.sync = { sync, renderSettings, _snapshot: snapshot, _hash: hash, _encrypt: encrypt, _decrypt: decrypt };
 })();

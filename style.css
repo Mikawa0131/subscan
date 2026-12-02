@@ -709,6 +709,20 @@ html.locked .lock-screen[hidden] { display: grid !important; } /* 起動直後�
 .sv-mini { display: grid; gap: 4px; margin-bottom: 10px; }
 .sv-mini-head { display: flex; justify-content: space-between; font-size: .88rem; font-variant-numeric: tabular-nums; }
 
+/* ===================== 使う機能・ようこそ ===================== */
+.feature-off { display: none !important; }
+.welcome { width: min(560px, calc(100vw - 24px)); }
+.welcome p { margin: 0; line-height: 1.7; }
+.feature-picks { display: grid; gap: 6px; }
+.feature-pick { display: flex !important; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 2px solid transparent; cursor: pointer; color: var(--text) !important; }
+.feature-pick:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.feature-pick input { width: 20px !important; height: 20px; accent-color: var(--accent); flex-shrink: 0; }
+.fp-icon { font-size: 1.4rem; }
+.feature-pick span:last-child { display: grid; }
+.feature-pick small { color: var(--muted); font-size: .78rem; }
+.welcome-tips { display: grid; gap: 6px; font-size: .85rem; background: var(--bg); border-radius: 10px; padding: 10px 12px; }
+.welcome-tips kbd { font: inherit; font-size: .75rem; border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; }
+
 /* ===================== ホームの編集 ===================== */
 .wide-card { grid-column: 1 / -1; }
 .home-grid.editing > [data-card] { outline: 2px dashed var(--border); }

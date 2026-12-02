@@ -814,9 +814,12 @@ $('#btn-ics').addEventListener('click', () => {
 });
 
 // ---------- PWA（ホーム画面に追加・オフライン対応） ----------
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('sw.js').catch(() => { /* 登録できなくても通常どおり使える */ });
-}
+try {
+  // テスト用の隔離環境（保存できない環境）では使えないので、失敗しても気にしない
+  if ('serviceWorker' in navigator && location.protocol !== 'file:' && window.KURASHI_TEST == null) {
+    navigator.serviceWorker.register('sw.js').catch(() => { /* 登録できなくても通常どおり使える */ });
+  }
+} catch { /* 無視 */ }
 let installPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
