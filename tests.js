@@ -180,6 +180,18 @@
     Pages.todo.removeDoneBefore(plus(-90));
     ok(!Pages.todo.all().some((x) => x.title === 'テスト：昔のToDo'), '消えていません');
   });
+  await t('ふるさと納税', '合計・6自治体以上でワンストップ不可の警告・未申請の数', () => {
+    const y = String(today().getFullYear() + 5); // ほかのテストと混ざらない年
+    for (let i = 1; i <= 6; i++) Pages.points.addDonation({ date: `${y}-06-0${i}`, city: `テスト市${i}`, amount: 10000, onestop: true });
+    const s = Pages.points.summary(y);
+    eq([s.total, s.cities, s.overOnestop, s.unsent.length], [60000, 6, true, 6]);
+  });
+  await t('ポイント', '期限が30日以内のものだけ「もうすぐ」に出る', () => {
+    Pages.points.addPoint({ name: 'テスト近いpt', amount: 500, expiry: plus(10) });
+    Pages.points.addPoint({ name: 'テスト遠いpt', amount: 500, expiry: plus(100) });
+    const names = Pages.points.soon(30).map((x) => x.p.name);
+    ok(names.includes('テスト近いpt') && !names.includes('テスト遠いpt'), names.join(','));
+  });
   await t('体調', '気分を記録できる', () => { Pages.health.setMood(4); eq(Pages.health.day(T()).mood, 4); });
   await t('レベル', '記録すると経験値がたまる', () => ok(Pages.game.stats().xp > 0, '経験値が0のまま'));
   await t('機能選択', '初期状態ではすべての機能が使える', () => eq(['events', 'habits', 'budget', 'shop', 'notes'].map((g) => Pages.features.enabled(g)), [true, true, true, true, true]));

@@ -788,6 +788,54 @@
       </section>
     </section>
 
+    <!-- ===================== ふるさと納税・ポイント ===================== -->
+    <section class="page" data-page="points" hidden>
+      <section class="panel">
+        <div class="list-head">
+          <h2>🎁 ふるさと納税</h2>
+          <select id="fz-year" aria-label="年"></select>
+        </div>
+        <div class="fz-limit">
+          <label class="inline-field">上限の目安 ¥<input id="fz-limit" type="number" min="0" step="1" inputmode="numeric" placeholder="例: 60000" /></label>
+          <span class="note">上限は年収や家族構成で変わります。ふるさと納税サイトのシミュレーターなどで確認して入れてください。</span>
+        </div>
+        <div id="fz-summary"></div>
+        <form id="fz-form" class="stack-form">
+          <div class="row four">
+            <label>寄付した日<input name="date" type="date" required /></label>
+            <label>自治体<input name="city" required maxlength="30" placeholder="〇〇県〇〇市" /></label>
+            <label>金額（円）<input name="amount" type="number" min="1" step="1" required inputmode="numeric" /></label>
+            <label>返礼品<input name="gift" maxlength="40" placeholder="お米 10kg" /></label>
+          </div>
+          <div class="dlg-actions">
+            <label class="check"><input type="checkbox" name="onestop" checked /> ワンストップ特例を使う</label>
+            <span class="spacer"></span>
+            <button class="primary">追加</button>
+          </div>
+        </form>
+        <ul id="fz-list" class="date-list compact"></ul>
+        <p class="note">ワンストップ特例は、寄付先が5自治体以内で確定申告をしない人が使えます。申請書は寄付した翌年の1月10日までに各自治体へ届くよう送ります（12月から通知します）。</p>
+      </section>
+      <section class="panel">
+        <h2>💳 ポイント・商品券</h2>
+        <form id="pt-form" class="stack-form">
+          <div class="row four">
+            <label>名前<input name="name" required maxlength="30" placeholder="〇〇ポイント、ギフト券" autocomplete="off" /></label>
+            <label>残り<input name="amount" type="number" min="0" step="1" inputmode="numeric" /></label>
+            <label>単位<select name="unit"><option>pt</option><option>円</option><option>枚</option></select></label>
+            <label>有効期限<input name="expiry" type="date" /></label>
+          </div>
+          <div class="dlg-actions">
+            <label>メモ<input name="memo" maxlength="60" placeholder="期間限定分、使えるお店など" /></label>
+            <span class="spacer"></span>
+            <button class="primary">追加</button>
+          </div>
+        </form>
+        <ul id="pt-list" class="date-list"></ul>
+        <p class="note">有効期限の30日前から、ホームの「もうすぐの記念日・期限」に表示します。</p>
+      </section>
+    </section>
+
     <!-- ===================== ToDo ===================== -->
     <section class="page" data-page="todo" hidden>
       <section class="panel focus" id="focus-panel">
@@ -1279,6 +1327,7 @@
   <script src="health.js"></script>
   <script src="meds.js"></script>
   <script src="wish.js"></script>
+  <script src="points.js"></script>
   <script src="split.js"></script>
   <script src="media.js"></script>
   <script src="cards.js"></script>

@@ -8,7 +8,7 @@
     events: [['events', '📅 カレンダー'], ['anniv', '🎂 記念日'], ['expiry', '⏳ 期限']],
     todo: [['todo', '✅ ToDo'], ['chores', '🧹 家事・お手入れ']],
     habits: [['habits', '🔥 習慣'], ['health', '🩺 体調・気分'], ['meds', '💊 お薬']],
-    budget: [['budget', '📒 家計簿'], ['subs', '💳 支払い'], ['savings', '🎯 貯金'], ['wish', '🛍️ 欲しいもの'], ['split', '🧮 割り勘']],
+    budget: [['budget', '📒 家計簿'], ['subs', '💳 支払い'], ['savings', '🎯 貯金'], ['wish', '🛍️ 欲しいもの'], ['split', '🧮 割り勘'], ['points', '🎁 ふるさと納税・ポイント']],
     shop: [['shop', '🛒 買い物リスト'], ['stock', '📦 在庫'], ['recipes', '🍳 レシピ・献立']],
     notes: [['notes', '📝 メモ'], ['media', '📚 読書・映画'], ['cards', '🃏 単語帳'], ['goals', '🏁 目標']],
   };
@@ -55,7 +55,7 @@
   Pages.show = show;
   window.addEventListener('hashchange', () => { show(location.hash.slice(1)); window.scrollTo(0, 0); });
   // ToDoの期限・今日の予定を1日1回通知（支払いの通知と同じ設定）
-  const notifyDaily = () => { Pages.todo.notify(); Pages.events.notify(); Pages.anniv.notify(); Pages.expiry.notify(); Pages.meds.notify(); Pages.chores.notify(); };
+  const notifyDaily = () => { Pages.todo.notify(); Pages.events.notify(); Pages.anniv.notify(); Pages.expiry.notify(); Pages.meds.notify(); Pages.chores.notify(); Pages.points.notify(); };
   // 日付が変わったときなどに最新にする
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh(); notifyDaily(); } });
   setInterval(notifyDaily, 30 * 60 * 1000);
@@ -143,6 +143,7 @@
     // もうすぐの記念日（14日以内）・期限（知らせる期間に入ったもの）
     const soon = [
       ...Pages.anniv.soon(14).map(({ e, next, days }) => ({ days, html: `<li data-go="#anniv"><span class="dl-main">🎂 ${esc(Pages.events.titleOf(e, next).replace(/^🎂 /, ''))}</span><span class="dl-when">${fmtDate(parseDate(next))}<small>${days === 0 ? '今日' : `あと${days}日`}</small></span></li>` })),
+      ...Pages.points.soon(30).map(({ p, days }) => ({ days, html: `<li data-go="#points" class="${days < 0 ? 'over' : 'soon'}"><span class="dl-main">💳 ${esc(p.name)}${p.amount != null ? ` <span class="note">${Number(p.amount).toLocaleString()}${esc(p.unit)}</span>` : ''}</span><span class="dl-when">${fmtDate(parseDate(p.expiry))}<small>${days < 0 ? `${-days}日過ぎ` : days === 0 ? '今日まで' : `あと${days}日`}</small></span></li>` })),
       ...Pages.expiry.attention().map(({ x, days }) => ({ days, html: `<li data-go="#expiry" class="${days < 0 ? 'over' : 'soon'}"><span class="dl-main">⏳ ${esc(x.name)}</span><span class="dl-when">${fmtDate(parseDate(x.date))}<small>${days < 0 ? `${-days}日過ぎ` : days === 0 ? '今日まで' : `あと${days}日`}</small></span></li>` })),
     ].sort((a, b) => a.days - b.days);
     $('#home-soon').innerHTML = soon.length ? soon.slice(0, 6).map((s) => s.html).join('') : '<li class="empty">近い記念日・期限はありません</li>';

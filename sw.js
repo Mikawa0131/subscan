@@ -23,6 +23,7 @@ const APP_FILES = [
   'health.js',
   'meds.js',
   'wish.js',
+  'points.js',
   'split.js',
   'media.js',
   'cards.js',
