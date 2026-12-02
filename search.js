@@ -1,0 +1,223 @@
+'use strict';
+
+// ===================== 全体検索・コマンドパレット・音声入力 =====================
+// Ctrl+K（Macは⌘K）か「/」、または上の🔍で開く。
+// 文字を入れると ①その言葉から推測した「追加」 ②全機能のデータの検索結果 ③画面の移動 を並べる。
+(() => {
+  const dlg = $('#dlg-search');
+  const input = $('#pal-input');
+  const list = $('#pal-list');
+  let items = [];
+  let active = 0;
+
+  const go = (hash) => { if (location.hash === hash) Pages.refresh(); else location.hash = hash; };
+  const low = (s) => String(s || '').toLowerCase();
+  const short = (s, n = 40) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n) + '…' : s; };
+  const dLabel = (iso) => (iso ? fmtDate(parseDate(iso)) : '');
+
+  // ---------- 画面移動・操作 ----------
+  const NAV = [
+    ['🏠', 'ホーム', () => go('#home')],
+    ['📅', '予定', () => go('#events')],
+    ['✅', 'ToDo', () => go('#todo')],
+    ['🔥', '習慣', () => go('#habits')],
+    ['📒', '家計簿', () => go('#budget')],
+    ['💳', '支払い（サブスク・固定費）', () => go('#subs')],
+    ['📝', 'メモ', () => go('#notes')],
+    ['🛒', '買い物リスト', () => { Pages.shopping.showList(); go('#todo'); }],
+    ['📔', '今日の日記を書く', () => { go('#notes'); Pages.notes.openDiary(); }],
+    ['⚙️', '設定（テーマ・同期・バックアップ）', () => $('#btn-settings').click()],
+    ['☁️', '今すぐ同期', () => Pages.sync.sync({ manual: true })],
+    ['💳', '支払いを追加', () => { go('#subs'); setTimeout(() => $('#btn-add').click(), 50); }],
+  ].map(([icon, title, run]) => ({ icon, title, sub: '移動・操作', run, kind: 'nav' }));
+
+  // ---------- 言葉から推測した「追加」 ----------
+  function quickAdds(q) {
+    const p = NLP.parse(q);
+    const d = dLabel(p.date);
+    const res = [];
+    if (p.amount) {
+      const cat = NLP.guessCategory(p.text);
+      res.push({
+        intent: 'expense', icon: '📒', title: `支出を記録：${p.title} ${yen(p.amount)}`, sub: `${cat}・${d || '今日'}`,
+        run: () => {
+          Pages.budget.addTx({ amount: p.amount, category: cat, memo: p.title, date: p.date || toISO(today()) });
+          toast(`📒 ${p.title} ${yen(p.amount)} を記録しました`);
+        },
+      });
+    }
+    if (p.date || p.time) {
+      res.push({
+        intent: 'event', icon: '📅', title: `予定に追加：${p.title}`, sub: `${d || '今日'} ${p.time || '終日'}`,
+        run: () => {
+          const e = Pages.events.add({ title: p.title, date: p.date || toISO(today()), time: p.time });
+          toast(`📅 ${dLabel(e.date)} ${p.time || ''} 「${p.title}」を追加しました`);
+        },
+      });
+    }
+    res.push({
+      intent: 'todo', icon: '✅', title: `ToDoに追加：${p.title}`, sub: p.date ? `期限 ${d}` : '期限なし',
+      run: () => { Pages.todo.addFull({ title: p.title, due: p.date }); toast(`✅ 「${p.title}」をToDoに追加しました`); },
+    });
+    res.push({
+      intent: 'shop', icon: '🛒', title: `買い物リストに追加：${p.title}`, sub: '「、」で区切ると複数まとめて追加',
+      run: () => { p.title.split(/[、,，]/).forEach((x) => Pages.shopping.add(x)); toast(`🛒 「${p.title}」を買い物リストに追加しました`); },
+    });
+    res.push({
+      intent: 'note', icon: '📝', title: `メモを作成：${p.title}`, sub: '',
+      run: () => { go('#notes'); Pages.notes.create({ title: p.title }); },
+    });
+    // 推測した行き先をいちばん上に
+    res.sort((a, b) => (b.intent === p.intent) - (a.intent === p.intent));
+    // 日付・時刻・金額・「買う」などの手がかりがあるときだけ「追加」を最優先にする
+    res.strong = !!(p.amount || p.date || p.time || p.intent === 'shop');
+    return res;
+  }
+
+  // ---------- データの検索 ----------
+  function searchData(q) {
+    const words = low(q).split(/\s+/).filter(Boolean);
+    const hit = (...fields) => { const h = low(fields.join(' ')); return words.every((w) => h.includes(w)); };
+    const out = [];
+    const push = (arr, n) => out.push(...arr.slice(0, n));
+
+    push(Pages.todo.all().filter((t) => hit(t.title)).map((t) => ({
+      icon: t.done ? '☑️' : '✅', title: t.title, sub: `ToDo${t.due ? `・期限 ${dLabel(t.due)}` : ''}${t.done ? '・完了' : ''}`,
+      run: () => { Pages.todo.showAll(); go('#todo'); },
+    })), 5);
+    push(Pages.events.all().filter((e) => hit(e.title, e.place, e.memo)).sort((a, b) => b.date.localeCompare(a.date)).map((e) => ({
+      icon: '📅', title: e.title, sub: `予定・${dLabel(e.date)} ${Pages.events.timeText(e)}${e.place ? `・${e.place}` : ''}`,
+      run: () => { go('#events'); Pages.events.edit(e.id); },
+    })), 5);
+    push(Pages.notes.all().filter((n) => hit(n.title, n.body, n.tags.join(' '))).sort((a, b) => b.updated - a.updated).map((n) => {
+      const firstHit = n.body.split('\n').find((l) => low(l).includes(words[0])) || '';
+      return {
+        icon: n.diary ? '📔' : '📝', title: n.title || short(n.body, 30) || '無題', sub: `メモ・${short(firstHit)}`,
+        run: () => { Pages.notes.open(n.id); go('#notes'); },
+      };
+    }), 5);
+    push(Pages.budget.all().filter((t) => hit(t.memo, t.category)).sort((a, b) => b.date.localeCompare(a.date)).map((t) => ({
+      icon: t.type === 'income' ? '💰' : '📒', title: `${t.memo || t.category} ${t.type === 'income' ? '+' : '−'}${yen(t.amount)}`,
+      sub: `家計簿・${dLabel(t.date)}・${t.category}`,
+      run: () => { Pages.budget.goto(t.date); go('#budget'); },
+    })), 5);
+    push(subs.filter((s) => hit(s.name, s.category, s.memo, s.payment)).map((s) => ({
+      icon: '💳', title: s.name, sub: `支払い・${amt(s)}/${CYCLE_LABEL[s.cycle]}${s.active ? '' : '・停止中'}`,
+      run: () => { go('#subs'); setTimeout(() => openEditor(s), 50); },
+    })), 5);
+    push(Pages.habits.all().filter((h) => hit(h.name)).map((h) => ({
+      icon: h.emoji || '🔥', title: h.name, sub: '習慣', run: () => go('#habits'),
+    })), 3);
+    push(Pages.shopping.items().filter((x) => hit(x.name)).map((x) => ({
+      icon: '🛒', title: x.name, sub: `買い物リスト${x.done ? '・チェック済み' : ''}`,
+      run: () => { Pages.shopping.showList(); go('#todo'); },
+    })), 3);
+    return out;
+  }
+
+  // ---------- 表示 ----------
+  function build() {
+    const q = input.value.trim();
+    if (!q) {
+      items = NAV;
+      items.forEach((it) => { it.best = false; it.firstData = false; });
+    } else {
+      const adds = quickAdds(q);
+      const data = searchData(q);
+      const nav = NAV.filter((n) => low(n.title).includes(low(q)));
+      // 手がかりがあれば「推測した追加 → 検索結果 → …」、ただの言葉なら「検索結果 → 追加 …」
+      items = adds.strong || !data.length
+        ? [adds[0], ...data, ...nav, ...adds.slice(1)]
+        : [...data, ...nav, ...adds];
+      items.forEach((it) => { it.best = false; it.firstData = false; });
+      items[0].best = true;
+      if (data.length && items[0] !== data[0]) data[0].firstData = true;
+    }
+    active = 0;
+    list.innerHTML = items.map((it, i) => `
+      ${it.firstData ? '<li class="pal-sep">検索結果</li>' : ''}
+      <li role="option" class="pal-item ${i === active ? 'active' : ''} ${it.best ? 'best' : ''}" data-i="${i}" aria-selected="${i === active}">
+        <span class="pal-icon">${esc(it.icon)}</span>
+        <span class="pal-text"><span class="pal-title">${esc(it.title)}</span>${it.sub ? `<span class="pal-sub">${esc(it.sub)}</span>` : ''}</span>
+        ${it.best ? '<span class="pal-key">Enter</span>' : ''}
+      </li>`).join('');
+  }
+  function setActive(i) {
+    active = (i + items.length) % items.length;
+    list.querySelectorAll('.pal-item').forEach((el) => {
+      const on = Number(el.dataset.i) === active;
+      el.classList.toggle('active', on);
+      el.setAttribute('aria-selected', String(on));
+      if (on) el.scrollIntoView({ block: 'nearest' });
+    });
+  }
+  function runItem(i) {
+    const it = items[i];
+    if (!it) return;
+    dlg.close();
+    it.run();
+    if (!it.kind) Pages.refresh();
+  }
+
+  function open(text = '') {
+    input.value = text;
+    build();
+    if (!dlg.open) dlg.showModal();
+    input.focus();
+  }
+
+  input.addEventListener('input', build);
+  input.addEventListener('keydown', (e) => {
+    if (e.isComposing) return; // 日本語変換中の Enter は無視
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+    else if (e.key === 'Enter') { e.preventDefault(); runItem(active); }
+  });
+  list.addEventListener('click', (e) => {
+    const li = e.target.closest('.pal-item');
+    if (li) runItem(Number(li.dataset.i));
+  });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); // 外側をクリックで閉じる
+  $('#btn-search').addEventListener('click', () => open());
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); open(); return; }
+    const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
+    if (e.key === '/' && !typing && !document.querySelector('dialog[open]')) { e.preventDefault(); open(); }
+  });
+
+  // ---------- 音声入力 ----------
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null;
+  function listen() {
+    if (!SR) { toast('このブラウザは音声入力に対応していません'); return; }
+    if (rec) { rec.stop(); return; }
+    open();
+    rec = new SR();
+    rec.lang = 'ja-JP';
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    $('#pal-mic').classList.add('listening');
+    input.placeholder = '🎤 話してください…（例：明日10時に歯医者）';
+    rec.onresult = (e) => {
+      input.value = Array.from(e.results).map((r) => r[0].transcript).join('');
+      build();
+    };
+    rec.onerror = (e) => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('マイクの使用が許可されていません');
+      else if (e.error !== 'no-speech' && e.error !== 'aborted') toast('音声を聞き取れませんでした');
+    };
+    rec.onend = () => {
+      rec = null;
+      $('#pal-mic').classList.remove('listening');
+      input.placeholder = '検索・追加（例：明日10時 歯医者 / ランチ 1200円 / 牛乳買う）';
+      input.focus();
+    };
+    rec.start();
+  }
+  $('#pal-mic').addEventListener('click', listen);
+  $('#btn-voice').addEventListener('click', listen);
+  if (!SR) { $('#pal-mic').hidden = true; $('#btn-voice').hidden = true; }
+
+  Pages.search = { open, _parse: NLP.parse };
+})();

@@ -126,6 +126,7 @@
   Pages.habits = {
     render,
     rangeStats,
+    all: () => habits,
     list: () => habits.map((h) => ({ id: h.id, name: h.name, emoji: h.emoji, doneToday: isDone(h, today()), streak: streak(h) })),
     toggle,
   };

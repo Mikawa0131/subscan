@@ -203,6 +203,14 @@
     add,
     toggle,
     notify,
+    all: () => todos,
+    addFull: (fields) => {
+      const t = { id: uid(), title: '', due: '', repeat: '', high: false, done: false, created: Date.now(), ...fields };
+      todos.push(t);
+      save();
+      return t;
+    },
+    showAll: () => { filter = 'all'; },
     dueOn: (iso) => todos.filter((t) => !t.done && t.due === iso),
     log: () => log,
   };

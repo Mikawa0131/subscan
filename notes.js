@@ -145,6 +145,8 @@
   Pages.notes = {
     render,
     open,
+    create,
+    all: () => notes,
     openDiary,
     // 期間内に書いた（作った）メモと日記の数
     countBetween: (fromIso, toIso) => {

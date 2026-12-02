@@ -110,5 +110,11 @@
     render();
   });
 
-  Pages.shopping = { render, count: () => state.items.filter((x) => !x.done).length };
+  Pages.shopping = {
+    render,
+    add,
+    items: () => state.items,
+    count: () => state.items.filter((x) => !x.done).length,
+    showList: () => { mode = 'shop'; try { localStorage.setItem(MODE_KEY, mode); } catch { /* 無視 */ } },
+  };
 })();

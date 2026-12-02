@@ -339,6 +339,8 @@
 
   Pages.budget = {
     render, summary, quickHTML, quickRecord, addTx, monthExpense, total,
+    all: () => state.tx,
+    goto: (iso) => { const d = parseDate(iso); cursor = { y: d.getFullYear(), m: d.getMonth() }; },
     expenseBetween: (f, t) => between('expense', f, t),
     incomeBetween: (f, t) => between('income', f, t),
     topCategoryBetween: (f, t) => {

@@ -28,7 +28,9 @@
     <div class="actions">
       <button id="btn-install" class="ghost" hidden title="ホーム画面・デスクトップにアプリとして追加">📲 インストール</button>
       <span id="sync-badge" class="sync-badge" hidden></span>
-      <button id="btn-settings" class="ghost" title="テーマ・同期・バックアップ">⚙️ 設定</button>
+      <button id="btn-search" class="ghost search-btn" title="検索・追加（Ctrl+K）"><span aria-hidden="true">🔍</span><span class="label">検索・追加</span><kbd>Ctrl K</kbd></button>
+      <button id="btn-voice" class="ghost icon-btn" title="音声で追加" aria-label="音声で追加">🎤</button>
+      <button id="btn-settings" class="ghost icon-btn" title="テーマ・同期・バックアップ" aria-label="設定">⚙️</button>
     </div>
   </header>
 
@@ -517,6 +519,16 @@
     </form>
   </dialog>
 
+  <dialog id="dlg-search" class="palette" aria-label="検索・追加">
+    <div class="pal-head">
+      <span aria-hidden="true">🔍</span>
+      <input id="pal-input" placeholder="検索・追加（例：明日10時 歯医者 / ランチ 1200円 / 牛乳買う）" autocomplete="off" enterkeyhint="go" />
+      <button type="button" id="pal-mic" class="ghost icon-btn" title="音声で入力" aria-label="音声で入力">🎤</button>
+    </div>
+    <ul id="pal-list" class="pal-list" role="listbox"></ul>
+    <div class="pal-foot">↑↓ 選ぶ・Enter 実行・Esc 閉じる</div>
+  </dialog>
+
   <dialog id="dlg-settings">
     <form id="form-settings" class="dlg-form" method="dialog">
       <h2>設定</h2>
@@ -545,11 +557,20 @@
             トークンはこの端末のブラウザの中にだけ保存され、データは非公開のGistに保存されます。同期したい端末それぞれで設定してください。
           </p>
           <label>トークン<input id="sync-token" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_..." /></label>
+          <label>合言葉（暗号化用・8文字以上・おすすめ）<input id="sync-pass-setup" type="password" autocomplete="new-password" placeholder="ほかの端末でも同じものを入れます" /></label>
           <button type="button" id="sync-connect" class="primary">接続して同期</button>
         </div>
-        <div id="sync-actions" class="actions" hidden>
-          <button type="button" id="sync-now" class="primary">今すぐ同期</button>
-          <button type="button" id="sync-disconnect" class="ghost">この端末の同期をやめる</button>
+        <div id="sync-actions" class="sync-actions" hidden>
+          <div class="actions">
+            <button type="button" id="sync-now" class="primary">今すぐ同期</button>
+            <button type="button" id="sync-disconnect" class="ghost">この端末の同期をやめる</button>
+          </div>
+          <p class="note" id="sync-enc-state"></p>
+          <div class="inline-add" style="margin-top:0">
+            <input id="sync-pass" type="password" autocomplete="new-password" placeholder="合言葉（8文字以上）" aria-label="合言葉" />
+            <button type="button" id="sync-pass-save" class="ghost">暗号化をオンにする</button>
+          </div>
+          <button type="button" id="sync-pass-off" class="ghost mini" hidden>暗号化をやめる</button>
         </div>
       </div>
 
@@ -579,6 +600,8 @@
   <script src="shopping.js"></script>
   <script src="report.js"></script>
   <script src="sync.js"></script>
+  <script src="nlp.js"></script>
+  <script src="search.js"></script>
   <script src="shell.js"></script>
 </body>
 </html>

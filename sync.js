@@ -15,6 +15,7 @@
   const saveCfg = () => writeStore(SYNC_KEY, cfg);
   let busy = false;
   let needsAttention = false;
+  let lastErrorCode = ''; // 'need-pass' / 'bad-pass' のとき、合言葉の入力を待っている
 
   // ---------- データ ----------
   function snapshot() {
@@ -40,6 +41,39 @@
     const d = new Date(iso);
     return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
   };
+
+  // ---------- 暗号化（合言葉 → PBKDF2 で鍵を作り AES-GCM で暗号化） ----------
+  // 非公開 Gist でも URL を知っている人は読めるため、合言葉を設定すると中身を暗号化して保存する。
+  const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  async function deriveKey(pass, salt) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'],
+    );
+  }
+  async function encrypt(obj, pass) {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveKey(pass, salt);
+    // 大きなデータでも btoa できるよう分割して変換
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj))));
+    let bin = '';
+    for (let i = 0; i < ct.length; i += 0x8000) bin += String.fromCharCode(...ct.subarray(i, i + 0x8000));
+    return { alg: 'AES-GCM/PBKDF2-SHA256/250000', salt: b64(salt), iv: b64(iv), ct: btoa(bin) };
+  }
+  async function decrypt(enc, pass) {
+    try {
+      const key = await deriveKey(pass, unb64(enc.salt));
+      const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(enc.iv) }, key, unb64(enc.ct));
+      return JSON.parse(new TextDecoder().decode(pt));
+    } catch {
+      const err = new Error('合言葉が違うため、クラウドのデータを開けません');
+      err.code = 'bad-pass';
+      throw err;
+    }
+  }
 
   // ---------- GitHub API ----------
   async function gh(path, opts = {}) {
@@ -73,12 +107,25 @@
     const f = g.files && g.files[FILE];
     if (!f) return null;
     const text = f.truncated ? await (await fetch(f.raw_url)).text() : f.content;
-    return JSON.parse(text);
+    const remote = JSON.parse(text);
+    if (remote.enc) {
+      if (!cfg.pass) {
+        const err = new Error('クラウドのデータは合言葉で暗号化されています。設定で合言葉を入れてください');
+        err.code = 'need-pass';
+        throw err;
+      }
+      remote.data = await decrypt(remote.enc, cfg.pass);
+    }
+    return remote;
   }
-  const payload = (data) => ({ app: 'kurashi', version: 2, updatedAt: new Date().toISOString(), device: deviceName(), data });
+  // 送る中身（合言葉があれば data を暗号化して enc に入れる）
+  async function payload(data) {
+    const head = { app: 'kurashi', updatedAt: new Date().toISOString(), device: deviceName() };
+    return cfg.pass ? { ...head, version: 3, enc: await encrypt(data, cfg.pass) } : { ...head, version: 2, data };
+  }
 
   async function push(data) {
-    const body = payload(data);
+    const body = await payload(data);
     const content = JSON.stringify(body);
     if (!cfg.gistId) {
       const g = await gh('/gists', {
@@ -160,8 +207,10 @@
         }
       }
       needsAttention = attention;
+      lastErrorCode = '';
       setBadge(needsAttention ? 'attention' : 'ok');
     } catch (err) {
+      lastErrorCode = err.code || '';
       setBadge('error', err.message);
       if (manual) alert(`同期できませんでした：${err.message}`);
     } finally {
@@ -170,26 +219,12 @@
     }
   }
 
-  // 画面を閉じる・隠すときに、変更があれば送る
+  // 画面を隠す（アプリを切り替える）ときに、変更があれば同期する。
+  // 必ず先にクラウドを読んでから送る（ほかの端末の変更を確認せずに上書きしないため）
   function flush() {
     if (!cfg.token || !cfg.gistId || busy || needsAttention) return;
-    const local = snapshot();
-    if (hash(JSON.stringify(local)) === cfg.lastHash) return;
-    // 前回の同期以降にクラウドが変わっていないかは次回の起動時に確認する。ここでは送るだけ
-    const body = payload(local);
-    const content = JSON.stringify(body);
-    fetch(`${API}/gists/${cfg.gistId}`, {
-      method: 'PATCH',
-      keepalive: content.length < 60000,
-      headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${cfg.token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ files: { [FILE]: { content } } }),
-    }).then((res) => {
-      if (!res.ok) return;
-      cfg.lastHash = hash(JSON.stringify(local));
-      cfg.lastRemoteAt = body.updatedAt;
-      cfg.lastSyncAt = new Date().toISOString();
-      saveCfg();
-    }).catch(() => { /* 次回に再挑戦 */ });
+    if (localHash() === cfg.lastHash) return;
+    sync();
   }
 
   // ---------- 表示 ----------
@@ -209,16 +244,66 @@
     $('#sync-state').textContent = on
       ? `この端末は同期中です。${cfg.lastSyncAt ? `最終同期：${fmtTime(cfg.lastSyncAt)}` : ''}${needsAttention ? '　⚠️ クラウドとこの端末の両方に変更があります。「今すぐ同期」で選んでください。' : ''}`
       : 'まだ同期していません。データはこの端末のブラウザの中にだけあります。';
+    const waiting = lastErrorCode === 'need-pass' || lastErrorCode === 'bad-pass';
+    $('#sync-enc-state').innerHTML = waiting
+      ? '⚠️ <b>クラウドのデータは合言葉で暗号化されています。</b>ほかの端末で決めた合言葉を入れて「保存」してください。'
+      : cfg.pass
+        ? '🔒 暗号化：<b>オン</b>（クラウドには暗号化したデータだけを保存しています）'
+        : '🔓 暗号化：<b>オフ</b>　合言葉を設定すると、クラウドのデータを暗号化して保存します（おすすめ）。';
+    $('#sync-pass-save').textContent = waiting ? '保存' : cfg.pass ? '合言葉を変更' : '暗号化をオンにする';
+    $('#sync-pass-off').hidden = !cfg.pass || waiting;
   }
 
   $('#sync-connect').addEventListener('click', async () => {
     const token = $('#sync-token').value.trim();
     if (!/^(ghp_|github_pat_|gho_)/.test(token)) { alert('トークンは「ghp_」または「github_pat_」で始まる文字列です。'); return; }
-    cfg = { token };
+    const pass = $('#sync-pass-setup').value;
+    if (pass && pass.length < 8) { alert('合言葉は8文字以上にしてください。'); return; }
+    cfg = { token, ...(pass ? { pass } : {}) };
     saveCfg();
     $('#sync-token').value = '';
+    $('#sync-pass-setup').value = '';
     await sync({ manual: true });
     if (!cfg.gistId) { cfg = {}; saveCfg(); setBadge('ok'); $('#sync-badge').hidden = true; renderSettings(); }
+  });
+
+  // 合言葉の設定・変更・入力
+  $('#sync-pass-save').addEventListener('click', async () => {
+    const pass = $('#sync-pass').value;
+    if (pass.length < 8) { alert('合言葉は8文字以上にしてください。'); return; }
+    if (lastErrorCode === 'need-pass' || lastErrorCode === 'bad-pass') {
+      // ほかの端末で設定済みの合言葉を入れる → そのまま同期
+      cfg.pass = pass;
+      saveCfg();
+      $('#sync-pass').value = '';
+      await sync({ manual: true });
+      return;
+    }
+    // 新しく設定・変更：まず今の状態をそろえてから、新しい合言葉で暗号化し直して送る
+    await sync({ manual: true });
+    if (needsAttention || lastErrorCode) return;
+    if (!confirm('この合言葉で暗号化します。\nほかの端末でも同じ合言葉を入れる必要があります。忘れるとクラウドのデータを開けなくなるので、控えておいてください。')) return;
+    cfg.pass = pass;
+    saveCfg();
+    $('#sync-pass').value = '';
+    try {
+      busy = true;
+      await push(snapshot());
+      toast('🔒 暗号化して保存しました');
+    } catch (err) {
+      alert(`保存できませんでした：${err.message}`);
+    } finally {
+      busy = false;
+      renderSettings();
+    }
+  });
+  $('#sync-pass-off').addEventListener('click', async () => {
+    if (!confirm('暗号化をやめて、クラウドに暗号化しないデータを保存しますか？')) return;
+    await sync({ manual: true });
+    if (needsAttention || lastErrorCode) return;
+    delete cfg.pass;
+    saveCfg();
+    try { busy = true; await push(snapshot()); toast('暗号化をオフにしました'); } catch (err) { alert(err.message); } finally { busy = false; renderSettings(); }
   });
   $('#sync-now').addEventListener('click', () => sync({ manual: true }));
   $('#sync-disconnect').addEventListener('click', () => {
@@ -234,7 +319,6 @@
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) flush(); else sync();
   });
-  window.addEventListener('pagehide', flush);
   setInterval(() => { if (cfg.token && localHash() !== cfg.lastHash) sync(); }, AUTO_INTERVAL);
 
   renderSettings();

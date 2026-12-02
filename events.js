@@ -178,6 +178,14 @@
   resetForm();
   Pages.events = {
     render,
+    add: (fields) => {
+      const e = { id: uid(), title: '', date: toISO(today()), time: '', end: '', place: '', memo: '', ...fields };
+      events.push(e);
+      save();
+      return e;
+    },
+    all: () => events,
+    edit: (id) => { const e = events.find((x) => x.id === id); if (!e) return; Pages.events.open(e.date); startEdit(id); },
     notify,
     on,
     timeText,
