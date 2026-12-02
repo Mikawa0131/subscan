@@ -39,8 +39,8 @@
     <a href="#events" data-page="events"><span aria-hidden="true">📅</span>予定</a>
     <a href="#todo" data-page="todo"><span aria-hidden="true">✅</span>ToDo</a>
     <a href="#habits" data-page="habits"><span aria-hidden="true">🔥</span>習慣</a>
-    <a href="#budget" data-page="budget"><span aria-hidden="true">📒</span>家計簿</a>
-    <a href="#subs" data-page="subs"><span aria-hidden="true">💳</span>支払い</a>
+    <a href="#budget" data-page="budget"><span aria-hidden="true">💰</span>お金</a>
+    <a href="#shop" data-page="shop"><span aria-hidden="true">🛒</span>買い物</a>
     <a href="#notes" data-page="notes"><span aria-hidden="true">📝</span>メモ</a>
   </nav>
 
@@ -147,6 +147,7 @@
 
     <!-- ===================== 支払い（サブスク・固定費） ===================== -->
     <section class="page" data-page="subs" hidden>
+      <nav class="subnav" aria-label="お金"><a href="#budget">📒 家計簿</a><a href="#subs" aria-current="page">💳 支払い（サブスク・固定費）</a></nav>
       <div class="page-head">
         <div class="view-tabs" role="tablist" aria-label="表示する種類">
           <button role="tab" data-kind="">すべて</button>
@@ -243,6 +244,7 @@
 
     <!-- ===================== 家計簿 ===================== -->
     <section class="page" data-page="budget" hidden>
+      <nav class="subnav" aria-label="お金"><a href="#budget" aria-current="page">📒 家計簿</a><a href="#subs">💳 支払い（サブスク・固定費）</a></nav>
       <div class="page-head">
         <div class="month-nav">
           <button id="bd-prev" class="ghost" aria-label="前の月">‹</button>
@@ -324,32 +326,6 @@
 
     <!-- ===================== ToDo ===================== -->
     <section class="page" data-page="todo" hidden>
-      <div class="view-tabs" id="td-mode" role="tablist" aria-label="リストの切り替え">
-        <button role="tab" data-mode="todo">✅ ToDo</button>
-        <button role="tab" data-mode="shop">🛒 買い物リスト</button>
-      </div>
-
-      <div id="shop-view" class="subview" hidden>
-        <section class="panel">
-          <form id="sh-form" class="inline-add" style="margin-top:0">
-            <input name="name" list="sh-history" placeholder="買うものを追加（例：牛乳）" maxlength="60" autocomplete="off" required />
-            <button class="primary">追加</button>
-          </form>
-          <datalist id="sh-history"></datalist>
-          <p class="note" id="sh-suggest"></p>
-        </section>
-        <section class="panel">
-          <div class="list-head">
-            <h2 id="sh-title">買うもの</h2>
-            <div class="actions">
-              <button id="sh-record" class="ghost" hidden>チェック済みを家計簿に記録</button>
-              <button id="sh-clear" class="ghost" hidden>チェック済みを消す</button>
-            </div>
-          </div>
-          <ul id="sh-list" class="check-list big"></ul>
-        </section>
-      </div>
-
       <div id="todo-view" class="subview">
       <section class="panel">
         <form id="td-form" class="td-form">
@@ -384,6 +360,89 @@
         <ul id="td-list" class="check-list big"></ul>
       </section>
       </div>
+    </section>
+
+    <!-- ===================== 買い物リスト ===================== -->
+    <section class="page" data-page="shop" hidden>
+      <nav class="subnav" aria-label="買い物"><a href="#shop" aria-current="page">🛒 買い物リスト</a><a href="#stock">📦 在庫</a><a href="#recipes">🍳 レシピ・献立</a></nav>
+      <section class="panel">
+        <form id="sh-form" class="inline-add" style="margin-top:0">
+          <input name="name" list="sh-history" placeholder="買うものを追加（例：牛乳、卵、パン）" maxlength="60" autocomplete="off" required />
+          <button class="primary">追加</button>
+        </form>
+        <datalist id="sh-history"></datalist>
+        <p class="note" id="sh-suggest"></p>
+      </section>
+      <section class="panel">
+        <div class="list-head">
+          <h2 id="sh-title">買うもの</h2>
+          <div class="actions">
+            <button id="sh-record" class="ghost" hidden>チェック済みを家計簿に記録</button>
+            <button id="sh-clear" class="ghost" hidden>チェック済みを消す</button>
+          </div>
+        </div>
+        <ul id="sh-list" class="check-list big"></ul>
+        <p class="note">チェックしたものが「在庫」にあれば、在庫の数を1つ増やします。</p>
+      </section>
+    </section>
+
+    <!-- ===================== 在庫 ===================== -->
+    <section class="page" data-page="stock" hidden>
+      <nav class="subnav" aria-label="買い物"><a href="#shop">🛒 買い物リスト</a><a href="#stock" aria-current="page">📦 在庫</a><a href="#recipes">🍳 レシピ・献立</a></nav>
+      <section class="panel">
+        <form id="st-form" class="stack-form">
+          <div class="row">
+            <label>名前<input name="name" required maxlength="40" placeholder="トイレットペーパー、洗剤、米…" autocomplete="off" /></label>
+            <label>置き場所・分類<input name="place" list="st-places" maxlength="20" placeholder="洗面所、キッチン…" /></label>
+          </div>
+          <datalist id="st-places"></datalist>
+          <div class="row three">
+            <label>今の数<input name="qty" type="number" min="0" step="1" value="1" required /></label>
+            <label>単位<input name="unit" maxlength="8" placeholder="個・本・袋" /></label>
+            <label>この数以下で補充<input name="min" type="number" min="0" step="1" value="1" /></label>
+          </div>
+          <div class="dlg-actions">
+            <label class="check"><input type="checkbox" name="auto" checked /> 少なくなったら買い物リストに自動で入れる</label>
+            <span class="spacer"></span>
+            <button type="button" id="st-cancel" class="ghost" hidden>編集をやめる</button>
+            <button type="button" id="st-delete" class="danger" hidden>削除</button>
+            <button class="primary" id="st-submit">追加</button>
+          </div>
+        </form>
+      </section>
+      <section class="panel">
+        <div class="list-head">
+          <h2 id="st-title">在庫</h2>
+          <button id="st-to-shop" class="ghost" hidden>少ないものを買い物リストへ</button>
+        </div>
+        <div id="st-list" class="st-list"></div>
+      </section>
+    </section>
+
+    <!-- ===================== レシピ・献立 ===================== -->
+    <section class="page" data-page="recipes" hidden>
+      <nav class="subnav" aria-label="買い物"><a href="#shop">🛒 買い物リスト</a><a href="#stock">📦 在庫</a><a href="#recipes" aria-current="page">🍳 レシピ・献立</a></nav>
+      <section class="panel">
+        <div class="list-head">
+          <h2>今週の献立</h2>
+          <div class="actions">
+            <button id="rc-random" class="ghost" title="空いている夕食をレシピからランダムに決める">🎲 おまかせ</button>
+            <button id="rc-to-shop" class="primary">材料を買い物リストへ</button>
+          </div>
+        </div>
+        <div id="rc-plan" class="plan"></div>
+        <p class="note">「材料を買い物リストへ」は、今日から7日分の献立の材料をまとめて追加します（在庫に十分あるものは除きます）。</p>
+      </section>
+      <section class="panel">
+        <div class="list-head">
+          <h2 id="rc-title">レシピ</h2>
+          <div class="actions">
+            <input id="rc-search" type="search" placeholder="レシピ・材料で検索" />
+            <button id="rc-add" class="primary">＋ レシピ</button>
+          </div>
+        </div>
+        <div id="rc-list" class="rc-list"></div>
+      </section>
     </section>
 
     <!-- ===================== 習慣 ===================== -->
@@ -519,6 +578,29 @@
     </form>
   </dialog>
 
+  <dialog id="dlg-recipe">
+    <form id="rc-form" class="dlg-form" method="dialog">
+      <h2 id="rc-dlg-title">レシピを追加</h2>
+      <div class="row">
+        <label>料理名<input name="name" required maxlength="60" placeholder="肉じゃが" /></label>
+        <label>時間（分）<input name="time" type="number" min="0" step="5" placeholder="30" /></label>
+      </div>
+      <label>材料（1行に1つ。「玉ねぎ 1個」のように）<textarea name="ingredients" rows="6" placeholder="じゃがいも 3個&#10;玉ねぎ 1個&#10;豚こま肉 200g"></textarea></label>
+      <label>作り方・メモ<textarea name="steps" rows="5"></textarea></label>
+      <div class="row">
+        <label>タグ（スペース区切り）<input name="tags" maxlength="60" placeholder="和食 作り置き" /></label>
+        <label>参考URL<input name="url" type="url" maxlength="300" placeholder="https://…" /></label>
+      </div>
+      <label class="check"><input type="checkbox" name="fav" /> ⭐ お気に入り</label>
+      <div class="dlg-actions">
+        <button type="button" id="rc-delete" class="danger">削除</button>
+        <span class="spacer"></span>
+        <button type="button" id="rc-cancel" class="ghost">キャンセル</button>
+        <button type="submit" class="primary">保存</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="dlg-search" class="palette" aria-label="検索・追加">
     <div class="pal-head">
       <span aria-hidden="true">🔍</span>
@@ -598,6 +680,8 @@
   <script src="notes.js"></script>
   <script src="events.js"></script>
   <script src="shopping.js"></script>
+  <script src="stock.js"></script>
+  <script src="recipes.js"></script>
   <script src="report.js"></script>
   <script src="sync.js"></script>
   <script src="nlp.js"></script>

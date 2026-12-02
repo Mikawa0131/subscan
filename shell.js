@@ -2,7 +2,9 @@
 
 // ===================== 画面の切り替え・ホーム・バックアップ =====================
 (() => {
-  const PAGE_NAMES = ['home', 'events', 'subs', 'budget', 'todo', 'habits', 'notes'];
+  const PAGE_NAMES = ['home', 'events', 'subs', 'budget', 'todo', 'habits', 'notes', 'shop', 'stock', 'recipes'];
+  // 下のタブのどれを光らせるか（サブページ → 親のタブ）
+  const TAB_OF = { subs: 'budget', stock: 'shop', recipes: 'shop' };
   const PAGE_KEY = 'kurashi-page-v1';
   let currentPage = 'home';
 
@@ -11,9 +13,15 @@
     if (!PAGE_NAMES.includes(name)) name = 'home';
     currentPage = name;
     document.querySelectorAll('.page').forEach((p) => { p.hidden = p.dataset.page !== name; });
+    const tab = TAB_OF[name] || name;
     document.querySelectorAll('#tabbar [data-page]').forEach((a) => {
-      if (a.dataset.page === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      if (a.dataset.page === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
+    // 「お金」「買い物」タブを押したら、前回見ていたサブページを開く
+    if (TAB_OF[name] || Object.values(TAB_OF).includes(name)) {
+      try { localStorage.setItem(`kurashi-sub-${tab}`, name); } catch { /* 無視 */ }
+      document.querySelector(`#tabbar [data-page="${tab}"]`).setAttribute('href', `#${name}`);
+    }
     // 支払いのお知らせはホームと支払いタブにだけ出す
     $('#alert').classList.toggle('off', !['home', 'subs'].includes(name));
     refresh();
@@ -22,7 +30,7 @@
   function refresh() {
     if (currentPage === 'home') renderHome();
     else if (currentPage === 'subs') render(); // app.js の描画
-    else if (currentPage === 'todo') { Pages.todo.render(); Pages.shopping.render(); }
+    else if (currentPage === 'shop') Pages.shopping.render();
     else Pages[currentPage]?.render();
   }
   Pages.refresh = refresh;
@@ -51,7 +59,8 @@
       ? evs.map((e) => `<li class="${e.time && (e.end || e.time) < nowHM ? 'past' : ''}"><span class="ev-time">${Pages.events.timeText(e)}</span>
           <span class="ev-title">${esc(e.title)}${e.place ? ` <span class="note">📍${esc(e.place)}</span>` : ''}</span></li>`).join('')
       : '<li class="empty">今日の予定はありません</li>')
-      + (tmr.length ? `<li class="empty">明日の予定 ${tmr.length}件：${tmr.slice(0, 3).map((e) => esc(e.title)).join('、')}</li>` : '');
+      + (tmr.length ? `<li class="empty">明日の予定 ${tmr.length}件：${tmr.slice(0, 3).map((e) => esc(e.title)).join('、')}</li>` : '')
+      + Pages.recipes.todayMeals().map(([label, r]) => `<li class="meal" data-recipe="${r.id}"><span class="ev-time">🍳 ${label}ごはん</span><span class="ev-title">${esc(r.name)}</span></li>`).join('');
 
     // かんたん記録
     $('#home-quick').innerHTML = Pages.budget.quickHTML();
@@ -141,6 +150,10 @@
     const a = e.target.closest('[data-note]');
     if (a) Pages.notes.open(a.dataset.note);
   });
+  $('#home-events').addEventListener('click', (e) => {
+    const li = e.target.closest('[data-recipe]');
+    if (li) { location.hash = '#recipes'; Pages.recipes.open(li.dataset.recipe); }
+  });
   $('#home-quick').addEventListener('click', (e) => {
     const b = e.target.closest('[data-quick]');
     if (!b) return;
@@ -223,6 +236,12 @@
   let first = location.hash.slice(1);
   if (!PAGE_NAMES.includes(first)) {
     try { first = localStorage.getItem(PAGE_KEY) || 'home'; } catch { first = 'home'; }
+  }
+  for (const tab of ['budget', 'shop']) {
+    try {
+      const sub = localStorage.getItem(`kurashi-sub-${tab}`);
+      if (sub) document.querySelector(`#tabbar [data-page="${tab}"]`).setAttribute('href', `#${sub}`);
+    } catch { /* 無視 */ }
   }
   if (location.hash.slice(1) !== first) history.replaceState(null, '', `#${first}`);
   show(first);

@@ -13,6 +13,8 @@ const DATA_KEYS = [
   'kurashi-events-v1',   // 予定
   'kurashi-shopping-v1', // 買い物リスト
   'kurashi-todo-log-v1', // ToDoを完了した日の記録（振り返り用）
+  'kurashi-stock-v1',    // 在庫
+  'kurashi-recipes-v1',  // レシピ・献立
 ];
 // 端末ごとの設定（同期・バックアップの対象外）
 const UI_KEY = 'kurashi-ui-v1';

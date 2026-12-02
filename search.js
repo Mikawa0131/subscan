@@ -24,7 +24,9 @@
     ['📒', '家計簿', () => go('#budget')],
     ['💳', '支払い（サブスク・固定費）', () => go('#subs')],
     ['📝', 'メモ', () => go('#notes')],
-    ['🛒', '買い物リスト', () => { Pages.shopping.showList(); go('#todo'); }],
+    ['🛒', '買い物リスト', () => go('#shop')],
+    ['📦', '在庫', () => go('#stock')],
+    ['🍳', 'レシピ・献立', () => go('#recipes')],
     ['📔', '今日の日記を書く', () => { go('#notes'); Pages.notes.openDiary(); }],
     ['⚙️', '設定（テーマ・同期・バックアップ）', () => $('#btn-settings').click()],
     ['☁️', '今すぐ同期', () => Pages.sync.sync({ manual: true })],
@@ -110,8 +112,16 @@
     })), 3);
     push(Pages.shopping.items().filter((x) => hit(x.name)).map((x) => ({
       icon: '🛒', title: x.name, sub: `買い物リスト${x.done ? '・チェック済み' : ''}`,
-      run: () => { Pages.shopping.showList(); go('#todo'); },
+      run: () => go('#shop'),
     })), 3);
+    push(Pages.stock.all().filter((x) => hit(x.name, x.place)).map((x) => ({
+      icon: '📦', title: x.name, sub: `在庫・残り ${x.qty}${x.unit || ''}${x.place ? `・${x.place}` : ''}`,
+      run: () => go('#stock'),
+    })), 3);
+    push(Pages.recipes.all().filter((r) => hit(r.name, r.ingredients.join(' '), r.tags.join(' '))).map((r) => ({
+      icon: '🍳', title: r.name, sub: `レシピ・${short(r.ingredients.join('、'))}`,
+      run: () => { go('#recipes'); setTimeout(() => Pages.recipes.open(r.id), 50); },
+    })), 5);
     return out;
   }
 

@@ -1,27 +1,17 @@
 'use strict';
 
-// ===================== 買い物リスト（ToDoタブの中） =====================
+// ===================== 買い物リスト（買い物タブ） =====================
 (() => {
   const KEY = 'kurashi-shopping-v1';
-  const MODE_KEY = 'kurashi-todo-mode-v1';
 
   // state = { items: [{ id, name, done, added }], history: { 名前: 回数 } }
   let state = readStore(KEY, null);
   if (!state || !Array.isArray(state.items)) state = { items: [], history: {} };
   const save = () => writeStore(KEY, state);
 
-  let mode = 'todo';
-  try { mode = localStorage.getItem(MODE_KEY) === 'shop' ? 'shop' : 'todo'; } catch { /* 無視 */ }
-
   const form = $('#sh-form');
 
   function render() {
-    // ToDo ⇔ 買い物 の切り替え
-    document.querySelectorAll('#td-mode [data-mode]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mode === mode)));
-    $('#todo-view').hidden = mode !== 'todo';
-    $('#shop-view').hidden = mode !== 'shop';
-    if (mode !== 'shop') return;
-
     const open = state.items.filter((x) => !x.done);
     const done = state.items.filter((x) => x.done);
     $('#sh-title').textContent = `買うもの ${open.length}件`;
@@ -30,7 +20,7 @@
         <li class="${x.done ? 'done' : ''}" data-id="${x.id}">
           <input type="checkbox" class="tick" ${x.done ? 'checked' : ''} aria-label="買った" />
           <span class="td-title">${esc(x.name)}</span>
-          <span></span>
+          <span class="td-meta">${x.from ? `<span class="due">${esc(x.from)}</span>` : ''}</span>
           <button class="mini danger" data-del aria-label="削除">×</button>
         </li>`).join('')
       : '<li class="empty">買うものはありません</li>';
@@ -46,20 +36,30 @@
       : '';
   }
 
-  function add(name) {
+  const has = (name) => state.items.some((x) => x.name === name.trim() && !x.done);
+
+  // 追加（すでにあれば何もしない）。from は「在庫」「献立」など、どこから入ったか
+  function add(name, { from = '', quiet = false } = {}) {
     name = name.trim();
-    if (!name) return;
-    if (state.items.some((x) => x.name === name && !x.done)) { toast(`「${name}」はもうリストにあります`); return; }
+    if (!name) return false;
+    if (has(name)) { if (!quiet) toast(`「${name}」はもうリストにあります`); return false; }
     state.items = state.items.filter((x) => !(x.name === name && x.done));
-    state.items.push({ id: uid(), name, done: false, added: Date.now() });
+    state.items.push({ id: uid(), name, done: false, added: Date.now(), ...(from ? { from } : {}) });
     state.history[name] = (state.history[name] || 0) + 1;
     save();
+    return true;
+  }
+
+  function setDone(x, done) {
+    x.done = done;
+    // 在庫にあるものなら数を増減
+    Pages.stock?.bought(x.name, done ? 1 : -1);
   }
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     // 「牛乳、卵、パン」のようにまとめて入れてもOK
-    form.elements.name.value.split(/[、,，]/).forEach(add);
+    form.elements.name.value.split(/[、,，]/).forEach((n) => add(n));
     form.reset();
     render();
     form.elements.name.focus();
@@ -76,7 +76,7 @@
     if (e.target.closest('[data-del]')) {
       state.items = state.items.filter((i) => i.id !== x.id);
     } else if (e.target.classList.contains('tick') || e.target.closest('.td-title')) {
-      x.done = !x.done;
+      setDone(x, !x.done);
     } else {
       return;
     }
@@ -102,19 +102,11 @@
     render();
   });
 
-  $('#td-mode').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-mode]');
-    if (!b) return;
-    mode = b.dataset.mode;
-    try { localStorage.setItem(MODE_KEY, mode); } catch { /* 無視 */ }
-    render();
-  });
-
   Pages.shopping = {
     render,
     add,
+    has,
     items: () => state.items,
     count: () => state.items.filter((x) => !x.done).length,
-    showList: () => { mode = 'shop'; try { localStorage.setItem(MODE_KEY, mode); } catch { /* 無視 */ } },
   };
 })();
