@@ -17,6 +17,7 @@
     ['📚 読んだ・観た', 3, () => Pages.media.doneCount()],
     ['🃏 単語帳の復習', 1, () => Pages.cards.reviewed()],
     ['🏁 目標の達成', 50, () => Pages.goals.all().filter((g) => g.done).length],
+    ['🧹 家事', 3, () => Pages.chores.doneCount()],
   ];
 
   // レベル n になるのに必要な累計XP：0, 50, 150, 300, 500, …
@@ -45,6 +46,7 @@
     ['media-10', '📚', '本の虫', '読書・映画を10件記録', (s) => s.media >= 10],
     ['cards-100', '🃏', 'こつこつ暗記', '単語帳を100枚復習', (s) => s.cards >= 100],
     ['goal-1', '🏁', '有言実行', '目標を1つ達成', (s) => s.goals >= 1],
+    ['chores-30', '🧹', 'きれい好き', '家事・お手入れを30回', (s) => s.chores >= 30],
     ['health-7', '🩺', 'からだ日記', '体調を7日分記録', (s) => s.health >= 7],
     ['health-30', '🧘', 'ととのう人', '体調を30日分記録', (s) => s.health >= 30],
     ['anniv-3', '🎂', '大切な日', '記念日・誕生日を3つ登録', (s) => s.anniv >= 3],
@@ -75,6 +77,7 @@
       media: Pages.media.doneCount(),
       cards: Pages.cards.reviewed(),
       goals: Pages.goals.all().filter((g) => g.done).length,
+      chores: Pages.chores.doneCount(),
     };
     s.badges = BADGES.filter((b) => b.test(s)).map((b) => b.id);
     return s;

@@ -6,7 +6,7 @@
   const GROUPS = {
     home: [['home', '🏠 ホーム']],
     events: [['events', '📅 カレンダー'], ['anniv', '🎂 記念日'], ['expiry', '⏳ 期限']],
-    todo: [['todo', '✅ ToDo']],
+    todo: [['todo', '✅ ToDo'], ['chores', '🧹 家事・お手入れ']],
     habits: [['habits', '🔥 習慣'], ['health', '🩺 体調・気分'], ['meds', '💊 お薬']],
     budget: [['budget', '📒 家計簿'], ['subs', '💳 支払い'], ['savings', '🎯 貯金'], ['wish', '🛍️ 欲しいもの'], ['split', '🧮 割り勘']],
     shop: [['shop', '🛒 買い物リスト'], ['stock', '📦 在庫'], ['recipes', '🍳 レシピ・献立']],
@@ -55,7 +55,7 @@
   Pages.show = show;
   window.addEventListener('hashchange', () => { show(location.hash.slice(1)); window.scrollTo(0, 0); });
   // ToDoの期限・今日の予定を1日1回通知（支払いの通知と同じ設定）
-  const notifyDaily = () => { Pages.todo.notify(); Pages.events.notify(); Pages.anniv.notify(); Pages.expiry.notify(); Pages.meds.notify(); };
+  const notifyDaily = () => { Pages.todo.notify(); Pages.events.notify(); Pages.anniv.notify(); Pages.expiry.notify(); Pages.meds.notify(); Pages.chores.notify(); };
   // 日付が変わったときなどに最新にする
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh(); notifyDaily(); } });
   setInterval(notifyDaily, 30 * 60 * 1000);
@@ -180,6 +180,12 @@
         </li>`).join('') + (todos.length > 7 ? `<li class="empty">ほか ${todos.length - 7}件</li>` : '')
       : `<li class="empty">${doneN ? `今日は ${doneN}件 完了しました 🎉` : '今日やることはありません'}</li>`;
 
+    // いまやると良い家事（ToDoカードの下）
+    const chores = Pages.chores.due();
+    $('#home-chores').innerHTML = chores.length
+      ? `<span class="quick-title">🧹 家事：</span>${chores.slice(0, 5).map((x) => `<button class="chip mini-chip" data-chore="${x.id}" title="押すと「やった」にします">✔ ${esc(x.name)}${Pages.chores.left(x) < 0 ? `<small>（${-Pages.chores.left(x)}日遅れ）</small>` : ''}</button>`).join('')}`
+      : '';
+
     // 今日の習慣
     const habits = Pages.habits.list();
     const doneH = habits.filter((h) => h.doneToday).length;
@@ -218,7 +224,8 @@
         }).join('')
       : '<li class="empty">1週間以内の支払いはありません</li>';
 
-    // 最近のメモ
+    // 1年前の今日・最近のメモ
+    $('#home-memories').innerHTML = Pages.notes.memoriesHTML();
     const notes = Pages.notes.recent(4);
     $('#home-notes').innerHTML = notes.length
       ? notes.map((n) => `<li><a href="#notes" data-note="${n.id}">${n.diary ? '📔 ' : ''}${esc(n.title)}</a><span class="note">${n.when}</span></li>`).join('')
@@ -246,6 +253,10 @@
     Pages.habits.toggle(b.dataset.id);
     renderHome();
   });
+  $('#home-memories').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-note]');
+    if (b) { Pages.notes.open(b.dataset.note); location.hash = '#notes'; }
+  });
   $('#home-notes').addEventListener('click', (e) => {
     const a = e.target.closest('[data-note]');
     if (a) Pages.notes.open(a.dataset.note);
@@ -253,6 +264,10 @@
   $('#home-events').addEventListener('click', (e) => {
     const li = e.target.closest('[data-recipe]');
     if (li) { location.hash = '#recipes'; Pages.recipes.open(li.dataset.recipe); }
+  });
+  $('#home-chores').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-chore]');
+    if (b) { Pages.chores.done(b.dataset.chore); renderHome(); }
   });
   $('#home-mood').addEventListener('click', (e) => {
     const b = e.target.closest('[data-mood]');

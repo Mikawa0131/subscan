@@ -709,6 +709,19 @@ html.locked .lock-screen[hidden] { display: grid !important; } /* 起動直後�
 .sv-mini { display: grid; gap: 4px; margin-bottom: 10px; }
 .sv-mini-head { display: flex; justify-content: space-between; font-size: .88rem; font-variant-numeric: tabular-nums; }
 
+/* ===================== 家事・思い出 ===================== */
+.meter.thin.over > span { background: var(--warn); }
+.home-chores { margin-top: 8px; align-items: center; }
+.home-chores:empty { display: none; }
+.home-chores small { color: var(--warn); margin-left: 2px; }
+.memories { display: grid; gap: 6px; }
+.memories:empty { display: none; }
+.memory { text-align: left; display: grid; gap: 2px; padding: 8px 12px; border-radius: 10px; background: var(--accent-soft); border: 1px solid transparent; }
+.memory:hover { border-color: var(--accent); }
+.mem-head { font-size: .78rem; font-weight: 700; color: var(--accent); }
+.mem-body { font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#home-memories { margin-bottom: 8px; }
+
 /* ===================== 使う機能・ようこそ ===================== */
 .feature-off { display: none !important; }
 .welcome { width: min(560px, calc(100vw - 24px)); }

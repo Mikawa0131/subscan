@@ -70,10 +70,30 @@
     Pages.photos?.show(n);
   }
 
+  // 「◯年前の今日」の日記（中身があるものだけ。新しい順）
+  function onThisDay(iso = toISO(today())) {
+    const md = iso.slice(5);
+    const y = Number(iso.slice(0, 4));
+    return notes
+      .filter((n) => n.diary && n.diary.slice(5) === md && Number(n.diary.slice(0, 4)) < y && (n.body.trim() || n.photos?.length))
+      .sort((a, b) => b.diary.localeCompare(a.diary))
+      .map((n) => ({ id: n.id, years: y - Number(n.diary.slice(0, 4)), snippet: n.body.trim().replace(/\s+/g, ' ').slice(0, 60), photos: n.photos?.length || 0 }));
+  }
+  const memoriesHTML = () => onThisDay().map((m) => `
+    <button type="button" class="memory" data-note="${m.id}">
+      <span class="mem-head">📅 ${m.years}年前の今日${m.photos ? ` 📷${m.photos}` : ''}</span>
+      <span class="mem-body">${esc(m.snippet) || '（写真のみ）'}</span>
+    </button>`).join('');
+
   function render() {
     renderList();
     renderEditor();
+    $('#nt-memories').innerHTML = memoriesHTML();
   }
+  $('#nt-memories').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-note]');
+    if (b) open(b.dataset.note);
+  });
 
   function open(id) {
     // 編集欄にフォーカスがあると中身が入れ替わらないので外す
@@ -150,6 +170,8 @@
     create,
     all: () => notes,
     current,
+    onThisDay,
+    memoriesHTML,
     // 今開いているメモの写真の並びを書き換える
     setPhotos: (ids) => {
       const n = current();

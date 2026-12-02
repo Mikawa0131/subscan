@@ -151,6 +151,21 @@
     Pages.events.add({ title: 'テスト：ヨガ', date: T(), repeat: 'weekly' });
     ok(Pages.events.inRange(T(), plus(13)) >= 2, '2週間で2回以上あるはず');
   });
+  await t('家事', '最後にやった日から数える（遅れても次はそこから）', () => {
+    const x = Pages.chores.add({ name: 'テスト：フィルター掃除', every: 30, last: plus(-40) });
+    eq(Pages.chores.left(x), -10, '遅れ：');
+    ok(Pages.chores.due().some((c) => c.id === x.id), '「いまやると良い」に入っていません');
+    Pages.chores.done(x.id);
+    eq([x.last, Pages.chores.left(x)], [T(), 30]);
+  });
+  await t('思い出', '「1年前の今日」の日記が見つかる', () => {
+    const y = today().getFullYear();
+    const lastYear = `${y - 1}${T().slice(4)}`;
+    Pages.notes.create({ title: '去年の日記', body: 'テストの思い出', diary: lastYear });
+    Pages.notes.create({ title: '空の日記', body: '', diary: `${y - 2}${T().slice(4)}` });
+    const m = Pages.notes.onThisDay();
+    eq(m.map((x) => [x.years, x.snippet]), [[1, 'テストの思い出']]);
+  });
   await t('体調', '気分を記録できる', () => { Pages.health.setMood(4); eq(Pages.health.day(T()).mood, 4); });
   await t('レベル', '記録すると経験値がたまる', () => ok(Pages.game.stats().xp > 0, '経験値が0のまま'));
   await t('機能選択', '初期状態ではすべての機能が使える', () => eq(['events', 'habits', 'budget', 'shop', 'notes'].map((g) => Pages.features.enabled(g)), [true, true, true, true, true]));

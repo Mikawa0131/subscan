@@ -29,6 +29,7 @@
     ['📚', '読書・映画ログ', () => go('#media')],
     ['🃏', '単語帳で復習', () => go('#cards')],
     ['🏁', '目標', () => go('#goals')],
+    ['🧹', '家事・お手入れ', () => go('#chores')],
     ['✅', 'ToDo', () => go('#todo')],
     ['🔥', '習慣', () => go('#habits')],
     ['📒', '家計簿', () => go('#budget')],
@@ -133,6 +134,9 @@
       icon: Pages.media.TYPES[x.type][0], title: x.title, sub: `読書・映画ログ${x.creator ? `・${x.creator}` : ''}${x.rating ? `・${'★'.repeat(x.rating)}` : ''}`,
       run: () => { go('#media'); setTimeout(() => Pages.media.edit(x.id), 50); },
     })), 4);
+    push(Pages.chores.all().filter((x) => hit(x.name)).map((x) => ({
+      icon: '🧹', title: x.name, sub: `家事・${x.every}日ごと・${Pages.chores.left(x) <= 0 ? 'いまやると良い' : `あと${Pages.chores.left(x)}日`}`, run: () => go('#chores'),
+    })), 3);
     push(Pages.goals.all().filter((g) => hit(g.title, g.why, g.krs.map((k) => k.title).join(' '))).map((g) => ({
       icon: '🏁', title: g.title, sub: `目標${g.done ? '・達成' : ''}`, run: () => go('#goals'),
     })), 3);

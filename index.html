@@ -99,6 +99,7 @@
         <section class="panel" data-card="todo" data-name="今日のToDo">
           <div class="list-head"><h2>今日のToDo</h2><a href="#todo" class="link">すべて見る →</a></div>
           <ul id="home-todo" class="check-list"></ul>
+          <div id="home-chores" class="quick-chips home-chores"></div>
           <form id="home-todo-add" class="inline-add">
             <input name="title" placeholder="今日やることを追加" maxlength="100" autocomplete="off" required />
             <button class="primary">追加</button>
@@ -122,6 +123,7 @@
         </section>
         <section class="panel" data-card="notes" data-name="最近のメモ">
           <div class="list-head"><h2>最近のメモ</h2><a href="#notes" class="link">メモへ →</a></div>
+          <div id="home-memories" class="memories"></div>
           <ul id="home-notes" class="home-notes"></ul>
           <button id="home-diary" class="ghost wide">📔 今日の日記を書く</button>
         </section>
@@ -732,6 +734,32 @@
       <div id="gl-list" class="gl-list"></div>
     </section>
 
+    <!-- ===================== 家事 ===================== -->
+    <section class="page" data-page="chores" hidden>
+      <section class="panel">
+        <div class="list-head"><h2 id="ch-title">家事・お手入れ</h2><span class="note" id="ch-summary"></span></div>
+        <ul id="ch-list" class="date-list"></ul>
+      </section>
+      <section class="panel">
+        <h2 id="ch-form-title">追加する</h2>
+        <form id="ch-form" class="stack-form">
+          <div class="row three">
+            <label>やること<input name="name" required maxlength="40" placeholder="エアコンのフィルター掃除" autocomplete="off" /></label>
+            <label>何日ごと<input name="every" type="number" min="1" max="3650" step="1" value="30" required /></label>
+            <label>前回やった日<input name="last" type="date" /></label>
+          </div>
+          <div class="dlg-actions">
+            <button type="button" id="ch-delete" class="danger" hidden>削除</button>
+            <button type="button" id="ch-cancel" class="ghost" hidden>編集をやめる</button>
+            <span class="spacer"></span>
+            <button class="primary" id="ch-submit">追加</button>
+          </div>
+        </form>
+        <p class="note">ToDoの「毎週」と違い、<b>最後にやった日から数えて</b>お知らせします（遅れてやっても、次はそこから◯日後）。</p>
+        <div class="quick-wrap"><div class="quick-title">よくある家事（押すと追加）</div><div class="quick-chips" id="ch-presets"></div></div>
+      </section>
+    </section>
+
     <!-- ===================== ToDo ===================== -->
     <section class="page" data-page="todo" hidden>
       <section class="panel focus" id="focus-panel">
@@ -896,6 +924,7 @@
             <button id="nt-new" class="primary" title="新しいメモ">＋</button>
           </div>
           <button id="nt-diary" class="ghost wide">📔 今日の日記</button>
+          <div id="nt-memories" class="memories"></div>
           <ul id="nt-list" class="notes-list"></ul>
         </aside>
         <section class="panel notes-editor" id="nt-editor">
@@ -1189,6 +1218,7 @@
   <script src="media.js"></script>
   <script src="cards.js"></script>
   <script src="goals.js"></script>
+  <script src="chores.js"></script>
   <script src="shopping.js"></script>
   <script src="stock.js"></script>
   <script src="recipes.js"></script>
