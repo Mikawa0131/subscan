@@ -129,6 +129,13 @@
     save();
     render();
   });
+  $('#tr-share').addEventListener('click', () => {
+    const tr = cur();
+    if (!tr) return;
+    const left = tr.checklist.filter((c) => !c.done);
+    const text = `🧳 ${tr.title}（${fmtDate(parseDate(tr.start))}〜${fmtDate(parseDate(tr.end))}${tr.place ? `・${tr.place}` : ''}）\n持ち物：\n${tr.checklist.map((c) => `${c.done ? '✅' : '⬜'} ${c.text}`).join('\n')}${left.length ? `\n（あと${left.length}個）` : ''}`;
+    shareText(tr.title, text);
+  });
   $('#tr-memo').addEventListener('input', (e) => { const tr = cur(); if (tr) { tr.memo = e.target.value; save(); } });
   $('#tr-split').addEventListener('click', () => {
     const tr = cur();

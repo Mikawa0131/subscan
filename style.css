@@ -770,6 +770,21 @@ html.locked .lock-screen[hidden] { display: grid !important; } /* 起動直後�
 #td-habits { margin-top: 10px; }
 #td-info li[data-go] { cursor: pointer; }
 
+/* ===================== カテゴリ別の予算 ===================== */
+.cat-budget-head { margin-top: 14px; }
+.cat-budget-head h3 { margin: 0; font-size: .92rem; }
+.cat-budgets { display: grid; gap: 6px; }
+.cat-row { display: grid; grid-template-columns: 100px 1fr auto; gap: 10px; align-items: center; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.cat-edit { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.cat-edit input { width: 100px; }
+.cat-warn { margin: 6px 0 0; }
+
+/* ===================== 明細の取り込み ===================== */
+.import-dlg { width: min(760px, calc(100vw - 24px)); }
+.im-preview { max-height: 300px; overflow: auto; }
+.im-preview tr.dup td { opacity: .4; }
+.im-preview td { font-size: .82rem; }
+
 /* ===================== 家族・ペット ===================== */
 .fm-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
 .fm-card.editing { border-color: var(--accent); }

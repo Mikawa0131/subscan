@@ -128,8 +128,7 @@
   $('#sp-copy').addEventListener('click', async () => {
     const g = cur();
     if (!g) return;
-    try { await navigator.clipboard.writeText(resultText(g)); toast('📋 精算結果をコピーしました（LINEなどに貼り付けできます）'); }
-    catch { prompt('コピーしてください', resultText(g)); }
+    shareText(`${g.title}の精算`, resultText(g));
   });
   $('#sp-done').addEventListener('click', () => { const g = cur(); if (!g) return; g.done = !g.done; save(); render(); });
   $('#sp-delete').addEventListener('click', () => {

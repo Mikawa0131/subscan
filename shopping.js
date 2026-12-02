@@ -102,7 +102,18 @@
     render();
   });
 
+  const shareTextOf = () => {
+    const open = state.items.filter((x) => !x.done);
+    return open.length ? `🛒 買い物リスト（${open.length}品）\n${open.map((x) => `・${x.name}`).join('\n')}` : '';
+  };
+  $('#sh-share').addEventListener('click', () => {
+    const text = shareTextOf();
+    if (!text) { toast('買うものはありません'); return; }
+    shareText('買い物リスト', text);
+  });
+
   Pages.shopping = {
+    shareTextOf,
     render,
     add,
     has,

@@ -35,21 +35,42 @@
   // 「支払い」タブのサブスク・固定費のうち、その月に発生する分
   const fixedInMonth = (y, m) => subs.filter((s) => s.active).reduce((acc, s) => acc + paidInMonth(s, y, m), 0);
 
+  // 予算の期間：給料日を決めていれば「給料日〜次の給料日の前日」、なければ今月
+  function period(t = today()) {
+    const pd = Number(state.payday) || 1;
+    if (pd <= 1) return { from: toISO(new Date(t.getFullYear(), t.getMonth(), 1)), to: toISO(new Date(t.getFullYear(), t.getMonth() + 1, 0)), payday: 1 };
+    const at = (y, m) => new Date(y, m, Math.min(pd, new Date(y, m + 1, 0).getDate()));
+    let start = at(t.getFullYear(), t.getMonth());
+    if (t < start) start = at(t.getFullYear(), t.getMonth() - 1);
+    const next = at(start.getFullYear(), start.getMonth() + 1);
+    return { from: toISO(start), to: toISO(addDays(next, -1)), payday: pd };
+  }
+  const expenseIn = (p, cat) => total(state.tx.filter((t) => t.type === 'expense' && t.date >= p.from && t.date <= p.to && (!cat || t.category === cat)));
+
   function summary(y = today().getFullYear(), m = today().getMonth()) {
     const list = monthTx(y, m);
     const income = total(list.filter((t) => t.type === 'income'));
     const expense = total(list.filter((t) => t.type === 'expense'));
     const fixed = fixedInMonth(y, m);
     const budget = Number(state.budget) || 0;
-    const t = today();
-    const isThisMonth = y === t.getFullYear() && m === t.getMonth();
-    const daysLeft = isThisMonth ? new Date(y, m + 1, 0).getDate() - t.getDate() + 1 : 0;
-    const budgetLeft = budget ? budget - expense : null;
+    // 予算は「いまの期間」（今月、または給料日から）で見る
+    const p = period();
+    const spent = expenseIn(p);
+    const daysLeft = daysBetween(today(), parseDate(p.to)) + 1;
+    const budgetLeft = budget ? budget - spent : null;
     return {
-      income, expense, fixed, budget, budgetLeft, daysLeft,
+      income, expense, fixed, budget, budgetLeft, daysLeft, spent, period: p,
       left: income - expense - fixed,
       perDay: budget && daysLeft ? Math.max(0, budgetLeft) / daysLeft : null,
     };
+  }
+
+  // カテゴリ別の予算（いまの期間）
+  function catBudgetRows() {
+    const p = period();
+    return Object.entries(state.catBudgets || {}).filter(([, v]) => v > 0)
+      .map(([cat, budget]) => ({ cat, budget, spent: expenseIn(p, cat) }))
+      .sort((a, b) => b.spent / b.budget - a.spent / a.budget);
   }
 
   function fillCategories(type, selected) {
@@ -59,16 +80,47 @@
 
   function budgetBar(s) {
     if (!s.budget) return '<p class="note">予算を入れると、残りと「1日あたり使える金額」を表示します。</p>';
-    const pct = Math.min(100, (s.expense / s.budget) * 100);
+    const pct = Math.min(100, (s.spent / s.budget) * 100);
     const over = s.budgetLeft < 0;
     return `
       <div class="meter ${over ? 'over' : pct >= 80 ? 'near' : ''}"><span style="width:${pct}%"></span></div>
       <div class="meter-legend">
-        <span>使った金額 <b>${yen(s.expense)}</b> / 予算 ${yen(s.budget)}</span>
+        <span>${s.period.payday > 1 ? `<span class="note">${fmtDate(parseDate(s.period.from))}〜${fmtDate(parseDate(s.period.to))}</span> ` : ''}使った金額 <b>${yen(s.spent)}</b> / 予算 ${yen(s.budget)}</span>
         <span>${over ? `<b class="up">${yen(-s.budgetLeft)} オーバー</b>` : `残り <b>${yen(s.budgetLeft)}</b>`}
           ${s.perDay !== null && !over ? `・1日あたり <b>${yen(s.perDay)}</b>（あと${s.daysLeft}日）` : ''}</span>
       </div>`;
   }
+
+  // ---------- カテゴリ別の予算 ----------
+  let catEditing = false;
+  function renderCatBudgets() {
+    $('#bd-cat-edit').textContent = catEditing ? '完了' : '設定する';
+    if (catEditing) {
+      const cb = state.catBudgets || {};
+      $('#bd-cat-budgets').innerHTML = `<div class="cat-edit">${CATS.expense.map((c) => `
+        <label class="inline-field">${esc(c)} ¥<input type="number" min="0" step="1" data-cat="${esc(c)}" value="${cb[c] || ''}" placeholder="なし" /></label>`).join('')}</div>
+        <p class="note">空欄のカテゴリは予算なしになります。</p>`;
+      return;
+    }
+    const rows = catBudgetRows();
+    $('#bd-cat-budgets').innerHTML = rows.length
+      ? rows.map((r) => {
+          const pct = Math.min(100, (r.spent / r.budget) * 100);
+          const over = r.spent > r.budget;
+          return `<div class="cat-row"><span class="name">${esc(r.cat)}</span>
+            <div class="meter ${over ? 'over' : pct >= 80 ? 'near' : ''}"><span style="width:${pct}%"></span></div>
+            <span class="amt">${yen(r.spent)} / ${yen(r.budget)}${over ? ` <b class="up">+${yen(r.spent - r.budget)}</b>` : ''}</span></div>`;
+        }).join('')
+      : '<p class="note">「食費 4万円」のようにカテゴリごとの上限を決めると、使いすぎに気づきやすくなります。</p>';
+  }
+  $('#bd-cat-edit').addEventListener('click', () => { catEditing = !catEditing; renderCatBudgets(); });
+  $('#bd-cat-budgets').addEventListener('change', (e) => {
+    const inp = e.target.closest('[data-cat]');
+    if (!inp) return;
+    state.catBudgets = { ...(state.catBudgets || {}), [inp.dataset.cat]: Math.max(0, Math.round(Number(inp.value)) || 0) };
+    save();
+  });
+  $('#bd-payday').addEventListener('change', (e) => { state.payday = Number(e.target.value); save(); render(); });
 
   // ---------- かんたん記録 ----------
   const quickHTML = (editing = false) => state.quick.length
@@ -169,7 +221,10 @@
     left.textContent = (s.left < 0 ? '−' : '') + yen(Math.abs(s.left));
     left.classList.toggle('up', s.left < 0);
     if (document.activeElement !== $('#bd-budget-input')) $('#bd-budget-input').value = s.budget || '';
+    $('#bd-payday').value = String(state.payday || 1);
+    $('#bd-budget-title').textContent = s.period.payday > 1 ? `今の予算（給料日 ${s.period.payday}日から）` : '今月の予算（記録する支出の上限）';
     $('#bd-budget-view').innerHTML = budgetBar(s);
+    renderCatBudgets();
 
     // カテゴリ別の支出
     const list = monthTx(y, m);
@@ -353,6 +408,11 @@
       downloadCSV(`家計簿_すべて_${toISO(today())}.csv`, csvRows(state.tx));
     },
     all: () => state.tx,
+    period,
+    catBudgetRows,
+    setCatBudget: (cat, v) => { state.catBudgets = { ...(state.catBudgets || {}), [cat]: v }; save(); },
+    setPayday: (d) => { state.payday = d; save(); },
+    setBudget: (v) => { state.budget = v; save(); },
     removeBefore: (iso, dry = false) => {
       const n = state.tx.filter((t) => t.date < iso).length;
       if (!dry && n) { state.tx = state.tx.filter((t) => t.date >= iso); save(); }

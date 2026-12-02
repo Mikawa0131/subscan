@@ -203,15 +203,15 @@
     const hasAny = s.income || s.expense || s.fixed || s.budget;
     $('#home-budget').innerHTML = hasAny
       ? `${s.budget ? `
-          <div class="meter ${s.budgetLeft < 0 ? 'over' : s.expense / s.budget >= 0.8 ? 'near' : ''}"><span style="width:${Math.min(100, (s.expense / s.budget) * 100)}%"></span></div>
-          <div class="meter-legend"><span>支出 <b>${yen(s.expense)}</b> / 予算 ${yen(s.budget)}</span>
+          <div class="meter ${s.budgetLeft < 0 ? 'over' : s.spent / s.budget >= 0.8 ? 'near' : ''}"><span style="width:${Math.min(100, (s.spent / s.budget) * 100)}%"></span></div>
+          <div class="meter-legend"><span>支出 <b>${yen(s.spent)}</b> / 予算 ${yen(s.budget)}</span>
             <span>${s.budgetLeft < 0 ? `<b class="up">${yen(-s.budgetLeft)} オーバー</b>` : `1日あたり <b>${yen(s.perDay || 0)}</b>`}</span></div>`
           : `<p>今月の支出 <b>${yen(s.expense)}</b></p>`}
         <dl class="mini-stats">
           <div><dt>収入</dt><dd>${yen(s.income)}</dd></div>
           <div><dt>サブスク・固定費</dt><dd>${yen(s.fixed)}</dd></div>
           <div><dt>残り</dt><dd class="${s.left < 0 ? 'up' : ''}">${s.left < 0 ? '−' : ''}${yen(Math.abs(s.left))}</dd></div>
-        </dl>`
+        </dl>${Pages.budget.catBudgetRows().filter((r) => r.spent / r.budget >= 0.8).map((r) => `<p class="note cat-warn">${r.spent > r.budget ? '⚠️' : '⚡'} ${esc(r.cat)}：予算の${Math.round((r.spent / r.budget) * 100)}%（${yen(r.spent)} / ${yen(r.budget)}）</p>`).join('')}`
       : '<p class="empty">家計簿はまだ空です。<a href="#budget">家計簿タブ</a>で記録を始めましょう。</p>';
 
     // 1週間以内の支払い

@@ -208,6 +208,53 @@
     ok(Pages.events.occursOn(e, `${y + 1}-01-15`), '毎年になっていません');
     ok(/歳|か月/.test(Pages.family.age(p)), '年齢が出ません');
   });
+  await t('明細取り込み', 'CSVの読み取り（引用符・カンマ入り・空行）と日付・金額', () => {
+    eq(Pages.importCSV.parseCSV('a,"b,c","d""e"\r\n\r\n1,2,3\n'), [['a', 'b,c', 'd"e'], ['1', '2', '3']]);
+    eq(['2026/12/1', '2026-12-01', '2026年12月1日', '20261201'].map(Pages.importCSV.parseDate), ['2026-12-01', '2026-12-01', '2026-12-01', '2026-12-01']);
+    eq(['1,200', '￥3,000', '-500', '▲800', '（なし）'].map(Pages.importCSV.parseAmount), [1200, 3000, -500, -800, null]);
+  });
+  await t('明細取り込み', 'カード明細を取り込める・二重に入らない・カテゴリを推測', async () => {
+    const csv = 'ご利用日,ご利用先,ご利用金額\n2026/11/03,スターバックス 渋谷店,"1,280"\n2026/11/05,JR東日本 モバイルSuica,3000\n';
+    const file = new File([csv], 'card.csv', { type: 'text/csv' });
+    const before = Pages.budget.all().length;
+    await Pages.importCSV.open(file);
+    ok($('#dlg-import').open, '確認画面が開きません');
+    $('#im-form').dispatchEvent(new Event('submit', { cancelable: true }));
+    const added = Pages.budget.all().slice(before);
+    eq(added.map((x) => [x.date, x.amount, x.category]), [['2026-11-03', 1280, '外食'], ['2026-11-05', 3000, '交通']]);
+    await Pages.importCSV.open(file);
+    ok($('#im-ok').disabled, '同じ明細がもう一度取り込めてしまいます');
+    $('#dlg-import').close();
+  });
+  await t('明細取り込み', '銀行明細（出金・入金の列）', async () => {
+    const csv = '取引日,摘要,お引出し,お預入れ\n2026/10/25,給与,,250000\n2026/10/27,カード引落,45000,\n';
+    const before = Pages.budget.all().length;
+    await Pages.importCSV.open(new File([csv], 'bank.csv'));
+    $('#im-form').dispatchEvent(new Event('submit', { cancelable: true }));
+    eq(Pages.budget.all().slice(before).map((x) => [x.type, x.amount]), [['income', 250000], ['expense', 45000]]);
+  });
+  await t('予算', '給料日を25日にすると、予算の期間が「25日〜翌月24日」になる', () => {
+    Pages.budget.setPayday(25);
+    const p = Pages.budget.period(new Date(2026, 11, 2));   // 12/2 → 11/25〜12/24
+    const q = Pages.budget.period(new Date(2026, 11, 26));  // 12/26 → 12/25〜1/24
+    const r = Pages.budget.period(new Date(2027, 1, 26));   // 2月は28日まで → 2/25〜3/24
+    eq([p.from, p.to, q.from, q.to, r.from, r.to], ['2026-11-25', '2026-12-24', '2026-12-25', '2027-01-24', '2027-02-25', '2027-03-24']);
+    Pages.budget.setPayday(1);
+    const m = Pages.budget.period(new Date(2026, 1, 10));
+    eq([m.from, m.to], ['2026-02-01', '2026-02-28']);
+  });
+  await t('予算', 'カテゴリ別の予算と使った金額', () => {
+    Pages.budget.setCatBudget('教育・学び', 10000);
+    Pages.budget.addTx({ amount: 8500, category: '教育・学び', memo: 'テスト本' });
+    const row = Pages.budget.catBudgetRows().find((r) => r.cat === '教育・学び');
+    eq([row.budget, row.spent >= 8500], [10000, true]);
+  });
+  await t('共有', '買い物リストを送る文章（チェック済みは含めない）', () => {
+    Pages.shopping.add('テスト共有たまご', { quiet: true });
+    const text = Pages.shopping.shareTextOf();
+    ok(text.startsWith('🛒 買い物リスト') && text.includes('・テスト共有たまご'), text);
+    ok(typeof shareText === 'function', '共有の関数がありません');
+  });
   await t('体調', '気分を記録できる', () => { Pages.health.setMood(4); eq(Pages.health.day(T()).mood, 4); });
   await t('レベル', '記録すると経験値がたまる', () => ok(Pages.game.stats().xp > 0, '経験値が0のまま'));
   await t('機能選択', '初期状態ではすべての機能が使える', () => eq(['events', 'habits', 'budget', 'shop', 'notes'].map((g) => Pages.features.enabled(g)), [true, true, true, true, true]));

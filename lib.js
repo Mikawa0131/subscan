@@ -105,5 +105,14 @@ function toast(msg, action) {
   toastTimer = setTimeout(() => { el.hidden = true; }, action ? 5000 : 2600);
 }
 
+// LINE などへ送る：スマホの共有メニューを開く。使えない環境ではコピーする
+async function shareText(title, text) {
+  if (navigator.share) {
+    try { await navigator.share({ title, text }); return true; } catch (e) { if (e.name === 'AbortError') return false; }
+  }
+  try { await navigator.clipboard.writeText(text); toast('📋 コピーしました（LINEなどに貼り付けできます）'); return true; }
+  catch { prompt('コピーしてください', text); return false; }
+}
+
 // 各ページの描画関数を登録しておく場所（shell.js が切り替え時に呼ぶ）
 const Pages = {};

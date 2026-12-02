@@ -362,10 +362,24 @@
 
       <section class="panel">
         <div class="list-head">
-          <h2>今月の予算（記録する支出の上限）</h2>
-          <label class="inline-field">月の予算 ¥<input id="bd-budget-input" type="number" min="0" step="1" placeholder="例: 60000" /></label>
+          <h2 id="bd-budget-title">今月の予算（記録する支出の上限）</h2>
+          <div class="actions">
+            <label class="inline-field">月の予算 ¥<input id="bd-budget-input" type="number" min="0" step="1" placeholder="例: 60000" /></label>
+            <label class="inline-field">区切り
+              <select id="bd-payday" aria-label="予算の区切り（給料日）">
+                <option value="1">毎月1日</option>
+                <option value="5">給料日 5日</option><option value="10">給料日 10日</option><option value="15">給料日 15日</option>
+                <option value="20">給料日 20日</option><option value="21">給料日 21日</option><option value="25">給料日 25日</option><option value="28">給料日 28日</option>
+              </select>
+            </label>
+          </div>
         </div>
         <div id="bd-budget-view"></div>
+        <div class="list-head cat-budget-head">
+          <h3>カテゴリ別の予算</h3>
+          <button id="bd-cat-edit" class="ghost mini">設定する</button>
+        </div>
+        <div id="bd-cat-budgets" class="cat-budgets"></div>
       </section>
 
       <section class="panel">
@@ -420,7 +434,10 @@
       <section class="panel">
         <div class="list-head">
           <h2>明細</h2>
-          <button id="bd-csv" class="ghost mini" title="Excelやスプレッドシートで開けるファイルに保存">📄 この月をCSVで保存</button>
+          <div class="actions">
+            <label class="ghost btn-like mini" title="カード会社・銀行のサイトからダウンロードした明細（CSV）を読み込む">📥 明細を取り込む<input id="im-file" type="file" accept=".csv,text/csv" hidden /></label>
+            <button id="bd-csv" class="ghost mini" title="Excelやスプレッドシートで開けるファイルに保存">📄 この月をCSVで保存</button>
+          </div>
         </div>
         <div id="bd-list" class="tx-list"></div>
       </section>
@@ -657,7 +674,7 @@
           <div class="list-head">
             <h2>精算</h2>
             <div class="actions">
-              <button id="sp-copy" class="ghost">📋 結果をコピー</button>
+              <button id="sp-copy" class="ghost">📤 結果を送る</button>
               <button id="sp-done" class="ghost">精算済みにする</button>
               <button id="sp-delete" class="danger">削除</button>
             </div>
@@ -874,7 +891,7 @@
           <p class="note">ここで記録した支出は、家計簿にも「🧳旅行名」つきで入ります。</p>
         </section>
         <section class="panel">
-          <div class="list-head"><h2 id="tr-check-title">持ち物チェック</h2><button id="tr-template" class="ghost mini">よく使う持ち物を追加</button></div>
+          <div class="list-head"><h2 id="tr-check-title">持ち物チェック</h2><div class="actions"><button id="tr-share" class="ghost mini">📤 送る</button><button id="tr-template" class="ghost mini">よく使う持ち物を追加</button></div></div>
           <ul id="tr-checklist" class="check-list"></ul>
           <form id="tr-check-form" class="inline-add">
             <input name="text" aria-label="持ち物" placeholder="持ち物・やること（例：カメラ）" maxlength="40" required />
@@ -1010,6 +1027,7 @@
         <div class="list-head">
           <h2 id="sh-title">買うもの</h2>
           <div class="actions">
+            <button id="sh-share" class="ghost" title="LINEなどで送る">📤 送る</button>
             <button id="sh-record" class="ghost" hidden>チェック済みを家計簿に記録</button>
             <button id="sh-clear" class="ghost" hidden>チェック済みを消す</button>
           </div>
@@ -1258,6 +1276,34 @@
     </form>
   </dialog>
 
+  <dialog id="dlg-import" class="import-dlg">
+    <form id="im-form" class="dlg-form" method="dialog">
+      <h2>明細を取り込む</h2>
+      <p class="note" id="im-info"></p>
+      <div class="row three">
+        <label>日付の列<select name="date"></select></label>
+        <label>内容（お店など）の列<select name="desc"></select></label>
+        <label>金額の列<select name="amount"></select></label>
+      </div>
+      <div class="row">
+        <label>入金の列（あれば）<select name="income"></select></label>
+        <label>金額の符号
+          <select name="sign">
+            <option value="expense">すべて支出として扱う（カード明細）</option>
+            <option value="minus-expense">マイナスが支出・プラスが収入（銀行明細）</option>
+          </select>
+        </label>
+      </div>
+      <div class="table-wrap im-preview"><table class="pay-table" id="im-table"></table></div>
+      <p class="note" id="im-count"></p>
+      <div class="dlg-actions">
+        <span class="spacer"></span>
+        <button type="button" id="im-cancel" class="ghost">キャンセル</button>
+        <button type="submit" class="primary" id="im-ok">取り込む</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="dlg-search" class="palette" aria-label="検索・追加">
     <div class="pal-head">
       <span aria-hidden="true">🔍</span>
@@ -1423,6 +1469,7 @@
   <script src="savings.js"></script>
   <script src="health.js"></script>
   <script src="meds.js"></script>
+  <script src="import.js"></script>
   <script src="wish.js"></script>
   <script src="points.js"></script>
   <script src="split.js"></script>
