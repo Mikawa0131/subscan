@@ -34,6 +34,14 @@
     return `<span class="cmp ${good ? 'down' : 'up'}">${d > 0 ? '▲' : '▼'} ${v}</span>`;
   }
 
+  // 小数1桁の比較（気分・睡眠）。どちらかが無いときは何も出さない
+  function compareDec(cur, prev, unit) {
+    if (cur == null || prev == null) return '';
+    const d = Math.round((cur - prev) * 10) / 10;
+    if (d === 0) return '<span class="cmp">前と同じ</span>';
+    return `<span class="cmp ${d > 0 ? 'down' : 'up'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(1)}${unit}</span>`;
+  }
+
   function render() {
     document.querySelectorAll('#rp-tabs [data-p]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.p === period)));
     const r = ranges();
@@ -51,6 +59,8 @@
     const nt = Pages.notes.countBetween(r.from, r.to), ntP = Pages.notes.countBetween(r.pFrom, r.pTo);
     const ev = Pages.events.inRange(r.from, r.to), evP = Pages.events.inRange(r.pFrom, r.pTo);
     const fc = Pages.focus.minutesBetween(r.from, r.to), fcP = Pages.focus.minutesBetween(r.pFrom, r.pTo);
+    const mood = Pages.health.avgBetween('mood', r.from, r.to), moodP = Pages.health.avgBetween('mood', r.pFrom, r.pTo);
+    const sleep = Pages.health.avgBetween('sleep', r.from, r.to), sleepP = Pages.health.avgBetween('sleep', r.pFrom, r.pTo);
     const bestHabit = hb.per.filter((h) => h.possible).sort((a, b) => b.done / b.possible - a.done / a.possible)[0];
 
     const tile = (title, value, cmp, sub = '') => `
@@ -66,6 +76,8 @@
         nt.diary ? `日記 ${nt.diary}日分` : ''),
       tile('📅 予定', `${ev}件`, compare(ev, evP, { unit: '件' })),
       tile('⏱ 集中', `${fc}分`, compare(fc, fcP, { unit: '分' })),
+      tile('😊 気分の平均', mood == null ? '—' : `${Pages.health.MOOD[Math.round(mood)]} ${mood.toFixed(1)}`, compareDec(mood, moodP, '')),
+      tile('😴 睡眠の平均', sleep == null ? '—' : `${sleep.toFixed(1)}時間`, compareDec(sleep, sleepP, '時間')),
     ].join('');
   }
 

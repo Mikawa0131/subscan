@@ -12,6 +12,8 @@
     ['📒 家計簿の記録', 2, () => Pages.budget.all().length],
     ['📅 予定', 1, () => Pages.events.all().length],
     ['🍳 レシピ', 3, () => Pages.recipes.all().length],
+    ['🩺 体調の記録', 2, () => Pages.health.count()],
+    ['💊 お薬', 1, () => Pages.meds.takenCount()],
   ];
 
   // レベル n になるのに必要な累計XP：0, 50, 150, 300, 500, …
@@ -37,6 +39,8 @@
     ['stock-10', '📦', '備えあれば', '在庫を10品登録', (s) => s.stock >= 10],
     ['subs-review', '✂️', '見直し上手', 'サブスクを1つ停止中にする', (s) => s.paused >= 1],
     ['savings-goal', '💰', '目標達成', '貯金目標を1つ達成', (s) => s.goalsReached >= 1],
+    ['health-7', '🩺', 'からだ日記', '体調を7日分記録', (s) => s.health >= 7],
+    ['health-30', '🧘', 'ととのう人', '体調を30日分記録', (s) => s.health >= 30],
     ['anniv-3', '🎂', '大切な日', '記念日・誕生日を3つ登録', (s) => s.anniv >= 3],
     ['expiry-5', '🛡️', 'うっかり防止', '期限を5つ登録', (s) => s.expiry >= 5],
     ['level-5', '⭐', 'レベル5', 'レベル5に到達', (s) => s.level >= 5],
@@ -61,6 +65,7 @@
       goalsReached: Pages.savings.all().filter((g) => g.saved >= g.target).length,
       anniv: Pages.events.all().filter((e) => e.kind === 'anniv').length,
       expiry: Pages.expiry.all().length,
+      health: Pages.health.count(),
     };
     s.badges = BADGES.filter((b) => b.test(s)).map((b) => b.id);
     return s;

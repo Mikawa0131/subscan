@@ -54,7 +54,7 @@
   Pages.refresh = refresh;
   window.addEventListener('hashchange', () => { show(location.hash.slice(1)); window.scrollTo(0, 0); });
   // ToDoの期限・今日の予定を1日1回通知（支払いの通知と同じ設定）
-  const notifyDaily = () => { Pages.todo.notify(); Pages.events.notify(); Pages.anniv.notify(); Pages.expiry.notify(); };
+  const notifyDaily = () => { Pages.todo.notify(); Pages.events.notify(); Pages.anniv.notify(); Pages.expiry.notify(); Pages.meds.notify(); };
   // 日付が変わったときなどに最新にする
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh(); notifyDaily(); } });
   setInterval(notifyDaily, 30 * 60 * 1000);
@@ -149,6 +149,15 @@
     // 貯金目標
     $('#home-savings').innerHTML = Pages.savings.homeHTML();
 
+    // きょうの気分（1タップ）・水・お薬
+    const hd = Pages.health.day(toISO(t));
+    $('#home-mood').innerHTML = [5, 4, 3, 2, 1].map((v) => `<button class="mood-btn ${hd.mood === v ? 'on' : ''}" data-mood="${v}" aria-pressed="${hd.mood === v}">${Pages.health.MOOD[v]}</button>`).join('')
+      + `<button class="chip water-btn" data-water title="水を1杯飲んだ">💧 ${hd.water || 0}杯 ＋</button>`;
+    const meds = Pages.meds.todayList();
+    $('#home-meds').innerHTML = meds.map(({ m, time, done }) => `<li class="${done ? 'done' : ''}" data-id="${m.id}" data-time="${time}">
+      <input type="checkbox" class="tick" ${done ? 'checked' : ''} aria-label="飲んだ" />
+      <span class="td-title">💊 ${esc(m.name)}</span><span class="td-meta"><span class="due ${!done && time < `${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}` ? 'overdue' : ''}">${time}</span></span><span></span></li>`).join('');
+
     // 振り返り・レベル・天気
     Pages.report.render();
     Pages.game.render();
@@ -239,6 +248,17 @@
   $('#home-events').addEventListener('click', (e) => {
     const li = e.target.closest('[data-recipe]');
     if (li) { location.hash = '#recipes'; Pages.recipes.open(li.dataset.recipe); }
+  });
+  $('#home-mood').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-mood]');
+    if (b) { Pages.health.setMood(Number(b.dataset.mood)); toast(`きょうの気分 ${Pages.health.MOOD[b.dataset.mood]} を記録しました`); }
+    else if (e.target.closest('[data-water]')) Pages.health.addWater(1);
+    else return;
+    renderHome();
+  });
+  $('#home-meds').addEventListener('change', (e) => {
+    const li = e.target.closest('li[data-id]');
+    if (li && e.target.classList.contains('tick')) { Pages.meds.toggle(li.dataset.id, li.dataset.time); renderHome(); }
   });
   $('#home-soon').addEventListener('click', (e) => {
     const li = e.target.closest('[data-go]');

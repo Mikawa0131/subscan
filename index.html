@@ -111,6 +111,11 @@
           <ul id="home-notes" class="home-notes"></ul>
           <button id="home-diary" class="ghost wide">📔 今日の日記を書く</button>
         </section>
+      <section class="panel" data-card="health" data-name="きょうの気分・お薬">
+        <div class="list-head"><h2>きょうの気分</h2><a href="#health" class="link">体調へ →</a></div>
+        <div id="home-mood" class="mood-quick"></div>
+        <ul id="home-meds" class="check-list"></ul>
+      </section>
       <section class="panel" data-card="soon" data-name="もうすぐの記念日・期限">
         <div class="list-head"><h2>もうすぐの記念日・期限</h2><a href="#anniv" class="link">記念日へ →</a></div>
         <ul id="home-soon" class="date-list compact"></ul>
@@ -459,6 +464,81 @@
       <section class="panel">
         <div class="list-head"><h2 id="sv-title">目標</h2><span class="note" id="sv-total"></span></div>
         <div id="sv-list" class="sv-list"></div>
+      </section>
+    </section>
+
+    <!-- ===================== 体調・気分 ===================== -->
+    <section class="page" data-page="health" hidden>
+      <section class="panel">
+        <div class="list-head">
+          <h2>きょうの記録</h2>
+          <input id="hl-date" type="date" aria-label="記録する日" />
+        </div>
+        <form id="hl-form" class="stack-form">
+          <div class="mood-pick" role="radiogroup" aria-label="気分">
+            <label><input type="radio" name="mood" value="5" /><span>😄</span><small>最高</small></label>
+            <label><input type="radio" name="mood" value="4" /><span>🙂</span><small>よい</small></label>
+            <label><input type="radio" name="mood" value="3" /><span>😐</span><small>ふつう</small></label>
+            <label><input type="radio" name="mood" value="2" /><span>😟</span><small>いまいち</small></label>
+            <label><input type="radio" name="mood" value="1" /><span>😢</span><small>つらい</small></label>
+          </div>
+          <div class="row four">
+            <label>体重（kg）<input name="weight" type="number" min="0" step="0.1" inputmode="decimal" /></label>
+            <label>睡眠（時間）<input name="sleep" type="number" min="0" max="24" step="0.5" inputmode="decimal" /></label>
+            <label>歩数<input name="steps" type="number" min="0" step="1" inputmode="numeric" /></label>
+            <label>水（杯）<span class="water"><button type="button" class="mini" data-water="-1">−</button><input name="water" type="number" min="0" step="1" value="0" /><button type="button" class="mini" data-water="1">＋</button></span></label>
+          </div>
+          <label>ひとこと（体調・気になったこと）<input name="memo" maxlength="120" /></label>
+          <div class="dlg-actions"><span class="note" id="hl-saved"></span><span class="spacer"></span><button class="primary">保存</button></div>
+        </form>
+      </section>
+      <section class="panel">
+        <div class="list-head">
+          <h2>推移（30日）</h2>
+          <div class="view-tabs small" id="hl-tabs" role="tablist" aria-label="グラフの種類">
+            <button role="tab" data-k="mood">気分</button>
+            <button role="tab" data-k="sleep">睡眠</button>
+            <button role="tab" data-k="weight">体重</button>
+            <button role="tab" data-k="steps">歩数</button>
+            <button role="tab" data-k="water">水</button>
+          </div>
+        </div>
+        <div id="hl-chart" class="hl-chart"></div>
+        <div id="hl-stats" class="report"></div>
+        <ul id="hl-insights" class="insights"></ul>
+      </section>
+    </section>
+
+    <!-- ===================== お薬 ===================== -->
+    <section class="page" data-page="meds" hidden>
+      <section class="panel">
+        <div class="list-head"><h2 id="md-today-title">今日のお薬</h2><span class="note" id="md-rate"></span></div>
+        <ul id="md-today" class="check-list big"></ul>
+      </section>
+      <section class="panel">
+        <h2 id="md-form-title">お薬・サプリを追加</h2>
+        <form id="md-form" class="stack-form">
+          <div class="row">
+            <label>名前<input name="name" required maxlength="40" placeholder="ビタミンD、花粉症の薬…" autocomplete="off" /></label>
+            <label>飲む時刻（カンマ区切り）<input name="times" required maxlength="60" placeholder="08:00, 20:00" value="08:00" /></label>
+          </div>
+          <div class="row three">
+            <label>1回の数<input name="dose" type="number" min="1" step="1" value="1" /></label>
+            <label>残りの数（任意）<input name="stock" type="number" min="0" step="1" /></label>
+            <label>メモ<input name="memo" maxlength="60" placeholder="食後に" /></label>
+          </div>
+          <div class="dlg-actions">
+            <button type="button" id="md-delete" class="danger" hidden>削除</button>
+            <button type="button" id="md-cancel" class="ghost" hidden>編集をやめる</button>
+            <span class="spacer"></span>
+            <button class="primary" id="md-submit">追加</button>
+          </div>
+        </form>
+        <p class="note">時刻を過ぎても飲んでいないときに通知します（通知をオンにしていて、このページを開いている間）。残りの数を入れると、少なくなったら知らせます。</p>
+      </section>
+      <section class="panel">
+        <h2>登録しているお薬</h2>
+        <ul id="md-list" class="date-list"></ul>
       </section>
     </section>
 
@@ -842,6 +922,8 @@
   <script src="anniv.js"></script>
   <script src="expiry.js"></script>
   <script src="savings.js"></script>
+  <script src="health.js"></script>
+  <script src="meds.js"></script>
   <script src="shopping.js"></script>
   <script src="stock.js"></script>
   <script src="recipes.js"></script>
