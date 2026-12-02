@@ -40,6 +40,7 @@
     ['📔', '今日の日記を書く', () => { go('#notes'); Pages.notes.openDiary(); }],
     ['⚙️', '設定（テーマ・同期・バックアップ）', () => $('#btn-settings').click()],
     ['☁️', '今すぐ同期', () => Pages.sync.sync({ manual: true })],
+    ['🔒', '今すぐロック', () => (Pages.lock.isOn() ? Pages.lock.lock() : toast('ロックは設定されていません（⚙️ 設定から設定できます）'))],
     ['💳', '支払いを追加', () => { go('#subs'); setTimeout(() => $('#btn-add').click(), 50); }],
   ].map(([icon, title, run]) => ({ icon, title, sub: '移動・操作', run, kind: 'nav' }));
 

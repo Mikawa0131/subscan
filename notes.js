@@ -50,7 +50,7 @@
     $('#nt-list').innerHTML = list.length
       ? list.map((n) => `
         <li class="${n.id === currentId ? 'active' : ''}" data-id="${n.id}">
-          <div class="nt-li-title">${n.pinned ? '📌 ' : ''}${n.diary ? '📔 ' : ''}${esc(titleOf(n))}</div>
+          <div class="nt-li-title">${n.pinned ? '📌 ' : ''}${n.diary ? '📔 ' : ''}${esc(titleOf(n))}${n.photos?.length ? ` <span class="note">📷${n.photos.length}</span>` : ''}</div>
           <div class="nt-li-sub"><span>${when(n.updated)}</span> ${esc(snippet(n)).slice(0, 60)}</div>
           ${n.tags.length ? `<div class="nt-li-tags">${n.tags.map((t) => `<span class="tag gray">#${esc(t)}</span>`).join('')}</div>` : ''}
         </li>`).join('')
@@ -67,6 +67,7 @@
     if (document.activeElement !== $('#nt-tags')) $('#nt-tags').value = n.tags.join(' ');
     if (document.activeElement !== $('#nt-body')) $('#nt-body').value = n.body;
     $('#nt-pin').checked = !!n.pinned;
+    Pages.photos?.show(n);
   }
 
   function render() {
@@ -134,6 +135,7 @@
   $('#nt-delete').addEventListener('click', () => {
     const n = current();
     if (!n || !confirm(`「${titleOf(n)}」を削除しますか？`)) return;
+    Pages.photos?.removeAll(n.photos || []);
     notes = notes.filter((x) => x.id !== n.id);
     currentId = null;
     saveNow();
@@ -147,6 +149,16 @@
     open,
     create,
     all: () => notes,
+    current,
+    // 今開いているメモの写真の並びを書き換える
+    setPhotos: (ids) => {
+      const n = current();
+      if (!n) return;
+      n.photos = ids;
+      n.updated = Date.now();
+      saveNow();
+      renderList();
+    },
     openDiary,
     // 期間内に書いた（作った）メモと日記の数
     countBetween: (fromIso, toIso) => {

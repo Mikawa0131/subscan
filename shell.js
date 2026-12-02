@@ -292,6 +292,7 @@
   $('#btn-settings').addEventListener('click', () => {
     $('#form-settings').elements.theme.value = ui.theme || 'auto';
     Pages.sync.renderSettings();
+    Pages.lock.renderSettings();
     dlgSettings.showModal();
   });
   $('#settings-close').addEventListener('click', () => dlgSettings.close());

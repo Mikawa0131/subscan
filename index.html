@@ -19,6 +19,8 @@
     try {
       const t = JSON.parse(localStorage.getItem('kurashi-ui-v1') || '{}').theme;
       if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      // ロックを設定している場合は、中身を表示する前に隠しておく
+      if (JSON.parse(localStorage.getItem('kurashi-ui-v1') || '{}').lock) document.documentElement.classList.add('locked');
     } catch (e) { /* 無視 */ }
   </script>
 </head>
@@ -890,6 +892,11 @@
             <input id="nt-title" class="nt-title" placeholder="タイトル" maxlength="100" />
             <input id="nt-tags" placeholder="タグ（スペース区切り。例：買い物 旅行）" maxlength="100" />
             <textarea id="nt-body" placeholder="ここに書く…"></textarea>
+            <div class="nt-photo-bar">
+              <label class="ghost btn-like mini">📷 写真を追加<input id="nt-photo-input" type="file" accept="image/*" multiple hidden /></label>
+              <span class="note">写真はこの端末だけに保存されます（同期・バックアップには含まれません）</span>
+            </div>
+            <div id="nt-photos" class="nt-photos"></div>
             <div class="dlg-actions">
               <label class="check"><input type="checkbox" id="nt-pin" /> ピン留め</label>
               <span class="note" id="nt-status"></span>
@@ -903,6 +910,26 @@
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <div id="lock-screen" class="lock-screen" hidden>
+    <div class="lock-box">
+      <div class="lock-icon" aria-hidden="true">🔒</div>
+      <h2>くらし帳</h2>
+      <p class="note" id="lock-msg">暗証番号を入れてください</p>
+      <div class="lock-dots" id="lock-dots" aria-hidden="true"></div>
+      <div class="lock-pad" id="lock-pad">
+        <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+        <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+        <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+        <button data-k="clear" aria-label="全部消す">C</button><button data-k="0">0</button><button data-k="back" aria-label="1文字消す">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="dlg-photo" class="photo-dlg">
+    <img id="photo-big" alt="" />
+    <div class="dlg-actions"><button type="button" id="photo-del" class="danger">この写真を削除</button><span class="spacer"></span><button type="button" id="photo-close" class="primary">閉じる</button></div>
+  </dialog>
 
   <dialog id="dlg">
     <form id="form" class="dlg-form" method="dialog">
@@ -1041,6 +1068,26 @@
       </div>
 
       <div class="set-section">
+        <div class="hist-title">アプリのロック（のぞき見防止）</div>
+        <p class="note" id="lock-state"></p>
+        <div id="lock-setup" class="stack-form">
+          <div class="row">
+            <label>暗証番号（4〜8けたの数字）<input id="lock-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password" /></label>
+            <label>もう一度<input id="lock-pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password" /></label>
+          </div>
+          <label>自動でロックするまで
+            <select id="lock-after"><option value="0">アプリを離れたらすぐ</option><option value="1">1分</option><option value="5" selected>5分</option><option value="30">30分</option><option value="-1">開いたときだけ</option></select>
+          </label>
+          <div class="actions">
+            <button type="button" id="lock-save" class="primary">ロックを設定</button>
+            <button type="button" id="lock-now" class="ghost" hidden>今すぐロック</button>
+            <button type="button" id="lock-off" class="ghost" hidden>ロックを解除する</button>
+          </div>
+        </div>
+        <p class="note">ブラウザの中だけで動くアプリなので、銀行アプリのような強い保護ではなく「家族や人にのぞかれない」ための機能です。暗証番号を忘れたときは、ブラウザの設定でこのサイトのデータを削除するとロックが外れます（データも消えるので、同期かバックアップから戻してください）。</p>
+      </div>
+
+      <div class="set-section">
         <div class="hist-title">通知</div>
         <p class="note">ToDoの期限・今日の予定・支払いのお知らせは、「支払い」タブの「🔔 リマインダー」でブラウザ通知をオンにすると届きます（このページを開いている間）。</p>
       </div>
@@ -1120,6 +1167,8 @@
   <script src="sync.js"></script>
   <script src="nlp.js"></script>
   <script src="search.js"></script>
+  <script src="photos.js"></script>
+  <script src="lock.js"></script>
   <script src="shell.js"></script>
 </body>
 </html>
