@@ -517,6 +517,70 @@
     Pages.events.remove?.(e.id);
   });
 
+  // ---------- 区切り2：道具箱 ----------
+  await t('道具箱', '電卓：かけ算優先・かっこ・％・全角・不正な式', () => {
+    const c = Pages.tools.calc;
+    eq([c('1+2*3'), c('(1+2)*3'), c('1980×3−500'), c('２００＋５０%'), c('1,000/4'), c('-3+5')], [7, 9, 5440, 200.5, 250, 2]);
+    let err = '';
+    try { c('1+alert(1)'); } catch (e) { err = e.message; }
+    ok(err, '不正な式がエラーにならない');
+  });
+  await t('道具箱', '税込・税抜・割引・割り勘', () => {
+    const m = Pages.tools.money(1000, { rate: 10, off: 20, people: 3 });
+    eq([m.withTax, m.withoutTax, m.discounted, m.perPerson, m.remainder], [1100, 909, 800, 334, 2]);
+    eq(Pages.tools.money(1080, { rate: 8 }).withoutTax, 1000);
+  });
+  await t('道具箱', '単位換算：長さ・坪・大さじ・温度', () => {
+    const cv = Pages.tools.convert;
+    eq(Math.round(cv(1, '長さ', 'インチ').cm * 100) / 100, 2.54);
+    eq(Math.round(cv(10, '面積', '坪')['㎡'] * 100) / 100, 33.06);
+    eq(cv(3, '体積・料理', '大さじ').mL, 45);
+    eq([cv(100, '温度', '℃')['℉'], Math.round(cv(32, '温度', '℉')['℃'])], [212, 0]);
+  });
+  await t('道具箱', '和暦・西暦・年齢', () => {
+    const W = Pages.tools.wareki;
+    eq([W(new Date(2019, 4, 1)), W(new Date(2019, 3, 30)), W(new Date(2026, 0, 1)), W(new Date(1989, 0, 7)), W(new Date(1989, 0, 8))], ['令和元年', '平成31年', '令和8年', '昭和64年', '平成元年']);
+    eq([Pages.tools.seireki('平成', 12), Pages.tools.seireki('令和', 1)], [2000, 2019]);
+    eq([Pages.tools.age(new Date(2000, 11, 3), new Date(2026, 11, 2)), Pages.tools.age(new Date(2000, 11, 2), new Date(2026, 11, 2))], [25, 26]);
+  });
+  await t('道具箱', 'パスワード：長さ・選んだ文字が必ず入る・まぎらわしい文字なし', () => {
+    for (let i = 0; i < 30; i++) {
+      const p = Pages.tools.password(12, { lower: true, upper: true, digit: true, symbol: true, clear: true });
+      eq(p.length, 12);
+      ok(/[a-z]/.test(p) && /[A-Z]/.test(p) && /\d/.test(p) && /[!#$%&*+\-=?@_]/.test(p), `種類が足りない：${p}`);
+      ok(!/[0O1lI]/.test(p), `まぎらわしい文字：${p}`);
+    }
+    eq(Pages.tools.password(10, { digit: true }).replace(/\d/g, ''), '');
+  });
+  await t('道具箱', 'くじ：候補の読み取り・選ぶ・グループ分け（全員1回ずつ）', () => {
+    const items = Pages.tools.parseItems('カレー\nラーメン、パスタ,  \nうどん');
+    eq(items, ['カレー', 'ラーメン', 'パスタ', 'うどん']);
+    for (let i = 0; i < 20; i++) ok(items.includes(Pages.tools.pick(items)));
+    const g = Pages.tools.groups(items, 3);
+    eq([g.length, g.flat().sort().join(), Math.max(...g.map((x) => x.length)) - Math.min(...g.map((x) => x.length)) <= 1], [3, [...items].sort().join(), true]);
+  });
+  await t('道具箱', 'カウンターとタイマー', async () => {
+    const c = Pages.tools.addCounter('テスト腕立て');
+    Pages.tools.bump(c.id, 1); Pages.tools.bump(c.id, 1); Pages.tools.bump(c.id, -5);
+    eq(c.n, 0, '0未満にならない：');
+    Pages.tools.bump(c.id, 1);
+    eq(c.n, 1);
+    const tm = Pages.tools.addTimer('テスト', 300);
+    await wait(700);
+    eq([tm.running, tm.rang], [false, true]);
+  });
+  await t('道具箱', 'すべての道具の画面を開ける', async () => {
+    location.hash = '#tools'; await wait(30);
+    for (const [k] of Pages.tools.TOOLS) {
+      Pages.tools.open(k);
+      ok(!document.querySelector(`[data-tool-panel="${k}"]`).hidden, `${k} が開かない`);
+    }
+    Pages.tools.open('calc');
+    $('#tl-expr').value = '12*3';
+    $('#tl-expr').dispatchEvent(new Event('input'));
+    ok($('#tl-expr-out').textContent.includes('36'), '電卓の表示');
+  });
+
   await t('画面', 'すべてのページを開いてもエラーが出ない', async () => {
     const before = errors.length;
     const pages = [...document.querySelectorAll('.page')].map((p) => p.dataset.page);

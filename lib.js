@@ -36,6 +36,7 @@ const DATA_KEYS = [
   'kurashi-bousai-v1',   // 防災備蓄
   'kurashi-bousai-conf-v1', // 防災備蓄の人数・日数
   'kurashi-loans-v1',    // ローン・分割払い
+  'kurashi-tools-v1',    // 道具箱（くじの候補・カウンター）
 ];
 
 // CSV ファイルとして保存（Excel で文字化けしないよう BOM つき UTF-8）
