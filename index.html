@@ -369,7 +369,10 @@
       </div>
 
       <section class="panel">
-        <h2>明細</h2>
+        <div class="list-head">
+          <h2>明細</h2>
+          <button id="bd-csv" class="ghost mini" title="Excelやスプレッドシートで開けるファイルに保存">📄 この月をCSVで保存</button>
+        </div>
         <div id="bd-list" class="tx-list"></div>
       </section>
     </section>
@@ -540,6 +543,79 @@
         <h2>登録しているお薬</h2>
         <ul id="md-list" class="date-list"></ul>
       </section>
+    </section>
+
+    <!-- ===================== 欲しいもの ===================== -->
+    <section class="page" data-page="wish" hidden>
+      <section class="panel">
+        <h2>欲しいものを追加</h2>
+        <form id="ws-form" class="stack-form">
+          <div class="row">
+            <label>欲しいもの<input name="name" required maxlength="60" placeholder="ワイヤレスイヤホン" autocomplete="off" /></label>
+            <label>値段（円）<input name="price" type="number" min="0" step="1" inputmode="numeric" /></label>
+          </div>
+          <div class="row">
+            <label>考える期間
+              <select name="wait"><option value="7">7日</option><option value="30" selected>30日</option><option value="90">90日</option></select>
+            </label>
+            <label>URL（任意）<input name="url" type="url" maxlength="300" placeholder="https://…" /></label>
+          </div>
+          <label>なぜ欲しい？（あとで読み返します）<input name="reason" maxlength="120" placeholder="通勤中に音楽を聴きたい" /></label>
+          <div class="dlg-actions"><span class="spacer"></span><button class="primary">追加</button></div>
+        </form>
+        <p class="note">すぐ買わずに、決めた期間だけ待ちます。期間が過ぎても欲しければ「買う」、気持ちが冷めたら「やめる」。やめた分は「我慢できた金額」として記録します。</p>
+      </section>
+      <section class="panel">
+        <div class="list-head"><h2 id="ws-title">欲しいもの</h2><span class="note" id="ws-stats"></span></div>
+        <ul id="ws-list" class="date-list"></ul>
+      </section>
+    </section>
+
+    <!-- ===================== 割り勘 ===================== -->
+    <section class="page" data-page="split" hidden>
+      <section class="panel">
+        <div class="list-head">
+          <h2>割り勘・立て替え</h2>
+          <div class="actions">
+            <select id="sp-select" aria-label="割り勘を選ぶ"></select>
+            <button id="sp-new" class="primary">＋ 新しく作る</button>
+          </div>
+        </div>
+        <form id="sp-new-form" class="stack-form" hidden>
+          <div class="row">
+            <label>名前<input name="title" required maxlength="40" placeholder="京都旅行、忘年会…" /></label>
+            <label>メンバー（「、」区切り）<input name="members" required maxlength="200" placeholder="わたし、あきら、ゆい" /></label>
+          </div>
+          <div class="dlg-actions"><button type="button" id="sp-new-cancel" class="ghost">キャンセル</button><span class="spacer"></span><button class="primary">作る</button></div>
+        </form>
+        <p class="empty" id="sp-empty">旅行や飲み会で、誰がいくら払ったかを入れると、最後に誰が誰にいくら払えばいいかを計算します。</p>
+      </section>
+      <div id="sp-body" class="subview" hidden>
+        <section class="panel">
+          <h2 id="sp-title">—</h2>
+          <form id="sp-pay-form" class="stack-form">
+            <div class="row three">
+              <label>払った人<select name="who"></select></label>
+              <label>金額（円）<input name="amount" type="number" min="1" step="1" required inputmode="numeric" /></label>
+              <label>内容<input name="memo" maxlength="40" placeholder="ホテル代" /></label>
+            </div>
+            <div class="sp-for"><span class="note">だれの分？</span><span id="sp-for"></span></div>
+            <div class="dlg-actions"><span class="spacer"></span><button class="primary">立て替えを追加</button></div>
+          </form>
+          <ul id="sp-pays" class="date-list compact"></ul>
+        </section>
+        <section class="panel">
+          <div class="list-head">
+            <h2>精算</h2>
+            <div class="actions">
+              <button id="sp-copy" class="ghost">📋 結果をコピー</button>
+              <button id="sp-done" class="ghost">精算済みにする</button>
+              <button id="sp-delete" class="danger">削除</button>
+            </div>
+          </div>
+          <div id="sp-result"></div>
+        </section>
+      </div>
     </section>
 
     <!-- ===================== ToDo ===================== -->
@@ -902,6 +978,11 @@
           <button type="button" id="btn-export" class="ghost">💾 全データを保存</button>
           <label class="ghost btn-like">📂 ファイルから復元<input id="file-import" type="file" accept="application/json" hidden /></label>
         </div>
+        <div class="actions">
+          <button type="button" id="csv-budget-all" class="ghost">📄 家計簿をすべてCSVで保存</button>
+          <button type="button" id="csv-subs" class="ghost">📄 支払い一覧をCSVで保存</button>
+        </div>
+        <p class="note">CSVは Excel・Googleスプレッドシート・Numbers で開けます（文字化けしない形式で保存します）。</p>
       </div>
 
       <div class="dlg-actions">
@@ -924,6 +1005,8 @@
   <script src="savings.js"></script>
   <script src="health.js"></script>
   <script src="meds.js"></script>
+  <script src="wish.js"></script>
+  <script src="split.js"></script>
   <script src="shopping.js"></script>
   <script src="stock.js"></script>
   <script src="recipes.js"></script>

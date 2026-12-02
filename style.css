@@ -614,6 +614,17 @@ a { color: var(--accent); }
   .row.four { grid-template-columns: 1fr 1fr; }
 }
 
+/* ===================== 欲しいもの・割り勘 ===================== */
+.date-list li.bought, .date-list li.skipped { opacity: .6; }
+.meter.thin { height: 4px; margin-top: 4px; display: block; }
+.dl-when .actions { justify-content: flex-end; }
+.sp-for { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.sp-for > span:last-child { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+#sp-select { max-width: 200px; }
+.moves { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+.moves li { display: flex; gap: 8px; align-items: center; background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; }
+.moves li span { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+
 /* ===================== 貯金目標 ===================== */
 .sv-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
 .sv-card { background: var(--bg); border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px; border: 1px solid transparent; }

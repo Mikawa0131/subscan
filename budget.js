@@ -337,8 +337,21 @@
   resetForm(false);
   const between = (type, fromIso, toIso) => total(state.tx.filter((t) => t.type === type && t.date >= fromIso && t.date <= toIso));
 
+  // ---------- CSV ----------
+  const csvRows = (list) => [['日付', '収支', 'カテゴリ', '金額', 'メモ'],
+    ...[...list].sort((a, b) => a.date.localeCompare(b.date)).map((t) => [t.date, t.type === 'income' ? '収入' : '支出', t.category, t.amount, t.memo || ''])];
+  $('#bd-csv').addEventListener('click', () => {
+    const list = monthTx(cursor.y, cursor.m);
+    if (!list.length) { toast('この月の記録はありません'); return; }
+    downloadCSV(`家計簿_${ymPrefix(cursor.y, cursor.m)}.csv`, csvRows(list));
+  });
+
   Pages.budget = {
     render, summary, quickHTML, quickRecord, addTx, monthExpense, total,
+    csvAll: () => {
+      if (!state.tx.length) { toast('家計簿の記録はまだありません'); return; }
+      downloadCSV(`家計簿_すべて_${toISO(today())}.csv`, csvRows(state.tx));
+    },
     all: () => state.tx,
     goto: (iso) => { const d = parseDate(iso); cursor = { y: d.getFullYear(), m: d.getMonth() }; },
     expenseBetween: (f, t) => between('expense', f, t),

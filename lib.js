@@ -20,7 +20,23 @@ const DATA_KEYS = [
   'kurashi-savings-v1',  // 貯金目標
   'kurashi-health-v1',   // 体調・気分
   'kurashi-meds-v1',     // お薬
+  'kurashi-wish-v1',     // 欲しいもの
+  'kurashi-split-v1',    // 割り勘
 ];
+
+// CSV ファイルとして保存（Excel で文字化けしないよう BOM つき UTF-8）
+function downloadCSV(filename, rows) {
+  const cell = (v) => {
+    const s = v == null ? '' : String(v);
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const text = '﻿' + rows.map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
 // 端末ごとの設定（同期・バックアップの対象外）
 const UI_KEY = 'kurashi-ui-v1';
 

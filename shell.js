@@ -298,6 +298,17 @@
   }));
   applyTheme();
 
+  // ---------- CSV ----------
+  $('#csv-budget-all').addEventListener('click', () => Pages.budget.csvAll());
+  $('#csv-subs').addEventListener('click', () => {
+    if (!subs.length) { toast('支払いの登録はまだありません'); return; }
+    downloadCSV(`支払い一覧_${toISO(today())}.csv`, [
+      ['名前', '種類', 'カテゴリ', '金額', '周期', '月あたり', '次回支払日', '支払い方法', '状態', 'メモ'],
+      ...subs.map((s) => [s.name, KIND_LABEL[kindOf(s)], s.category || '', s.amount, CYCLE_LABEL[s.cycle], Math.round(monthly(s)),
+        s.active ? toISO(nextDate(s)) : '', s.payment || '', s.active ? '契約中' : '停止中', s.memo || '']),
+    ]);
+  });
+
   // ---------- バックアップ・復元（全機能まとめて） ----------
   $('#btn-export').addEventListener('click', () => {
     const data = {};
