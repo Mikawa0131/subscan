@@ -198,13 +198,26 @@
     for (let i = 0; i < 150; i++) Pages.events.add({ title: `負荷予定${i}`, date: toISO(addDays(t0, (i % 120) - 60)), repeat: ['', '', 'weekly', 'monthly', 'yearly'][i % 5], time: '10:00' });
     for (let i = 0; i < 300; i++) Pages.notes.create({ title: `負荷メモ${i}`, body: '本文'.repeat(50), diary: i < 200 ? toISO(addDays(t0, -i)) : null });
     window.__perf = {};
-    for (const p of ['home', 'events', 'todo', 'habits', 'health', 'budget', 'subs', 'notes', 'shop', 'goals']) {
-      const s = performance.now();
-      location.hash = '#x';
-      location.hash = `#${p}`;
-      await new Promise((r) => requestAnimationFrame(() => r()));
-      window.__perf[p] = Math.round(performance.now() - s);
+    await wait(500); // データ作成の後始末（保存予約など）が終わるのを待つ
+    // 各画面の表示にかかる時間（2回目＝温まった状態を記録）
+    for (const round of [1, 2]) {
+      for (const p of ['home', 'events', 'anniv', 'todo', 'habits', 'health', 'budget', 'subs', 'savings', 'notes', 'media', 'shop', 'goals']) {
+        const s = performance.now();
+        Pages.show(p);
+        if (round === 2) window.__perf[p] = Math.round((performance.now() - s) * 10) / 10;
+      }
     }
+    // ホームの中身を1つずつ測る
+    const part = (label, fn) => { const s0 = performance.now(); fn(); window.__perf[`ホーム内：${label}`] = Math.round((performance.now() - s0) * 10) / 10; };
+    part('振り返り', () => Pages.report.render());
+    part('レベル', () => Pages.game.render());
+    part('記念日', () => Pages.anniv.soon(14));
+    part('期限', () => Pages.expiry.attention());
+    part('今日の予定', () => Pages.events.on(T()));
+    part('ToDo', () => Pages.todo.todayItems());
+    part('家計', () => Pages.budget.summary());
+    part('習慣', () => Pages.habits.list());
+    part('メモ', () => Pages.notes.recent(4));
     const s = performance.now();
     Pages.game.stats();
     window.__perf['レベル計算'] = Math.round(performance.now() - s);
@@ -212,6 +225,14 @@
     Pages.search.open('負荷');
     window.__perf['全体検索'] = Math.round(performance.now() - s2);
     $('#dlg-search').close();
+    const size = ['budget', 'todo', 'events', 'notes'].reduce((a, k) => a + JSON.stringify(Pages[k].all()).length, 0);
+    window.__perf['データ量（KB）'] = Math.round(size / 1024);
+    await t('負荷', '1年分のデータでも、どの画面も50ms未満で表示', () => {
+      const slow = Object.entries(window.__perf).filter(([k, v]) => !k.includes('：') && !k.includes('（') && k !== '全体検索' && v >= 50);
+      eq(slow, [], '遅い画面：');
+    });
+    await t('負荷', '1年分のデータでも、全体検索は100ms未満', () => ok(window.__perf['全体検索'] < 100, `${window.__perf['全体検索']}ms`));
+    await t('負荷', 'データ量が保存の上限（約5MB）に十分おさまる', () => ok(size < 2 * 1024 * 1024, `${Math.round(size / 1024)}KB`));
   }
 
   finish();
