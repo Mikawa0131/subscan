@@ -36,6 +36,9 @@
     ['recipe-5', '🍳', '料理家', 'レシピを5品登録', (s) => s.recipes >= 5],
     ['stock-10', '📦', '備えあれば', '在庫を10品登録', (s) => s.stock >= 10],
     ['subs-review', '✂️', '見直し上手', 'サブスクを1つ停止中にする', (s) => s.paused >= 1],
+    ['savings-goal', '💰', '目標達成', '貯金目標を1つ達成', (s) => s.goalsReached >= 1],
+    ['anniv-3', '🎂', '大切な日', '記念日・誕生日を3つ登録', (s) => s.anniv >= 3],
+    ['expiry-5', '🛡️', 'うっかり防止', '期限を5つ登録', (s) => s.expiry >= 5],
     ['level-5', '⭐', 'レベル5', 'レベル5に到達', (s) => s.level >= 5],
     ['level-10', '🌟', 'レベル10', 'レベル10に到達', (s) => s.level >= 10],
     ['level-20', '💫', 'レベル20', 'レベル20に到達', (s) => s.level >= 20],
@@ -55,6 +58,9 @@
       recipes: parts[7].n,
       stock: Pages.stock.all().length,
       paused: subs.filter((x) => !x.active).length,
+      goalsReached: Pages.savings.all().filter((g) => g.saved >= g.target).length,
+      anniv: Pages.events.all().filter((e) => e.kind === 'anniv').length,
+      expiry: Pages.expiry.all().length,
     };
     s.badges = BADGES.filter((b) => b.test(s)).map((b) => b.id);
     return s;

@@ -564,6 +564,35 @@ a { color: var(--accent); }
   .palette { margin-top: 4vh; }
 }
 
+/* ===================== 日付リスト（記念日・期限） ===================== */
+.date-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.date-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--bg); cursor: pointer; border: 1px solid transparent; }
+.date-list li:hover { border-color: var(--accent); }
+.date-list li.soon { background: var(--warn-soft); }
+.date-list li.over { background: var(--warn-soft); border-color: var(--warn); }
+.date-list li.done { opacity: .5; }
+.date-list li.editing { outline: 2px solid var(--accent); }
+.date-list li.empty { display: block; background: none; padding: 4px 0; color: var(--muted); cursor: default; border: none; }
+.date-list.compact li { padding: 6px 10px; }
+.dl-main { display: grid; gap: 2px; min-width: 0; }
+.dl-memo { font-size: .78rem; }
+.dl-when { display: grid; justify-items: end; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; gap: 2px; }
+.dl-when small { color: var(--muted); font-size: .78rem; }
+
+/* ===================== 貯金目標 ===================== */
+.sv-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.sv-card { background: var(--bg); border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px; border: 1px solid transparent; }
+.sv-card.reached { border-color: var(--good); }
+.sv-card.editing { outline: 2px solid var(--accent); }
+.sv-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sv-name { font-weight: 700; }
+.sv-amount { font-variant-numeric: tabular-nums; }
+.sv-amount b { font-size: 1.2rem; }
+.sv-amount small { color: var(--muted); }
+.sv-actions { margin-top: 2px; }
+.sv-mini { display: grid; gap: 4px; margin-bottom: 10px; }
+.sv-mini-head { display: flex; justify-content: space-between; font-size: .88rem; font-variant-numeric: tabular-nums; }
+
 /* ===================== ホームの編集 ===================== */
 .wide-card { grid-column: 1 / -1; }
 .home-grid.editing > [data-card] { outline: 2px dashed var(--border); }

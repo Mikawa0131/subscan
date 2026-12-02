@@ -19,6 +19,9 @@
   const NAV = [
     ['🏠', 'ホーム', () => go('#home')],
     ['📅', '予定', () => go('#events')],
+    ['🎂', '記念日・誕生日', () => go('#anniv')],
+    ['⏳', '期限（保証・書類など）', () => go('#expiry')],
+    ['🎯', '貯金目標', () => go('#savings')],
     ['✅', 'ToDo', () => go('#todo')],
     ['🔥', '習慣', () => go('#habits')],
     ['📒', '家計簿', () => go('#budget')],
@@ -111,6 +114,13 @@
       icon: '💳', title: s.name, sub: `支払い・${amt(s)}/${CYCLE_LABEL[s.cycle]}${s.active ? '' : '・停止中'}`,
       run: () => { go('#subs'); setTimeout(() => openEditor(s), 50); },
     })), 5);
+    push(Pages.expiry.all().filter((x) => hit(x.name, x.cat, x.memo)).map((x) => ({
+      icon: '⏳', title: x.name, sub: `期限・${dLabel(x.date)}・${x.cat}${x.done ? '・済み' : ''}`,
+      run: () => { go('#expiry'); setTimeout(() => Pages.expiry.edit(x.id), 50); },
+    })), 3);
+    push(Pages.savings.all().filter((g) => hit(g.name)).map((g) => ({
+      icon: g.emoji || '🎯', title: g.name, sub: `貯金目標・${yen(g.saved)} / ${yen(g.target)}`, run: () => go('#savings'),
+    })), 3);
     push(Pages.habits.all().filter((h) => hit(h.name)).map((h) => ({
       icon: h.emoji || '🔥', title: h.name, sub: '習慣', run: () => go('#habits'),
     })), 3);

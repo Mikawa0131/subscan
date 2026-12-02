@@ -111,6 +111,14 @@
           <ul id="home-notes" class="home-notes"></ul>
           <button id="home-diary" class="ghost wide">📔 今日の日記を書く</button>
         </section>
+      <section class="panel" data-card="soon" data-name="もうすぐの記念日・期限">
+        <div class="list-head"><h2>もうすぐの記念日・期限</h2><a href="#anniv" class="link">記念日へ →</a></div>
+        <ul id="home-soon" class="date-list compact"></ul>
+      </section>
+      <section class="panel" data-card="savings" data-name="貯金目標">
+        <div class="list-head"><h2>🎯 貯金目標</h2><a href="#savings" class="link">貯金へ →</a></div>
+        <div id="home-savings"></div>
+      </section>
       <section class="panel wide-card" data-card="report" data-name="振り返り">
         <div class="list-head">
           <h2>📊 振り返り</h2>
@@ -301,7 +309,7 @@
       <section class="panel">
         <div class="list-head">
           <h2>今月の予算（記録する支出の上限）</h2>
-          <label class="inline-field">月の予算 ¥<input id="bd-budget-input" type="number" min="0" step="1000" placeholder="例: 60000" /></label>
+          <label class="inline-field">月の予算 ¥<input id="bd-budget-input" type="number" min="0" step="1" placeholder="例: 60000" /></label>
         </div>
         <div id="bd-budget-view"></div>
       </section>
@@ -358,6 +366,99 @@
       <section class="panel">
         <h2>明細</h2>
         <div id="bd-list" class="tx-list"></div>
+      </section>
+    </section>
+
+    <!-- ===================== 記念日 ===================== -->
+    <section class="page" data-page="anniv" hidden>
+      <section class="panel">
+        <h2 id="an-form-title">記念日・誕生日を追加</h2>
+        <form id="an-form" class="stack-form">
+          <div class="row">
+            <label>名前<input name="title" required maxlength="60" placeholder="母の誕生日、結婚記念日…" autocomplete="off" /></label>
+            <label>日付（生まれた日・はじまりの日）<input name="date" type="date" required /></label>
+          </div>
+          <label class="check"><input type="checkbox" name="noYear" /> 年はわからない（「◯歳」「◯周年」を出さない）</label>
+          <label>メモ（プレゼントのアイデアなど）<input name="memo" maxlength="120" /></label>
+          <div class="dlg-actions">
+            <button type="button" id="an-delete" class="danger" hidden>削除</button>
+            <button type="button" id="an-cancel" class="ghost" hidden>編集をやめる</button>
+            <span class="spacer"></span>
+            <button class="primary" id="an-submit">追加</button>
+          </div>
+        </form>
+        <p class="note">毎年カレンダーに 🎂 で表示し、7日前と当日にお知らせします（通知をオンにしている場合）。</p>
+      </section>
+      <section class="panel">
+        <h2>近い順</h2>
+        <ul id="an-list" class="date-list"></ul>
+      </section>
+    </section>
+
+    <!-- ===================== 期限 ===================== -->
+    <section class="page" data-page="expiry" hidden>
+      <section class="panel">
+        <h2 id="ex-form-title">期限を追加</h2>
+        <form id="ex-form" class="stack-form">
+          <div class="row">
+            <label>名前<input name="name" required maxlength="60" placeholder="パスポート、冷蔵庫の保証、車検…" autocomplete="off" /></label>
+            <label>分類
+              <select name="cat">
+                <option>書類・免許</option><option>保証</option><option>車・乗り物</option><option>契約・会員</option><option>健康・検診</option><option>その他</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <label>期限日<input name="date" type="date" required /></label>
+            <label>いつから知らせる
+              <select name="remind">
+                <option value="7">7日前</option><option value="30" selected>30日前</option><option value="60">60日前</option><option value="90">90日前</option><option value="180">半年前</option>
+              </select>
+            </label>
+          </div>
+          <label>メモ（更新の方法・保管場所など）<input name="memo" maxlength="120" /></label>
+          <div class="dlg-actions">
+            <button type="button" id="ex-delete" class="danger" hidden>削除</button>
+            <button type="button" id="ex-cancel" class="ghost" hidden>編集をやめる</button>
+            <span class="spacer"></span>
+            <button class="primary" id="ex-submit">追加</button>
+          </div>
+        </form>
+      </section>
+      <section class="panel">
+        <div class="list-head">
+          <h2 id="ex-title">期限</h2>
+          <label class="check"><input type="checkbox" id="ex-show-done" /> 済んだものも表示</label>
+        </div>
+        <ul id="ex-list" class="date-list"></ul>
+      </section>
+    </section>
+
+    <!-- ===================== 貯金目標 ===================== -->
+    <section class="page" data-page="savings" hidden>
+      <section class="panel">
+        <h2 id="sv-form-title">貯金目標を追加</h2>
+        <form id="sv-form" class="stack-form">
+          <div class="row">
+            <label>目標<input name="name" required maxlength="40" placeholder="旅行、新しいPC、もしもの備え…" autocomplete="off" /></label>
+            <label>絵文字<input name="emoji" maxlength="4" placeholder="✈️" /></label>
+          </div>
+          <div class="row three">
+            <label>目標金額<input name="target" type="number" min="1" step="1" required inputmode="numeric" /></label>
+            <label>今ある金額<input name="saved" type="number" min="0" step="1" value="0" inputmode="numeric" /></label>
+            <label>いつまでに（任意）<input name="deadline" type="date" /></label>
+          </div>
+          <div class="dlg-actions">
+            <button type="button" id="sv-delete" class="danger" hidden>削除</button>
+            <button type="button" id="sv-cancel" class="ghost" hidden>編集をやめる</button>
+            <span class="spacer"></span>
+            <button class="primary" id="sv-submit">追加</button>
+          </div>
+        </form>
+      </section>
+      <section class="panel">
+        <div class="list-head"><h2 id="sv-title">目標</h2><span class="note" id="sv-total"></span></div>
+        <div id="sv-list" class="sv-list"></div>
       </section>
     </section>
 
@@ -738,6 +839,9 @@
   <script src="habits.js"></script>
   <script src="notes.js"></script>
   <script src="events.js"></script>
+  <script src="anniv.js"></script>
+  <script src="expiry.js"></script>
+  <script src="savings.js"></script>
   <script src="shopping.js"></script>
   <script src="stock.js"></script>
   <script src="recipes.js"></script>

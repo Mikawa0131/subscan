@@ -54,7 +54,7 @@
   Pages.refresh = refresh;
   window.addEventListener('hashchange', () => { show(location.hash.slice(1)); window.scrollTo(0, 0); });
   // ToDoの期限・今日の予定を1日1回通知（支払いの通知と同じ設定）
-  const notifyDaily = () => { Pages.todo.notify(); Pages.events.notify(); };
+  const notifyDaily = () => { Pages.todo.notify(); Pages.events.notify(); Pages.anniv.notify(); Pages.expiry.notify(); };
   // 日付が変わったときなどに最新にする
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh(); notifyDaily(); } });
   setInterval(notifyDaily, 30 * 60 * 1000);
@@ -138,6 +138,16 @@
 
     // かんたん記録
     $('#home-quick').innerHTML = Pages.budget.quickHTML();
+
+    // もうすぐの記念日（14日以内）・期限（知らせる期間に入ったもの）
+    const soon = [
+      ...Pages.anniv.soon(14).map(({ e, next, days }) => ({ days, html: `<li data-go="#anniv"><span class="dl-main">🎂 ${esc(Pages.events.titleOf(e, next).replace(/^🎂 /, ''))}</span><span class="dl-when">${fmtDate(parseDate(next))}<small>${days === 0 ? '今日' : `あと${days}日`}</small></span></li>` })),
+      ...Pages.expiry.attention().map(({ x, days }) => ({ days, html: `<li data-go="#expiry" class="${days < 0 ? 'over' : 'soon'}"><span class="dl-main">⏳ ${esc(x.name)}</span><span class="dl-when">${fmtDate(parseDate(x.date))}<small>${days < 0 ? `${-days}日過ぎ` : days === 0 ? '今日まで' : `あと${days}日`}</small></span></li>` })),
+    ].sort((a, b) => a.days - b.days);
+    $('#home-soon').innerHTML = soon.length ? soon.slice(0, 6).map((s) => s.html).join('') : '<li class="empty">近い記念日・期限はありません</li>';
+
+    // 貯金目標
+    $('#home-savings').innerHTML = Pages.savings.homeHTML();
 
     // 振り返り・レベル・天気
     Pages.report.render();
@@ -229,6 +239,10 @@
   $('#home-events').addEventListener('click', (e) => {
     const li = e.target.closest('[data-recipe]');
     if (li) { location.hash = '#recipes'; Pages.recipes.open(li.dataset.recipe); }
+  });
+  $('#home-soon').addEventListener('click', (e) => {
+    const li = e.target.closest('[data-go]');
+    if (li) location.hash = li.dataset.go;
   });
   $('#home-quick').addEventListener('click', (e) => {
     const b = e.target.closest('[data-quick]');

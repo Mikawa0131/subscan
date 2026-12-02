@@ -16,6 +16,8 @@ const DATA_KEYS = [
   'kurashi-stock-v1',    // 在庫
   'kurashi-recipes-v1',  // レシピ・献立
   'kurashi-focus-v1',    // 集中タイマーの記録
+  'kurashi-expiry-v1',   // 期限（保証・書類など）
+  'kurashi-savings-v1',  // 貯金目標
 ];
 // 端末ごとの設定（同期・バックアップの対象外）
 const UI_KEY = 'kurashi-ui-v1';
