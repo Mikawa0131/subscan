@@ -10,6 +10,17 @@
   if (!Array.isArray(todos)) todos = [];
   const save = () => writeStore(KEY, todos);
 
+  // 完了した日の記録（振り返り用）{ 'YYYY-MM-DD': 件数 }
+  const LOG_KEY = 'kurashi-todo-log-v1';
+  let log = readStore(LOG_KEY, {});
+  if (!log || typeof log !== 'object' || Array.isArray(log)) log = {};
+  const bump = (n) => {
+    const k = toISO(today());
+    log[k] = Math.max(0, (log[k] || 0) + n);
+    if (!log[k]) delete log[k];
+    writeStore(LOG_KEY, log);
+  };
+
   let filter = 'today';
   let editingId = null;
   const form = $('#td-form');
@@ -91,12 +102,25 @@
     if (!t.done && t.repeat) {
       t.due = nextDue(t);
       t.lastDone = todayISO();
+      bump(1);
       toast(`「${t.title}」完了！ 次は ${fmtDate(parseDate(t.due))}`);
     } else {
       t.done = !t.done;
+      // 今日完了したものを戻したときだけ記録を減らす
+      if (!t.done && t.doneAt && toISO(new Date(t.doneAt)) === todayISO()) bump(-1);
+      if (t.done) bump(1);
       t.doneAt = t.done ? Date.now() : null;
     }
     save();
+  }
+
+  // 期限が今日まで（期限切れ含む）のものを1日1回通知
+  function notify() {
+    const due = todos.filter((t) => !t.done && t.due && t.due <= todayISO());
+    if (!due.length) return;
+    const overdue = due.filter((t) => t.due < todayISO()).length;
+    notifyOnce(`todo|${todayISO()}`, `✅ 今日のToDo ${due.length}件${overdue ? `（期限切れ ${overdue}件）` : ''}`,
+      due.slice(0, 5).map((t) => `・${t.title}`).join('\n'));
   }
 
   function resetForm() {
@@ -178,5 +202,8 @@
     doneToday: () => todos.filter((t) => (t.done && t.doneAt && toISO(new Date(t.doneAt)) === todayISO()) || t.lastDone === todayISO()).length,
     add,
     toggle,
+    notify,
+    dueOn: (iso) => todos.filter((t) => !t.done && t.due === iso),
+    log: () => log,
   };
 })();

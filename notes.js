@@ -146,6 +146,11 @@
     render,
     open,
     openDiary,
+    // 期間内に書いた（作った）メモと日記の数
+    countBetween: (fromIso, toIso) => {
+      const inR = (n) => { const iso = toISO(new Date(n.created)); return iso >= fromIso && iso <= toIso; };
+      return { notes: notes.filter((n) => !n.diary && inR(n)).length, diary: notes.filter((n) => n.diary && n.diary >= fromIso && n.diary <= toIso && n.body.trim()).length };
+    },
     recent: (n = 3) => ordered().slice(0, n).map((x) => ({ id: x.id, title: titleOf(x), when: when(x.updated), diary: !!x.diary })),
   };
 })();

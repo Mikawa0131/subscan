@@ -591,7 +591,7 @@ $('#pay-body').addEventListener('click', (e) => {
   render();
   $('#list').scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
-document.querySelector('.view-tabs').addEventListener('click', (e) => {
+document.querySelector('.view-tabs [data-kind]').parentElement.addEventListener('click', (e) => {
   const b = e.target.closest('[data-kind]');
   if (!b) return;
   viewKind = b.dataset.kind;

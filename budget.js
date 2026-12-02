@@ -11,6 +11,17 @@
   // state = { tx: [{ id, type: 'expense'|'income', date, amount, category, memo }], budget }
   let state = readStore(KEY, null);
   if (!state || !Array.isArray(state.tx)) state = { tx: [], budget: 0 };
+  // かんたん記録のボタン（最初はよくある例を入れておく）
+  if (!Array.isArray(state.quick)) {
+    state.quick = [
+      { emoji: '🍱', memo: 'ランチ', amount: 1000, category: '外食' },
+      { emoji: '☕', memo: 'コーヒー', amount: 500, category: '外食' },
+      { emoji: '🏪', memo: 'コンビニ', amount: 600, category: '食費' },
+      { emoji: '🛒', memo: 'スーパー', amount: 3000, category: '食費' },
+      { emoji: '🚃', memo: '電車', amount: 400, category: '交通' },
+    ];
+  }
+  let quickEdit = false;
   const save = () => writeStore(KEY, state);
 
   const t0 = today();
@@ -59,9 +70,97 @@
       </div>`;
   }
 
+  // ---------- かんたん記録 ----------
+  const quickHTML = (editing = false) => state.quick.length
+    ? state.quick.map((q, i) => `<button type="button" class="chip quick ${editing ? 'editing' : ''}" data-quick="${i}"
+        title="${esc(q.category)}・${yen(q.amount)}">${esc(q.emoji || '')} ${esc(q.memo || q.category)} <small>${yen(q.amount)}</small>${editing ? ' <b aria-label="削除">×</b>' : ''}</button>`).join('')
+    : '<span class="note">ボタンはまだありません</span>';
+
+  // 今日の支出としてすぐ記録（5秒間は取り消せる）
+  function quickRecord(i) {
+    const q = state.quick[i];
+    if (!q) return;
+    const tx = { id: uid(), type: 'expense', date: toISO(today()), amount: q.amount, category: q.category, memo: q.memo || '' };
+    state.tx.push(tx);
+    save();
+    toast(`${q.emoji || ''} ${q.memo || q.category} ${yen(q.amount)} を記録しました`, {
+      label: '取り消し',
+      run: () => { state.tx = state.tx.filter((x) => x.id !== tx.id); save(); Pages.refresh?.(); },
+    });
+  }
+
+  function addTx(fields) {
+    const tx = { id: uid(), type: 'expense', date: toISO(today()), memo: '', ...fields };
+    state.tx.push(tx);
+    save();
+    return tx;
+  }
+
+  // ---------- 推移と比較 ----------
+  const monthExpense = (y, m, uptoDay = 31) => monthTx(y, m)
+    .filter((t) => t.type === 'expense' && Number(t.date.slice(8)) <= uptoDay);
+
+  function renderTrend() {
+    const months = Array.from({ length: 6 }, (_, i) => {
+      const d = new Date(cursor.y, cursor.m - 5 + i, 1);
+      const y = d.getFullYear(), m = d.getMonth();
+      return { y, m, total: total(monthExpense(y, m)) };
+    });
+    const max = Math.max(...months.map((x) => x.total), 1);
+    const nonzero = months.filter((x) => x.total);
+    const avg = nonzero.length ? nonzero.reduce((a, x) => a + x.total, 0) / nonzero.length : 0;
+    $('#bd-trend-note').textContent = avg ? `平均 ${yen(avg)}` : '';
+    $('#bd-trend').innerHTML = months.map((x, i) => {
+      const sel = i === 5;
+      const pct = (x.total / max) * 100;
+      return `<button class="trend-col ${sel ? 'selected' : ''}" data-ym="${x.y}-${x.m}" role="listitem"
+          aria-label="${x.y}年${x.m + 1}月 支出 ${yen(x.total)}" title="${x.y}年${x.m + 1}月 ${yen(x.total)}">
+          <span class="val">${x.total ? yen(x.total) : ''}</span>
+          <span class="bar-v" style="height:${pct}%"></span>
+          <span class="lbl">${x.m + 1}月</span>
+        </button>`;
+    }).join('');
+  }
+
+  function renderCompare() {
+    const { y, m } = cursor;
+    const prev = new Date(y, m - 1, 1);
+    const py = prev.getFullYear(), pm = prev.getMonth();
+    const t = today();
+    const isThisMonth = y === t.getFullYear() && m === t.getMonth();
+    // 今月は途中なので、先月も同じ日までで比べる
+    const upto = isThisMonth ? t.getDate() : 31;
+    const cur = monthExpense(y, m, upto);
+    const old = monthExpense(py, pm, upto);
+    $('#bd-compare-note').textContent = isThisMonth
+      ? `今月1〜${upto}日と、先月の同じ期間（${pm + 1}/1〜${pm + 1}/${upto}）を比べています。`
+      : `${m + 1}月と${pm + 1}月の比較です。`;
+    const cats = [...new Set([...cur, ...old].map((x) => x.category))];
+    const rows = cats.map((c) => {
+      const a = total(cur.filter((x) => x.category === c));
+      const b = total(old.filter((x) => x.category === c));
+      return { c, a, b, d: a - b };
+    }).sort((p, q) => Math.abs(q.d) - Math.abs(p.d));
+    const dAll = total(cur) - total(old);
+    $('#bd-compare').innerHTML = rows.length
+      ? `<li class="total"><span>支出の合計</span><span>${yen(total(old))} → <b>${yen(total(cur))}</b></span>${diffBadge(dAll)}</li>`
+        + rows.slice(0, 8).map((r) => `<li><span>${esc(r.c)}</span><span>${yen(r.b)} → <b>${yen(r.a)}</b></span>${diffBadge(r.d)}</li>`).join('')
+      : '<li class="empty">比べる記録がまだありません</li>';
+  }
+  const diffBadge = (d) => (Math.abs(d) < 1
+    ? '<span class="diff">±0</span>'
+    : `<span class="diff ${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲ +' : '▼ −'}${yen(Math.abs(d))}</span>`);
+
   function render() {
     const { y, m } = cursor;
     $('#bd-month').textContent = `${y}年${m + 1}月`;
+    $('#bd-quick').innerHTML = quickHTML(quickEdit);
+    $('#bd-quick-edit').textContent = quickEdit ? '編集を終わる' : 'ボタンを編集';
+    $('#bd-quick-note').textContent = quickEdit
+      ? '× を押すとボタンを削除します。'
+      : '押すと、今日の支出としてすぐ記録します。よく使う内容は、下のフォームに入れて「ボタンに登録」で追加できます。';
+    renderTrend();
+    renderCompare();
     const s = summary(y, m);
     $('#bd-income').textContent = yen(s.income);
     $('#bd-expense').textContent = yen(s.expense);
@@ -198,6 +297,55 @@
   $('#bd-next').addEventListener('click', () => move(1));
   $('#bd-today').addEventListener('click', () => { const t = today(); cursor = { y: t.getFullYear(), m: t.getMonth() }; render(); });
 
+  $('#bd-quick').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-quick]');
+    if (!b) return;
+    const i = Number(b.dataset.quick);
+    if (quickEdit) {
+      if (confirm(`ボタン「${state.quick[i].memo || state.quick[i].category}」を削除しますか？`)) {
+        state.quick.splice(i, 1);
+        save();
+      }
+    } else {
+      quickRecord(i);
+    }
+    render();
+  });
+  $('#bd-quick-edit').addEventListener('click', () => { quickEdit = !quickEdit; render(); });
+  $('#bd-to-quick').addEventListener('click', () => {
+    const f = form.elements;
+    const amount = Math.round(Number(f.amount.value)) || 0;
+    if (f.type.value !== 'expense' || amount <= 0) {
+      toast('「支出」で金額を入れてから押してください');
+      return;
+    }
+    const memo = f.memo.value.trim();
+    const emoji = (prompt('ボタンに付ける絵文字（なしでもOK）', '💴') || '').trim().slice(0, 4);
+    state.quick.push({ emoji, memo: memo || f.category.value, amount, category: f.category.value });
+    save();
+    toast(`「${memo || f.category.value} ${yen(amount)}」をボタンに登録しました`);
+    render();
+  });
+  $('#bd-trend').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ym]');
+    if (!b) return;
+    const [y, m] = b.dataset.ym.split('-').map(Number);
+    cursor = { y, m };
+    render();
+  });
+
   resetForm(false);
-  Pages.budget = { render, summary };
+  const between = (type, fromIso, toIso) => total(state.tx.filter((t) => t.type === type && t.date >= fromIso && t.date <= toIso));
+
+  Pages.budget = {
+    render, summary, quickHTML, quickRecord, addTx, monthExpense, total,
+    expenseBetween: (f, t) => between('expense', f, t),
+    incomeBetween: (f, t) => between('income', f, t),
+    topCategoryBetween: (f, t) => {
+      const by = {};
+      state.tx.filter((x) => x.type === 'expense' && x.date >= f && x.date <= t)
+        .forEach((x) => { by[x.category] = (by[x.category] || 0) + Number(x.amount); });
+      return Object.entries(by).sort((a, b) => b[1] - a[1])[0] || null;
+    },
+  };
 })();

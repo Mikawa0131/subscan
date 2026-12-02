@@ -14,25 +14,31 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="style.css" />
+  <script>
+    // 画面のちらつきを防ぐため、テーマ（ライト/ダーク）は最初に反映する
+    try {
+      const t = JSON.parse(localStorage.getItem('kurashi-ui-v1') || '{}').theme;
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    } catch (e) { /* 無視 */ }
+  </script>
 </head>
 <body>
   <header class="topbar">
     <h1>くらし帳</h1>
     <div class="actions">
       <button id="btn-install" class="ghost" hidden title="ホーム画面・デスクトップにアプリとして追加">📲 インストール</button>
-      <button id="btn-export" class="ghost" title="全データをJSONファイルに保存">バックアップ</button>
-      <label class="ghost btn-like" title="バックアップしたJSONファイルから戻す">
-        復元<input id="file-import" type="file" accept="application/json" hidden />
-      </label>
+      <span id="sync-badge" class="sync-badge" hidden></span>
+      <button id="btn-settings" class="ghost" title="テーマ・同期・バックアップ">⚙️ 設定</button>
     </div>
   </header>
 
   <nav class="tabbar" id="tabbar" aria-label="機能の切り替え">
     <a href="#home" data-page="home"><span aria-hidden="true">🏠</span>ホーム</a>
-    <a href="#subs" data-page="subs"><span aria-hidden="true">💳</span>支払い</a>
-    <a href="#budget" data-page="budget"><span aria-hidden="true">📒</span>家計簿</a>
+    <a href="#events" data-page="events"><span aria-hidden="true">📅</span>予定</a>
     <a href="#todo" data-page="todo"><span aria-hidden="true">✅</span>ToDo</a>
     <a href="#habits" data-page="habits"><span aria-hidden="true">🔥</span>習慣</a>
+    <a href="#budget" data-page="budget"><span aria-hidden="true">📒</span>家計簿</a>
+    <a href="#subs" data-page="subs"><span aria-hidden="true">💳</span>支払い</a>
     <a href="#notes" data-page="notes"><span aria-hidden="true">📝</span>メモ</a>
   </nav>
 
@@ -45,6 +51,10 @@
         <h2 class="page-title" id="home-greet">今日</h2>
       </div>
       <div class="home-grid">
+        <section class="panel">
+          <div class="list-head"><h2>今日の予定</h2><a href="#events" class="link">予定へ →</a></div>
+          <ul id="home-events" class="event-list"></ul>
+        </section>
         <section class="panel">
           <div class="list-head"><h2>今日のToDo</h2><a href="#todo" class="link">すべて見る →</a></div>
           <ul id="home-todo" class="check-list"></ul>
@@ -60,6 +70,10 @@
         <section class="panel">
           <div class="list-head"><h2>今月の家計</h2><a href="#budget" class="link">家計簿へ →</a></div>
           <div id="home-budget"></div>
+          <div class="quick-wrap">
+            <div class="quick-title">かんたん記録（今日の支出）</div>
+            <div class="quick-chips" id="home-quick"></div>
+          </div>
         </section>
         <section class="panel">
           <div class="list-head"><h2>1週間以内の支払い</h2><a href="#subs" class="link">支払いへ →</a></div>
@@ -71,6 +85,62 @@
           <button id="home-diary" class="ghost wide">📔 今日の日記を書く</button>
         </section>
       </div>
+      <section class="panel">
+        <div class="list-head">
+          <h2>📊 振り返り</h2>
+          <div class="view-tabs small" id="rp-tabs" role="tablist" aria-label="振り返りの期間">
+            <button role="tab" data-p="week">今週</button>
+            <button role="tab" data-p="month">今月</button>
+          </div>
+        </div>
+        <p class="note" id="rp-range"></p>
+        <div class="report" id="report"></div>
+      </section>
+    </section>
+
+    <!-- ===================== 予定 ===================== -->
+    <section class="page" data-page="events" hidden>
+      <div class="page-head">
+        <div class="month-nav">
+          <button id="ev-prev" class="ghost" aria-label="前の月">‹</button>
+          <h2 class="page-title" id="ev-month">—</h2>
+          <button id="ev-next" class="ghost" aria-label="次の月">›</button>
+        </div>
+        <button id="ev-today" class="ghost">今日</button>
+      </div>
+      <div class="grid">
+        <section class="panel">
+          <div class="cal-head" aria-hidden="true"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+          <div class="cal" id="ev-cal" role="grid"></div>
+          <p class="note cal-legend">● 予定　✓ ToDoの期限　¥ 支払い</p>
+        </section>
+        <section class="panel">
+          <h2 id="ev-day-title">—</h2>
+          <ul id="ev-day-list" class="event-list"></ul>
+          <form id="ev-form" class="stack-form">
+            <label>予定<input name="title" required maxlength="80" placeholder="歯医者、飲み会 など" autocomplete="off" /></label>
+            <div class="row">
+              <label>日付<input name="date" type="date" required /></label>
+              <label>時刻（任意）<input name="time" type="time" /></label>
+            </div>
+            <div class="row">
+              <label>終了時刻（任意）<input name="end" type="time" /></label>
+              <label>場所（任意）<input name="place" maxlength="60" /></label>
+            </div>
+            <label>メモ（任意）<input name="memo" maxlength="120" /></label>
+            <div class="dlg-actions">
+              <button type="button" id="ev-delete" class="danger" hidden>削除</button>
+              <button type="button" id="ev-cancel" class="ghost" hidden>編集をやめる</button>
+              <span class="spacer"></span>
+              <button class="primary" id="ev-submit">追加</button>
+            </div>
+          </form>
+        </section>
+      </div>
+      <section class="panel">
+        <h2>これからの予定</h2>
+        <ul id="ev-upcoming" class="event-list"></ul>
+      </section>
     </section>
 
     <!-- ===================== 支払い（サブスク・固定費） ===================== -->
@@ -195,6 +265,15 @@
         <div id="bd-budget-view"></div>
       </section>
 
+      <section class="panel">
+        <div class="list-head">
+          <h2>かんたん記録</h2>
+          <button id="bd-quick-edit" class="ghost mini">ボタンを編集</button>
+        </div>
+        <div class="quick-chips" id="bd-quick"></div>
+        <p class="note" id="bd-quick-note">押すと、今日の支出としてすぐ記録します。よく使う内容は、下のフォームに入れて「ボタンに登録」で追加できます。</p>
+      </section>
+
       <div class="grid">
         <section class="panel">
           <h2 id="bd-form-title">記録する</h2>
@@ -211,6 +290,7 @@
             <label>メモ<input name="memo" maxlength="80" placeholder="スーパー、ランチ など" /></label>
             <div class="dlg-actions">
               <button type="button" id="bd-cancel" class="ghost" hidden>編集をやめる</button>
+              <button type="button" id="bd-to-quick" class="ghost" title="今の入力内容を、かんたん記録のボタンにする">ボタンに登録</button>
               <span class="spacer"></span>
               <button class="primary" id="bd-submit">追加</button>
             </div>
@@ -222,6 +302,18 @@
         </section>
       </div>
 
+      <div class="grid">
+        <section class="panel">
+          <div class="list-head"><h2>支出の推移（6か月）</h2><span class="note" id="bd-trend-note"></span></div>
+          <div class="trend" id="bd-trend" role="list"></div>
+        </section>
+        <section class="panel">
+          <h2>先月との比較</h2>
+          <p class="note" id="bd-compare-note"></p>
+          <ul id="bd-compare" class="compare-list"></ul>
+        </section>
+      </div>
+
       <section class="panel">
         <h2>明細</h2>
         <div id="bd-list" class="tx-list"></div>
@@ -230,6 +322,33 @@
 
     <!-- ===================== ToDo ===================== -->
     <section class="page" data-page="todo" hidden>
+      <div class="view-tabs" id="td-mode" role="tablist" aria-label="リストの切り替え">
+        <button role="tab" data-mode="todo">✅ ToDo</button>
+        <button role="tab" data-mode="shop">🛒 買い物リスト</button>
+      </div>
+
+      <div id="shop-view" class="subview" hidden>
+        <section class="panel">
+          <form id="sh-form" class="inline-add" style="margin-top:0">
+            <input name="name" list="sh-history" placeholder="買うものを追加（例：牛乳）" maxlength="60" autocomplete="off" required />
+            <button class="primary">追加</button>
+          </form>
+          <datalist id="sh-history"></datalist>
+          <p class="note" id="sh-suggest"></p>
+        </section>
+        <section class="panel">
+          <div class="list-head">
+            <h2 id="sh-title">買うもの</h2>
+            <div class="actions">
+              <button id="sh-record" class="ghost" hidden>チェック済みを家計簿に記録</button>
+              <button id="sh-clear" class="ghost" hidden>チェック済みを消す</button>
+            </div>
+          </div>
+          <ul id="sh-list" class="check-list big"></ul>
+        </section>
+      </div>
+
+      <div id="todo-view" class="subview">
       <section class="panel">
         <form id="td-form" class="td-form">
           <input name="title" placeholder="やることを入力" maxlength="100" autocomplete="off" required />
@@ -262,6 +381,7 @@
       <section class="panel">
         <ul id="td-list" class="check-list big"></ul>
       </section>
+      </div>
     </section>
 
     <!-- ===================== 習慣 ===================== -->
@@ -397,6 +517,57 @@
     </form>
   </dialog>
 
+  <dialog id="dlg-settings">
+    <form id="form-settings" class="dlg-form" method="dialog">
+      <h2>設定</h2>
+
+      <div class="set-section">
+        <div class="hist-title">テーマ</div>
+        <div class="seg" role="radiogroup" aria-label="テーマ">
+          <label class="check"><input type="radio" name="theme" value="auto" /> 端末に合わせる</label>
+          <label class="check"><input type="radio" name="theme" value="light" /> ライト</label>
+          <label class="check"><input type="radio" name="theme" value="dark" /> ダーク</label>
+        </div>
+      </div>
+
+      <div class="set-section">
+        <div class="hist-title">通知</div>
+        <p class="note">ToDoの期限・今日の予定・支払いのお知らせは、「支払い」タブの「🔔 リマインダー」でブラウザ通知をオンにすると届きます（このページを開いている間）。</p>
+      </div>
+
+      <div class="set-section">
+        <div class="hist-title">PCとスマホの同期（GitHub Gist）</div>
+        <p class="note" id="sync-state"></p>
+        <div id="sync-setup">
+          <p class="note">
+            1. <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=kurashi-sync" target="_blank" rel="noopener">GitHubのトークン作成ページ</a>を開き、「gist」だけにチェックが入っていることを確認して「Generate token」を押します。<br />
+            2. 表示されたトークン（ghp_…）をコピーして、下に貼り付けます。<br />
+            トークンはこの端末のブラウザの中にだけ保存され、データは非公開のGistに保存されます。同期したい端末それぞれで設定してください。
+          </p>
+          <label>トークン<input id="sync-token" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_..." /></label>
+          <button type="button" id="sync-connect" class="primary">接続して同期</button>
+        </div>
+        <div id="sync-actions" class="actions" hidden>
+          <button type="button" id="sync-now" class="primary">今すぐ同期</button>
+          <button type="button" id="sync-disconnect" class="ghost">この端末の同期をやめる</button>
+        </div>
+      </div>
+
+      <div class="set-section">
+        <div class="hist-title">バックアップ</div>
+        <div class="actions">
+          <button type="button" id="btn-export" class="ghost">💾 全データを保存</button>
+          <label class="ghost btn-like">📂 ファイルから復元<input id="file-import" type="file" accept="application/json" hidden /></label>
+        </div>
+      </div>
+
+      <div class="dlg-actions">
+        <span class="spacer"></span>
+        <button type="button" id="settings-close" class="primary">閉じる</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="presets.js"></script>
   <script src="app.js"></script>
   <script src="lib.js"></script>
@@ -404,6 +575,10 @@
   <script src="todo.js"></script>
   <script src="habits.js"></script>
   <script src="notes.js"></script>
+  <script src="events.js"></script>
+  <script src="shopping.js"></script>
+  <script src="report.js"></script>
+  <script src="sync.js"></script>
   <script src="shell.js"></script>
 </body>
 </html>

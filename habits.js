@@ -107,8 +107,25 @@
     }
   });
 
+  // 期間内の達成数と「達成できた最大数」（習慣を作った日より前は数えない）
+  function rangeStats(fromIso, toIso) {
+    let done = 0, possible = 0;
+    const per = habits.map((h) => {
+      const created = h.created ? toISO(new Date(h.created)) : fromIso;
+      let d = 0, p = 0;
+      for (let x = parseDate(fromIso); toISO(x) <= toIso; x = addDays(x, 1)) {
+        const iso = toISO(x);
+        if (iso >= created || h.done[iso]) { p++; if (h.done[iso]) d++; }
+      }
+      done += d; possible += p;
+      return { name: h.name, emoji: h.emoji, done: d, possible: p };
+    });
+    return { done, possible, per };
+  }
+
   Pages.habits = {
     render,
+    rangeStats,
     list: () => habits.map((h) => ({ id: h.id, name: h.name, emoji: h.emoji, doneToday: isDone(h, today()), streak: streak(h) })),
     toggle,
   };

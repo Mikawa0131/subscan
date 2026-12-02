@@ -10,7 +10,24 @@ const DATA_KEYS = [
   'kurashi-todos-v1',    // ToDo
   'kurashi-habits-v1',   // 習慣
   'kurashi-notes-v1',    // メモ・日記
+  'kurashi-events-v1',   // 予定
+  'kurashi-shopping-v1', // 買い物リスト
+  'kurashi-todo-log-v1', // ToDoを完了した日の記録（振り返り用）
 ];
+// 端末ごとの設定（同期・バックアップの対象外）
+const UI_KEY = 'kurashi-ui-v1';
+
+// 1日1回などの「同じ通知を何度も出さない」ための通知。支払いリマインダーと同じ設定・記録を使う
+function notifyOnce(key, title, body) {
+  if (!settings.notify || !notifyAvailable || Notification.permission !== 'granted') return;
+  const sent = loadJSON(NOTIFIED_KEY, {});
+  if (sent[key]) return;
+  try {
+    new Notification(title, { body, tag: key });
+    sent[key] = true;
+    saveJSON(NOTIFIED_KEY, sent);
+  } catch { /* 通知できない環境 */ }
+}
 
 function readStore(key, fallback) {
   try {
@@ -33,14 +50,21 @@ function addDays(d, n) {
 }
 const WEEKDAY = '日月火水木金土';
 
-// 画面下に短いお知らせを出す
+// 画面下に短いお知らせを出す。action を渡すと「取り消し」などのボタンを付ける
 let toastTimer = null;
-function toast(msg) {
+function toast(msg, action) {
   const el = $('#toast');
   el.textContent = msg;
+  if (action) {
+    const b = document.createElement('button');
+    b.className = 'toast-btn';
+    b.textContent = action.label;
+    b.addEventListener('click', () => { el.hidden = true; action.run(); });
+    el.append(b);
+  }
   el.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
+  toastTimer = setTimeout(() => { el.hidden = true; }, action ? 5000 : 2600);
 }
 
 // 各ページの描画関数を登録しておく場所（shell.js が切り替え時に呼ぶ）

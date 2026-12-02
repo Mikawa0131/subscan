@@ -3,7 +3,7 @@
 // アプリ本体をキャッシュしてオフラインでも開けるようにする。
 // 方針：ネット優先（更新がすぐ反映される）→ つながらなければキャッシュ。
 // ファイルを追加したら APP_FILES に足し、VERSION を上げてください。
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = `subscan-${VERSION}`;
 const APP_FILES = [
   './',
@@ -16,6 +16,10 @@ const APP_FILES = [
   'todo.js',
   'habits.js',
   'notes.js',
+  'events.js',
+  'shopping.js',
+  'report.js',
+  'sync.js',
   'shell.js',
   'manifest.webmanifest',
   'icons/icon-192.png',
@@ -39,6 +43,7 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
+  // GitHub API（同期）など、ほかのサイトへの通信には手を出さない
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith(
     fetch(req)

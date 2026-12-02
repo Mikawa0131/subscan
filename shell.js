@@ -2,7 +2,7 @@
 
 // ===================== 画面の切り替え・ホーム・バックアップ =====================
 (() => {
-  const PAGE_NAMES = ['home', 'subs', 'budget', 'todo', 'habits', 'notes'];
+  const PAGE_NAMES = ['home', 'events', 'subs', 'budget', 'todo', 'habits', 'notes'];
   const PAGE_KEY = 'kurashi-page-v1';
   let currentPage = 'home';
 
@@ -22,11 +22,16 @@
   function refresh() {
     if (currentPage === 'home') renderHome();
     else if (currentPage === 'subs') render(); // app.js の描画
+    else if (currentPage === 'todo') { Pages.todo.render(); Pages.shopping.render(); }
     else Pages[currentPage]?.render();
   }
+  Pages.refresh = refresh;
   window.addEventListener('hashchange', () => { show(location.hash.slice(1)); window.scrollTo(0, 0); });
+  // ToDoの期限・今日の予定を1日1回通知（支払いの通知と同じ設定）
+  const notifyDaily = () => { Pages.todo.notify(); Pages.events.notify(); };
   // 日付が変わったときなどに最新にする
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh(); notifyDaily(); } });
+  setInterval(notifyDaily, 30 * 60 * 1000);
 
   // ---------- ホーム ----------
   function greeting() {
@@ -37,6 +42,22 @@
   function renderHome() {
     const t = today();
     $('#home-greet').textContent = `${greeting()}　${t.getMonth() + 1}月${t.getDate()}日(${WEEKDAY[t.getDay()]})`;
+
+    // 今日の予定（＋明日の件数）
+    const evs = Pages.events.on(toISO(t));
+    const tmr = Pages.events.on(toISO(addDays(t, 1)));
+    const nowHM = `${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}`;
+    $('#home-events').innerHTML = (evs.length
+      ? evs.map((e) => `<li class="${e.time && (e.end || e.time) < nowHM ? 'past' : ''}"><span class="ev-time">${Pages.events.timeText(e)}</span>
+          <span class="ev-title">${esc(e.title)}${e.place ? ` <span class="note">📍${esc(e.place)}</span>` : ''}</span></li>`).join('')
+      : '<li class="empty">今日の予定はありません</li>')
+      + (tmr.length ? `<li class="empty">明日の予定 ${tmr.length}件：${tmr.slice(0, 3).map((e) => esc(e.title)).join('、')}</li>` : '');
+
+    // かんたん記録
+    $('#home-quick').innerHTML = Pages.budget.quickHTML();
+
+    // 振り返り
+    Pages.report.render();
 
     // 今日のToDo
     const todos = Pages.todo.todayItems();
@@ -120,10 +141,39 @@
     const a = e.target.closest('[data-note]');
     if (a) Pages.notes.open(a.dataset.note);
   });
+  $('#home-quick').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-quick]');
+    if (!b) return;
+    Pages.budget.quickRecord(Number(b.dataset.quick));
+    renderHome();
+  });
   $('#home-diary').addEventListener('click', () => {
     location.hash = '#notes';
     Pages.notes.openDiary();
   });
+
+  // ---------- 設定（テーマ） ----------
+  let ui = readStore(UI_KEY, {}) || {};
+  function applyTheme() {
+    const t = ui.theme === 'light' || ui.theme === 'dark' ? ui.theme : '';
+    if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+    const dark = t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#1b2029' : '#3b6ef5';
+  }
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+  const dlgSettings = $('#dlg-settings');
+  $('#btn-settings').addEventListener('click', () => {
+    $('#form-settings').elements.theme.value = ui.theme || 'auto';
+    Pages.sync.renderSettings();
+    dlgSettings.showModal();
+  });
+  $('#settings-close').addEventListener('click', () => dlgSettings.close());
+  $('#form-settings').querySelectorAll('input[name="theme"]').forEach((r) => r.addEventListener('change', (e) => {
+    ui.theme = e.target.value;
+    writeStore(UI_KEY, ui);
+    applyTheme();
+  }));
+  applyTheme();
 
   // ---------- バックアップ・復元（全機能まとめて） ----------
   $('#btn-export').addEventListener('click', () => {
@@ -176,4 +226,5 @@
   }
   if (location.hash.slice(1) !== first) history.replaceState(null, '', `#${first}`);
   show(first);
+  notifyDaily();
 })();
