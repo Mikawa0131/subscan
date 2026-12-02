@@ -87,10 +87,14 @@
       icon: t.done ? '☑️' : '✅', title: t.title, sub: `ToDo${t.due ? `・期限 ${dLabel(t.due)}` : ''}${t.done ? '・完了' : ''}`,
       run: () => { Pages.todo.showAll(); go('#todo'); },
     })), 5);
-    push(Pages.events.all().filter((e) => hit(e.title, e.place, e.memo)).sort((a, b) => b.date.localeCompare(a.date)).map((e) => ({
-      icon: '📅', title: e.title, sub: `予定・${dLabel(e.date)} ${Pages.events.timeText(e)}${e.place ? `・${e.place}` : ''}`,
-      run: () => { go('#events'); Pages.events.edit(e.id); },
-    })), 5);
+    push(Pages.events.all().filter((e) => hit(e.title, e.place, e.memo)).sort((a, b) => b.date.localeCompare(a.date)).map((e) => {
+      const next = Pages.events.nextOccurrence(e) || e.date;
+      return {
+        icon: e.kind === 'anniv' ? '🎂' : '📅', title: e.title,
+        sub: `${e.kind === 'anniv' ? '記念日' : '予定'}・${e.repeat ? '次回 ' : ''}${dLabel(next)} ${Pages.events.timeText(e)}${e.repeat && e.kind !== 'anniv' ? `・🔁${Pages.events.REPEAT_LABEL[e.repeat]}` : ''}${e.place ? `・${e.place}` : ''}`,
+        run: () => { go(e.kind === 'anniv' ? '#anniv' : '#events'); Pages.events.edit(e.id); },
+      };
+    }), 5);
     push(Pages.notes.all().filter((n) => hit(n.title, n.body, n.tags.join(' '))).sort((a, b) => b.updated - a.updated).map((n) => {
       const firstHit = n.body.split('\n').find((l) => low(l).includes(words[0])) || '';
       return {

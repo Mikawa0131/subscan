@@ -2,9 +2,20 @@
 
 // ===================== 画面の切り替え・ホーム・バックアップ =====================
 (() => {
-  const PAGE_NAMES = ['home', 'events', 'subs', 'budget', 'todo', 'habits', 'notes', 'shop', 'stock', 'recipes'];
-  // 下のタブのどれを光らせるか（サブページ → 親のタブ）
-  const TAB_OF = { subs: 'budget', stock: 'shop', recipes: 'shop' };
+  // 下のタブ（グループ）と、その中のサブページ。まだ無いページは自動的に除く
+  const GROUPS = {
+    home: [['home', '🏠 ホーム']],
+    events: [['events', '📅 カレンダー'], ['anniv', '🎂 記念日'], ['expiry', '⏳ 期限']],
+    todo: [['todo', '✅ ToDo']],
+    habits: [['habits', '🔥 習慣'], ['health', '🩺 体調・気分'], ['meds', '💊 お薬']],
+    budget: [['budget', '📒 家計簿'], ['subs', '💳 支払い'], ['savings', '🎯 貯金'], ['wish', '🛍️ 欲しいもの'], ['split', '🧮 割り勘']],
+    shop: [['shop', '🛒 買い物リスト'], ['stock', '📦 在庫'], ['recipes', '🍳 レシピ・献立']],
+    notes: [['notes', '📝 メモ'], ['media', '📚 読書・映画'], ['cards', '🃏 単語帳'], ['goals', '🏁 目標']],
+  };
+  const exists = (p) => !!document.querySelector(`.page[data-page="${p}"]`);
+  for (const g of Object.keys(GROUPS)) GROUPS[g] = GROUPS[g].filter(([p]) => exists(p));
+  const GROUP_OF = Object.fromEntries(Object.entries(GROUPS).flatMap(([g, ps]) => ps.map(([p]) => [p, g])));
+  const PAGE_NAMES = Object.keys(GROUP_OF);
   const PAGE_KEY = 'kurashi-page-v1';
   let currentPage = 'home';
 
@@ -13,12 +24,17 @@
     if (!PAGE_NAMES.includes(name)) name = 'home';
     currentPage = name;
     document.querySelectorAll('.page').forEach((p) => { p.hidden = p.dataset.page !== name; });
-    const tab = TAB_OF[name] || name;
+    const tab = GROUP_OF[name];
     document.querySelectorAll('#tabbar [data-page]').forEach((a) => {
       if (a.dataset.page === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    // 「お金」「買い物」タブを押したら、前回見ていたサブページを開く
-    if (TAB_OF[name] || Object.values(TAB_OF).includes(name)) {
+    // サブページの切り替えバー
+    const subs = GROUPS[tab];
+    const nav = $('#subnav');
+    nav.hidden = subs.length < 2;
+    nav.innerHTML = subs.map(([p, label]) => `<a href="#${p}" ${p === name ? 'aria-current="page"' : ''}>${label}</a>`).join('');
+    // 下のタブを押したら、そのグループで前回見ていたサブページを開く
+    if (subs.length > 1) {
       try { localStorage.setItem(`kurashi-sub-${tab}`, name); } catch { /* 無視 */ }
       document.querySelector(`#tabbar [data-page="${tab}"]`).setAttribute('href', `#${name}`);
     }
@@ -43,6 +59,61 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh(); notifyDaily(); } });
   setInterval(notifyDaily, 30 * 60 * 1000);
 
+  // ---------- ホームのカスタマイズ（並べ替え・表示/非表示。端末ごとに保存） ----------
+  const grid = document.querySelector('.home-grid');
+  let homeEditing = false;
+  const cards = () => [...grid.querySelectorAll(':scope > [data-card]')];
+  function homeLayout() {
+    const ui = readStore(UI_KEY, {}) || {};
+    return { order: ui.homeOrder || [], hidden: ui.homeHidden || [] };
+  }
+  function saveHomeLayout(order, hidden) {
+    const ui = readStore(UI_KEY, {}) || {};
+    writeStore(UI_KEY, { ...ui, homeOrder: order, homeHidden: hidden });
+  }
+  function applyHomeLayout() {
+    const { order, hidden } = homeLayout();
+    const list = cards();
+    const rank = (id) => { const i = order.indexOf(id); return i < 0 ? 1000 + list.findIndex((c) => c.dataset.card === id) : i; };
+    list.sort((a, b) => rank(a.dataset.card) - rank(b.dataset.card)).forEach((c) => grid.append(c));
+    list.forEach((c) => {
+      const off = hidden.includes(c.dataset.card);
+      c.hidden = off && !homeEditing;
+      c.classList.toggle('is-off', off);
+      c.querySelector(':scope > .card-tools')?.remove();
+      if (homeEditing) {
+        c.insertAdjacentHTML('afterbegin', `<div class="card-tools">
+          <span class="ct-name">${esc(c.dataset.name)}</span>
+          <button class="mini" data-move="-1" aria-label="上へ">↑</button>
+          <button class="mini" data-move="1" aria-label="下へ">↓</button>
+          <button class="mini" data-toggle aria-label="表示・非表示">${off ? '🚫 非表示' : '👁 表示'}</button></div>`);
+      }
+    });
+    grid.classList.toggle('editing', homeEditing);
+    $('#home-edit').textContent = homeEditing ? '✔ 完了' : '✏️ ホームを編集';
+    $('#home-edit-note').hidden = !homeEditing;
+  }
+  $('#home-edit').addEventListener('click', () => { homeEditing = !homeEditing; applyHomeLayout(); });
+  grid.addEventListener('click', (e) => {
+    if (!homeEditing) return;
+    const card = e.target.closest('[data-card]');
+    const btn = e.target.closest('.card-tools button');
+    if (!card || !btn) return;
+    const ids = cards().map((c) => c.dataset.card);
+    let { hidden } = homeLayout();
+    const id = card.dataset.card;
+    if (btn.dataset.move) {
+      const i = ids.indexOf(id), j = i + Number(btn.dataset.move);
+      if (j < 0 || j >= ids.length) return;
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+    } else {
+      hidden = hidden.includes(id) ? hidden.filter((x) => x !== id) : [...hidden, id];
+    }
+    saveHomeLayout(ids, hidden);
+    applyHomeLayout();
+    card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+
   // ---------- ホーム ----------
   function greeting() {
     const h = new Date().getHours();
@@ -52,6 +123,7 @@
   function renderHome() {
     const t = today();
     $('#home-greet').textContent = `${greeting()}　${t.getMonth() + 1}月${t.getDate()}日(${WEEKDAY[t.getDay()]})`;
+    applyHomeLayout();
 
     // 今日の予定（＋明日の件数）
     const evs = Pages.events.on(toISO(t));
@@ -59,9 +131,9 @@
     const nowHM = `${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}`;
     $('#home-events').innerHTML = (evs.length
       ? evs.map((e) => `<li class="${e.time && (e.end || e.time) < nowHM ? 'past' : ''}"><span class="ev-time">${Pages.events.timeText(e)}</span>
-          <span class="ev-title">${esc(e.title)}${e.place ? ` <span class="note">📍${esc(e.place)}</span>` : ''}</span></li>`).join('')
+          <span class="ev-title">${esc(Pages.events.titleOf(e, toISO(t)))}${e.place ? ` <span class="note">📍${esc(e.place)}</span>` : ''}</span></li>`).join('')
       : '<li class="empty">今日の予定はありません</li>')
-      + (tmr.length ? `<li class="empty">明日の予定 ${tmr.length}件：${tmr.slice(0, 3).map((e) => esc(e.title)).join('、')}</li>` : '')
+      + (tmr.length ? `<li class="empty">明日の予定 ${tmr.length}件：${tmr.slice(0, 3).map((e) => esc(Pages.events.titleOf(e, toISO(addDays(t, 1))))).join('、')}</li>` : '')
       + Pages.recipes.todayMeals().map(([label, r]) => `<li class="meal" data-recipe="${r.id}"><span class="ev-time">🍳 ${label}ごはん</span><span class="ev-title">${esc(r.name)}</span></li>`).join('');
 
     // かんたん記録
@@ -241,13 +313,26 @@
   if (!PAGE_NAMES.includes(first)) {
     try { first = localStorage.getItem(PAGE_KEY) || 'home'; } catch { first = 'home'; }
   }
-  for (const tab of ['budget', 'shop']) {
+  for (const tab of Object.keys(GROUPS)) {
     try {
       const sub = localStorage.getItem(`kurashi-sub-${tab}`);
-      if (sub) document.querySelector(`#tabbar [data-page="${tab}"]`).setAttribute('href', `#${sub}`);
+      if (sub && GROUP_OF[sub] === tab) document.querySelector(`#tabbar [data-page="${tab}"]`).setAttribute('href', `#${sub}`);
     } catch { /* 無視 */ }
   }
   if (location.hash.slice(1) !== first) history.replaceState(null, '', `#${first}`);
   show(first);
   notifyDaily();
+
+  // ---------- ホーム画面アイコンのショートカット（?action=…） ----------
+  const action = new URLSearchParams(location.search).get('action');
+  if (action) {
+    history.replaceState(null, '', location.pathname + location.hash); // 読み直しで繰り返さないように
+    setTimeout(() => {
+      if (action === 'search') Pages.search.open();
+      else if (action === 'expense') { location.hash = '#budget'; setTimeout(() => $('#bd-form').elements.amount.focus(), 100); }
+      else if (action === 'todo') { location.hash = '#todo'; setTimeout(() => $('#td-form').elements.title.focus(), 100); }
+      else if (action === 'focus') { location.hash = '#todo'; setTimeout(() => $('#focus-panel').scrollIntoView({ block: 'start' }), 100); }
+      else if (action === 'diary') { location.hash = '#notes'; Pages.notes.openDiary(); }
+    }, 50);
+  }
 })();

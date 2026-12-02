@@ -46,15 +46,18 @@
   </nav>
 
   <main>
+    <nav id="subnav" class="subnav" aria-label="サブページ" hidden></nav>
     <div id="alert" class="alert" hidden></div>
 
     <!-- ===================== ホーム ===================== -->
     <section class="page" data-page="home" hidden>
       <div class="page-head">
         <h2 class="page-title" id="home-greet">今日</h2>
+        <button id="home-edit" class="ghost mini">✏️ ホームを編集</button>
       </div>
+      <p class="note edit-note" id="home-edit-note" hidden>↑↓ で並べ替え、👁 で表示・非表示を切り替えます。終わったら「完了」を押してください。</p>
       <div class="home-grid">
-        <section class="panel weather" id="weather-panel">
+        <section class="panel weather" id="weather-panel" data-card="weather" data-name="天気">
           <div class="list-head"><h2 id="wx-title">天気</h2><button id="wx-change" class="ghost mini" hidden>場所を変更</button></div>
           <div id="wx-body"></div>
           <form id="wx-form" class="wx-form" hidden>
@@ -67,7 +70,7 @@
             <ul id="wx-results" class="wx-results"></ul>
           </form>
         </section>
-        <section class="panel level" id="level-panel">
+        <section class="panel level" id="level-panel" data-card="level" data-name="レベル・バッジ">
           <div class="list-head"><h2>🏆 レベル</h2><span class="note" id="lv-title"></span></div>
           <div id="lv-body"></div>
           <details class="badges-wrap">
@@ -75,11 +78,11 @@
             <div id="lv-badges" class="badges"></div>
           </details>
         </section>
-        <section class="panel">
+        <section class="panel" data-card="events" data-name="今日の予定">
           <div class="list-head"><h2>今日の予定</h2><a href="#events" class="link">予定へ →</a></div>
           <ul id="home-events" class="event-list"></ul>
         </section>
-        <section class="panel">
+        <section class="panel" data-card="todo" data-name="今日のToDo">
           <div class="list-head"><h2>今日のToDo</h2><a href="#todo" class="link">すべて見る →</a></div>
           <ul id="home-todo" class="check-list"></ul>
           <form id="home-todo-add" class="inline-add">
@@ -87,11 +90,11 @@
             <button class="primary">追加</button>
           </form>
         </section>
-        <section class="panel">
+        <section class="panel" data-card="habits" data-name="今日の習慣">
           <div class="list-head"><h2>今日の習慣</h2><a href="#habits" class="link">習慣へ →</a></div>
           <div id="home-habits" class="habit-chips"></div>
         </section>
-        <section class="panel">
+        <section class="panel" data-card="budget" data-name="今月の家計">
           <div class="list-head"><h2>今月の家計</h2><a href="#budget" class="link">家計簿へ →</a></div>
           <div id="home-budget"></div>
           <div class="quick-wrap">
@@ -99,17 +102,16 @@
             <div class="quick-chips" id="home-quick"></div>
           </div>
         </section>
-        <section class="panel">
+        <section class="panel" data-card="pay" data-name="1週間以内の支払い">
           <div class="list-head"><h2>1週間以内の支払い</h2><a href="#subs" class="link">支払いへ →</a></div>
           <ul id="home-pay" class="upcoming"></ul>
         </section>
-        <section class="panel">
+        <section class="panel" data-card="notes" data-name="最近のメモ">
           <div class="list-head"><h2>最近のメモ</h2><a href="#notes" class="link">メモへ →</a></div>
           <ul id="home-notes" class="home-notes"></ul>
           <button id="home-diary" class="ghost wide">📔 今日の日記を書く</button>
         </section>
-      </div>
-      <section class="panel">
+      <section class="panel wide-card" data-card="report" data-name="振り返り">
         <div class="list-head">
           <h2>📊 振り返り</h2>
           <div class="view-tabs small" id="rp-tabs" role="tablist" aria-label="振り返りの期間">
@@ -120,6 +122,7 @@
         <p class="note" id="rp-range"></p>
         <div class="report" id="report"></div>
       </section>
+      </div>
     </section>
 
     <!-- ===================== 予定 ===================== -->
@@ -152,8 +155,22 @@
               <label>場所（任意）<input name="place" maxlength="60" /></label>
             </div>
             <label>メモ（任意）<input name="memo" maxlength="120" /></label>
+            <div class="row">
+              <label>繰り返し
+                <select name="repeat">
+                  <option value="">なし</option>
+                  <option value="daily">毎日</option>
+                  <option value="weekly">毎週</option>
+                  <option value="biweekly">隔週</option>
+                  <option value="monthly">毎月（同じ日）</option>
+                  <option value="yearly">毎年</option>
+                </select>
+              </label>
+              <label id="ev-until-wrap" hidden>いつまで（任意）<input name="until" type="date" /></label>
+            </div>
             <div class="dlg-actions">
               <button type="button" id="ev-delete" class="danger" hidden>削除</button>
+              <button type="button" id="ev-skip" class="ghost" hidden>この日だけ削除</button>
               <button type="button" id="ev-cancel" class="ghost" hidden>編集をやめる</button>
               <span class="spacer"></span>
               <button class="primary" id="ev-submit">追加</button>
@@ -169,7 +186,6 @@
 
     <!-- ===================== 支払い（サブスク・固定費） ===================== -->
     <section class="page" data-page="subs" hidden>
-      <nav class="subnav" aria-label="お金"><a href="#budget">📒 家計簿</a><a href="#subs" aria-current="page">💳 支払い（サブスク・固定費）</a></nav>
       <div class="page-head">
         <div class="view-tabs" role="tablist" aria-label="表示する種類">
           <button role="tab" data-kind="">すべて</button>
@@ -266,7 +282,6 @@
 
     <!-- ===================== 家計簿 ===================== -->
     <section class="page" data-page="budget" hidden>
-      <nav class="subnav" aria-label="お金"><a href="#budget" aria-current="page">📒 家計簿</a><a href="#subs">💳 支払い（サブスク・固定費）</a></nav>
       <div class="page-head">
         <div class="month-nav">
           <button id="bd-prev" class="ghost" aria-label="前の月">‹</button>
@@ -411,7 +426,6 @@
 
     <!-- ===================== 買い物リスト ===================== -->
     <section class="page" data-page="shop" hidden>
-      <nav class="subnav" aria-label="買い物"><a href="#shop" aria-current="page">🛒 買い物リスト</a><a href="#stock">📦 在庫</a><a href="#recipes">🍳 レシピ・献立</a></nav>
       <section class="panel">
         <form id="sh-form" class="inline-add" style="margin-top:0">
           <input name="name" list="sh-history" placeholder="買うものを追加（例：牛乳、卵、パン）" maxlength="60" autocomplete="off" required />
@@ -435,7 +449,6 @@
 
     <!-- ===================== 在庫 ===================== -->
     <section class="page" data-page="stock" hidden>
-      <nav class="subnav" aria-label="買い物"><a href="#shop">🛒 買い物リスト</a><a href="#stock" aria-current="page">📦 在庫</a><a href="#recipes">🍳 レシピ・献立</a></nav>
       <section class="panel">
         <form id="st-form" class="stack-form">
           <div class="row">
@@ -468,7 +481,6 @@
 
     <!-- ===================== レシピ・献立 ===================== -->
     <section class="page" data-page="recipes" hidden>
-      <nav class="subnav" aria-label="買い物"><a href="#shop">🛒 買い物リスト</a><a href="#stock">📦 在庫</a><a href="#recipes" aria-current="page">🍳 レシピ・献立</a></nav>
       <section class="panel">
         <div class="list-head">
           <h2>今週の献立</h2>
