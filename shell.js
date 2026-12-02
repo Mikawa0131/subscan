@@ -6,10 +6,10 @@
   const GROUPS = {
     home: [['home', '🏠 ホーム'], ['today', '📋 今日のまとめ'], ['yearly', '📖 1年のまとめ']],
     events: [['events', '📅 カレンダー'], ['anniv', '🎂 記念日'], ['expiry', '⏳ 期限'], ['trips', '🧳 旅行']],
-    todo: [['todo', '✅ ToDo'], ['chores', '🧹 家事・お手入れ']],
+    todo: [['todo', '✅ ToDo'], ['chores', '🧹 家事・お手入れ'], ['garbage', '🗑️ ゴミ出し']],
     habits: [['habits', '🔥 習慣'], ['health', '🩺 体調・気分'], ['meds', '💊 お薬']],
-    budget: [['budget', '📒 家計簿'], ['subs', '💳 支払い'], ['savings', '🎯 貯金'], ['wish', '🛍️ 欲しいもの'], ['split', '🧮 割り勘'], ['points', '🎁 ふるさと納税・ポイント']],
-    shop: [['shop', '🛒 買い物リスト'], ['stock', '📦 在庫'], ['recipes', '🍳 レシピ・献立']],
+    budget: [['budget', '📒 家計簿'], ['subs', '💳 支払い'], ['savings', '🎯 貯金'], ['wish', '🛍️ 欲しいもの'], ['split', '🧮 割り勘'], ['points', '🎁 ふるさと納税・ポイント'], ['loans', '🏦 ローン']],
+    shop: [['shop', '🛒 買い物リスト'], ['stock', '📦 在庫'], ['fridge', '🧊 冷蔵庫'], ['recipes', '🍳 レシピ・献立'], ['bousai', '⛑️ 防災備蓄']],
     notes: [['notes', '📝 メモ'], ['media', '📚 読書・映画'], ['cards', '🃏 単語帳'], ['goals', '🏁 目標'], ['family', '👪 家族・ペット'], ['emergency', '🆘 もしものとき']],
   };
   const exists = (p) => !!document.querySelector(`.page[data-page="${p}"]`);
@@ -61,7 +61,7 @@
   new ResizeObserver(syncTopbar).observe($('.topbar'));
   window.addEventListener('hashchange', () => { show(location.hash.slice(1)); window.scrollTo(0, 0); });
   // ToDoの期限・今日の予定を1日1回通知（支払いの通知と同じ設定）
-  const notifyDaily = () => { Pages.todo.notify(); Pages.events.notify(); Pages.anniv.notify(); Pages.expiry.notify(); Pages.meds.notify(); Pages.chores.notify(); Pages.points.notify(); };
+  const notifyDaily = () => { Pages.todo.notify(); Pages.events.notify(); Pages.anniv.notify(); Pages.expiry.notify(); Pages.meds.notify(); Pages.chores.notify(); Pages.points.notify(); Pages.garbage.notify(); Pages.fridge.notify(); Pages.bousai.notify(); };
   // 日付が変わったときなどに最新にする
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh(); notifyDaily(); } });
   setInterval(notifyDaily, 30 * 60 * 1000);
@@ -141,6 +141,8 @@
           <span class="ev-title">${esc(Pages.events.titleOf(e, toISO(t)))}${e.place ? ` <span class="note">📍${esc(e.place)}</span>` : ''}</span></li>`).join('')
       : '<li class="empty">今日の予定はありません</li>')
       + (tmr.length ? `<li class="empty">明日の予定 ${tmr.length}件：${tmr.slice(0, 3).map((e) => esc(Pages.events.titleOf(e, toISO(addDays(t, 1))))).join('、')}</li>` : '')
+      + Pages.garbage.on(t).map((x) => `<li class="garbage" data-go="#garbage"><span class="ev-time">🗑️ ゴミ</span><span class="ev-title">${esc(x.name)}${x.memo ? ` <span class="note">${esc(x.memo)}</span>` : ''}</span></li>`).join('')
+      + (new Date().getHours() >= 17 ? Pages.garbage.on(addDays(t, 1)).map((x) => `<li class="garbage" data-go="#garbage"><span class="ev-time">🗑️ 明日</span><span class="ev-title">${esc(x.name)}</span></li>`).join('') : '')
       + Pages.recipes.todayMeals().map(([label, r]) => `<li class="meal" data-recipe="${r.id}"><span class="ev-time">🍳 ${label}ごはん</span><span class="ev-title">${esc(r.name)}</span></li>`).join('');
 
     // かんたん記録
@@ -152,6 +154,9 @@
       ...Pages.trips.soon(30).map(({ tr, days }) => ({ days, html: `<li data-go="#trips" class="${days <= 3 ? 'soon' : ''}"><span class="dl-main">🧳 ${esc(tr.title)}</span><span class="dl-when">${fmtDate(parseDate(tr.start))}<small>${days === 0 ? '今日から' : `あと${days}日`}</small></span></li>` })),
       ...Pages.points.soon(30).map(({ p, days }) => ({ days, html: `<li data-go="#points" class="${days < 0 ? 'over' : 'soon'}"><span class="dl-main">💳 ${esc(p.name)}${p.amount != null ? ` <span class="note">${Number(p.amount).toLocaleString()}${esc(p.unit)}</span>` : ''}</span><span class="dl-when">${fmtDate(parseDate(p.expiry))}<small>${days < 0 ? `${-days}日過ぎ` : days === 0 ? '今日まで' : `あと${days}日`}</small></span></li>` })),
       ...Pages.expiry.attention().map(({ x, days }) => ({ days, html: `<li data-go="#expiry" class="${days < 0 ? 'over' : 'soon'}"><span class="dl-main">⏳ ${esc(x.name)}</span><span class="dl-when">${fmtDate(parseDate(x.date))}<small>${days < 0 ? `${-days}日過ぎ` : days === 0 ? '今日まで' : `あと${days}日`}</small></span></li>` })),
+      ...Pages.fridge.attention().map(({ x, days }) => ({ days, html: `<li data-go="#fridge" class="${days < 0 ? 'over' : 'soon'}"><span class="dl-main">🧊 ${esc(x.name)}</span><span class="dl-when">${fmtDate(parseDate(x.date))}<small>${days < 0 ? `${-days}日過ぎ` : days === 0 ? '今日まで' : `あと${days}日`}</small></span></li>` })),
+      ...Pages.bousai.attention(30).map(({ x, days }) => ({ days, html: `<li data-go="#bousai" class="${days < 0 ? 'over' : 'soon'}"><span class="dl-main">⛑️ ${esc(x.name)}</span><span class="dl-when">${fmtDate(parseDate(x.date))}<small>${days < 0 ? `${-days}日過ぎ` : `あと${days}日`}</small></span></li>` })),
+      ...Pages.loans.unpaid().map((x) => ({ days: 0, html: `<li data-go="#loans" class="soon"><span class="dl-main">🏦 ${esc(x.name)} の支払い</span><span class="dl-when">${yen(x.monthly || 0)}<small>${x.day}日払い・未記録</small></span></li>` })),
     ].sort((a, b) => a.days - b.days);
     $('#home-soon').innerHTML = soon.length ? soon.slice(0, 6).map((s) => s.html).join('') : '<li class="empty">近い記念日・期限はありません</li>';
 
@@ -271,7 +276,9 @@
   });
   $('#home-events').addEventListener('click', (e) => {
     const li = e.target.closest('[data-recipe]');
-    if (li) { location.hash = '#recipes'; Pages.recipes.open(li.dataset.recipe); }
+    if (li) { location.hash = '#recipes'; Pages.recipes.open(li.dataset.recipe); return; }
+    const g = e.target.closest('[data-go]');
+    if (g) location.hash = g.dataset.go;
   });
   $('#home-chores').addEventListener('click', (e) => {
     const b = e.target.closest('[data-chore]');

@@ -17,8 +17,33 @@ const NLP = (() => {
     let m = cut(/(?:¥|￥)\s*([\d,]+)|([\d,]+)\s*円/);
     if (m) amount = Number((m[1] || m[2]).replace(/,/g, ''));
 
+    // ---- くり返し（「毎日」「毎週火曜」「毎月10日」「毎年」） ----
+    let repeat = '';
+    const nextWd = (wd) => addDays(t, (wd - t.getDay() + 7) % 7); // 今日を含む次のその曜日
+    const nextDay = (day, from = t) => {
+      const last = (y, mo) => new Date(y, mo + 1, 0).getDate();
+      let d = new Date(from.getFullYear(), from.getMonth(), Math.min(day, last(from.getFullYear(), from.getMonth())));
+      if (d < from) d = new Date(from.getFullYear(), from.getMonth() + 1, Math.min(day, last(from.getFullYear(), from.getMonth() + 1)));
+      return d;
+    };
+    if ((m = cut(/毎日/))) { repeat = 'daily'; date = t; }
+    else if ((m = cut(/隔週\s*([日月火水木金土])曜(?:日)?/))) { repeat = 'biweekly'; date = nextWd(WD[m[1]]); }
+    else if ((m = cut(/毎週\s*([日月火水木金土])曜(?:日)?/))) { repeat = 'weekly'; date = nextWd(WD[m[1]]); }
+    else if ((m = cut(/毎週/))) { repeat = 'weekly'; date = t; }
+    else if ((m = cut(/毎月\s*(\d{1,2})\s*日/))) { repeat = 'monthly'; date = nextDay(Number(m[1])); }
+    else if ((m = cut(/毎月/))) { repeat = 'monthly'; date = t; }
+    else if ((m = cut(/毎年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/))) {
+      repeat = 'yearly';
+      date = new Date(t.getFullYear(), Number(m[1]) - 1, Number(m[2]));
+      if (date < t) date = new Date(t.getFullYear() + 1, Number(m[1]) - 1, Number(m[2]));
+    } else if ((m = cut(/毎年/))) { repeat = 'yearly'; }
+
     // ---- 日付 ----
-    if ((m = cut(/明後日|あさって/))) date = addDays(t, 2);
+    if (date) { /* くり返しで決まった */ }
+    else if ((m = cut(/来月\s*末|翌月末/))) date = new Date(t.getFullYear(), t.getMonth() + 2, 0);
+    else if ((m = cut(/今月\s*末|月末/))) date = new Date(t.getFullYear(), t.getMonth() + 1, 0);
+    else if ((m = cut(/来月\s*(\d{1,2})\s*日/))) date = nextDay(Number(m[1]), new Date(t.getFullYear(), t.getMonth() + 1, 1));
+    else if ((m = cut(/明後日|あさって/))) date = addDays(t, 2);
     else if ((m = cut(/明日|あした/))) date = addDays(t, 1);
     else if ((m = cut(/今日|きょう/))) date = t;
     else if ((m = cut(/(来週|再来週|今週)?\s*([日月火水木金土])曜(?:日)?/))) {
@@ -62,7 +87,7 @@ const NLP = (() => {
       .trim();
     if (!title) title = Z2H(input).trim();
 
-    return { text: input, title, date: date ? toISO(date) : '', time, amount, intent };
+    return { text: input, title, date: date ? toISO(date) : '', time, amount, intent, repeat };
   }
 
   // 支出のカテゴリを言葉から推測

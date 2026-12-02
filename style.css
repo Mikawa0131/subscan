@@ -1129,3 +1129,30 @@ dialog[open] { animation: pop .22s var(--ease); }
 .inline-add { flex-wrap: wrap; }
 .inline-add input:not(.emoji-input) { flex: 1 1 140px; }
 .inline-add > select { flex: 0 1 auto; }
+
+
+/* ===================== 共通部品（crud.js）と区切り1のページ ===================== */
+.crud-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; align-items: end; }
+.crud-fields > .wide-field { grid-column: 1 / -1; }
+.crud-fields > label.check { align-self: center; }
+.checks-field { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; min-width: 0; }
+.checks-field legend { font-size: .85rem; color: var(--muted); padding: 0; margin-bottom: 6px; width: 100%; }
+.checks-field .check { padding: 6px 10px; border-radius: 999px; background: var(--sunken, var(--bg)); border: 1px solid var(--hairline, var(--border)); }
+.checks-field .check:has(input:checked) { border-color: var(--accent); }
+.crud-summary:not(:empty) { margin-bottom: 12px; display: grid; gap: 8px; }
+.crud-summary p { margin: 0; }
+.crud-form textarea { width: 100%; }
+.date-list .actions { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.date-list li.done .dl-main b { text-decoration: line-through; color: var(--muted); }
+.date-list .dl-when { text-align: right; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.stats-row > div { padding: 10px 12px; border-radius: 12px; background: var(--sunken, var(--bg)); display: grid; gap: 2px; }
+.stats-row small { color: var(--muted); font-size: .75rem; }
+.stats-row b { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.gb-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.gb-day { padding: 8px 4px; border-radius: 10px; background: var(--sunken, var(--bg)); display: grid; gap: 4px; align-content: start; text-align: center; font-size: .78rem; min-width: 0; overflow-wrap: anywhere; }
+.gb-day b small { color: var(--muted); font-weight: normal; }
+.gb-day.today { outline: 2px solid var(--accent); }
+@media (max-width: 520px) { .gb-week { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.event-list li.garbage .ev-time { color: var(--muted); }

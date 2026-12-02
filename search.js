@@ -36,6 +36,10 @@
     ['📋', '今日のまとめ', () => go('#today')],
     ['📖', '1年のまとめ', () => go('#yearly')],
     ['🆘', 'もしものときのカード', () => go('#emergency')],
+    ['🗑️', 'ゴミ出しカレンダー', () => go('#garbage')],
+    ['🧊', '冷蔵庫の中身・賞味期限', () => go('#fridge')],
+    ['⛑️', '防災備蓄', () => go('#bousai')],
+    ['🏦', 'ローン・分割払い', () => go('#loans')],
     ['✅', 'ToDo', () => go('#todo')],
     ['🔥', '習慣', () => go('#habits')],
     ['📒', '家計簿', () => go('#budget')],
@@ -66,18 +70,22 @@
         },
       });
     }
-    if (p.date || p.time) {
+    const RP = { daily: '毎日', weekly: '毎週', biweekly: '隔週', monthly: '毎月', yearly: '毎年' };
+    const rp = p.repeat ? `🔁${RP[p.repeat]}・` : '';
+    if (p.date || p.time || p.repeat) {
       res.push({
-        intent: 'event', icon: '📅', title: `予定に追加：${p.title}`, sub: `${d || '今日'} ${p.time || '終日'}`,
+        intent: 'event', icon: '📅', title: `予定に追加：${p.title}`, sub: `${rp}${d || '今日'} ${p.time || '終日'}`,
         run: () => {
-          const e = Pages.events.add({ title: p.title, date: p.date || toISO(today()), time: p.time });
-          toast(`📅 ${dLabel(e.date)} ${p.time || ''} 「${p.title}」を追加しました`);
+          const e = Pages.events.add({ title: p.title, date: p.date || toISO(today()), time: p.time, repeat: p.repeat });
+          toast(`📅 ${dLabel(e.date)} ${p.time || ''} 「${p.title}」を追加しました${p.repeat ? `（${RP[p.repeat]}）` : ''}`);
         },
       });
     }
+    // ToDoのくり返しは 毎日・毎週・毎月 のみ
+    const todoRepeat = ['daily', 'weekly', 'monthly'].includes(p.repeat) ? p.repeat : '';
     res.push({
-      intent: 'todo', icon: '✅', title: `ToDoに追加：${p.title}`, sub: p.date ? `期限 ${d}` : '期限なし',
-      run: () => { Pages.todo.addFull({ title: p.title, due: p.date }); toast(`✅ 「${p.title}」をToDoに追加しました`); },
+      intent: 'todo', icon: '✅', title: `ToDoに追加：${p.title}`, sub: `${todoRepeat ? rp : ''}${p.date ? `期限 ${d}` : '期限なし'}`,
+      run: () => { Pages.todo.addFull({ title: p.title, due: p.date || (todoRepeat ? toISO(today()) : ''), repeat: todoRepeat }); toast(`✅ 「${p.title}」をToDoに追加しました${todoRepeat ? `（${RP[todoRepeat]}）` : ''}`); },
     });
     res.push({
       intent: 'shop', icon: '🛒', title: `買い物リストに追加：${p.title}`, sub: '「、」で区切ると複数まとめて追加',
@@ -90,7 +98,7 @@
     // 推測した行き先をいちばん上に
     res.sort((a, b) => (b.intent === p.intent) - (a.intent === p.intent));
     // 日付・時刻・金額・「買う」などの手がかりがあるときだけ「追加」を最優先にする
-    res.strong = !!(p.amount || p.date || p.time || p.intent === 'shop');
+    res.strong = !!(p.amount || p.date || p.time || p.repeat || p.intent === 'shop');
     return res;
   }
 
@@ -274,5 +282,5 @@
   $('#btn-voice').addEventListener('click', listen);
   if (!SR) { $('#pal-mic').hidden = true; $('#btn-voice').hidden = true; }
 
-  Pages.search = { open, _parse: NLP.parse };
+  Pages.search = { open, _parse: NLP.parse, _quickAdds: quickAdds };
 })();

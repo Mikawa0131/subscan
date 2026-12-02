@@ -431,6 +431,92 @@
   });
 
   // ---------- 全ページを開いてエラーが出ないか ----------
+  // ---------- 区切り1：ゴミ出し・冷蔵庫・防災・ローン・ことば ----------
+  await t('ゴミ出し', '毎週・第◯週のルールで当たる日が分かる', () => {
+    const d0 = today();
+    const g1 = Pages.garbage.add({ name: 'テスト燃える', days: [String(d0.getDay())], weeks: [], memo: '' });
+    ok(Pages.garbage.on(d0).some((x) => x.id === g1.id), '毎週：今日が当たらない');
+    ok(!Pages.garbage.on(addDays(d0, 1)).some((x) => x.id === g1.id), '毎週：明日まで当たっている');
+    // 2026年12月9日は第2水曜
+    const g2 = Pages.garbage.add({ name: 'テスト不燃', days: ['3'], weeks: ['2', '4'], memo: '' });
+    ok(Pages.garbage.on(new Date(2026, 11, 9)).some((x) => x.id === g2.id), '第2水曜が当たらない');
+    ok(!Pages.garbage.on(new Date(2026, 11, 2)).some((x) => x.id === g2.id), '第1水曜まで当たっている');
+    eq(Pages.garbage.ruleText(g2), '第2・4 水曜');
+    Pages.garbage.remove(g1.id); Pages.garbage.remove(g2.id);
+  });
+  await t('ゴミ出し', '入力欄から追加できる（曜日のチェック）', async () => {
+    location.hash = '#garbage'; await wait(30);
+    const f = $('#garbage-form');
+    const n = Pages.garbage.all().length;
+    f.elements.name.value = 'テスト資源';
+    f.querySelector('input[name="days"][value="1"]').checked = true;
+    f.querySelector('input[name="days"][value="4"]').checked = true;
+    f.dispatchEvent(new Event('submit', { cancelable: true }));
+    eq(Pages.garbage.all().length, n + 1);
+    const x = Pages.garbage.all().at(-1);
+    eq([x.name, x.days, x.weeks], ['テスト資源', ['1', '4'], []]);
+    ok($('#garbage-list').textContent.includes('毎週 月・木曜'), '一覧に出ていない');
+    Pages.garbage.remove(x.id);
+  });
+  await t('冷蔵庫', '期限が近い食材と、それを使うレシピを提案', async () => {
+    const a = Pages.fridge.add({ name: 'テスト豚こま肉', place: '冷蔵', date: plus(1), qty: '' });
+    const b = Pages.fridge.add({ name: 'テスト味噌', place: '冷蔵', date: plus(90), qty: '' });
+    const at = Pages.fridge.attention().map(({ x }) => x.id);
+    ok(at.includes(a.id) && !at.includes(b.id), '期限が近いものの判定');
+    const recipes = Pages.recipes.all();
+    const r = { id: 'test-r', name: 'テスト生姜焼き', time: 15, ingredients: ['テスト豚こま肉 200g', '生姜'], steps: '', tags: [], url: '', fav: false, created: Date.now() };
+    recipes.push(r);
+    ok(Pages.fridge.suggest().some((s) => s.r.id === 'test-r'), 'レシピが提案されない');
+    recipes.splice(recipes.indexOf(r), 1);
+    Pages.fridge.remove(a.id); Pages.fridge.remove(b.id);
+  });
+  await t('防災備蓄', '人数×日数で足りない量を計算', () => {
+    Pages.bousai.setConf({ people: 2, days: 3 });
+    const x = Pages.bousai.add({ name: 'テスト水', qty: 10, unit: 'L', need: 3, date: plus(20) });
+    eq([Pages.bousai.needOf(x), Pages.bousai.shortOf(x)], [18, 8]);
+    ok(Pages.bousai.attention(30).some(({ x: y }) => y.id === x.id), '期限が近いものに出ない');
+    Pages.bousai.remove(x.id);
+  });
+  await t('ローン', '「今月分を払った」で残りが減り、2回は押せない', () => {
+    const x = Pages.loans.add({ name: 'テストスマホ', monthly: 3000, count: 3, paid: 1, day: null, toBudget: false });
+    eq([Pages.loans.remain(x), Pages.loans.remainYen(x)], [2, 6000]);
+    const end = Pages.loans.endMonth(x);
+    eq([end.getFullYear(), end.getMonth()], [addMonths(new Date(today().getFullYear(), today().getMonth(), 1), 1).getFullYear(), addMonths(new Date(today().getFullYear(), today().getMonth(), 1), 1).getMonth()], '完済月：');
+    Pages.loans.pay(x.id);
+    eq([x.paid, Pages.loans.remain(x)], [2, 1]);
+    location.hash = '#loans';
+    Pages.loans.render();
+    ok(!$(`#loans-list li[data-id="${x.id}"] [data-act="pay"]`), '同じ月に2回押せてしまう');
+    Pages.loans.remove(x.id);
+  });
+  await t('ことば', '「毎週火曜に燃えるゴミ」→ 毎週くり返し・次の火曜', () => {
+    const p = NLP.parse('毎週火曜に燃えるゴミ');
+    eq([p.repeat, parseDate(p.date).getDay(), p.title], ['weekly', 2, '燃えるゴミ']);
+    ok(p.date >= T(), '過去の日付になっている');
+  });
+  await t('ことば', '「毎月10日に家賃」→ 毎月くり返し・10日', () => {
+    const p = NLP.parse('毎月10日に家賃');
+    eq([p.repeat, Number(p.date.slice(8)), p.title], ['monthly', 10, '家賃']);
+    ok(p.date >= T(), '過去の日付になっている');
+  });
+  await t('ことば', '「来月10日」「月末」「毎日」', () => {
+    const t0 = today();
+    eq(NLP.parse('来月10日 振込').date, toISO(new Date(t0.getFullYear(), t0.getMonth() + 1, 10)));
+    eq(NLP.parse('月末までに請求書').date, toISO(new Date(t0.getFullYear(), t0.getMonth() + 1, 0)));
+    const p = NLP.parse('毎日ストレッチ');
+    eq([p.repeat, p.date, p.title], ['daily', T(), 'ストレッチ']);
+  });
+  await t('ことば', 'くり返しの予定を検索窓から追加できる', () => {
+    const adds = Pages.search._quickAdds ? Pages.search._quickAdds('毎週金曜 19時 ジム') : null;
+    if (!adds) return; // 公開していない場合は省略
+    const ev = adds.find((a) => a.intent === 'event');
+    const n = Pages.events.all().length;
+    ev.run();
+    const e = Pages.events.all().at(-1);
+    eq([Pages.events.all().length, e.repeat, e.time, parseDate(e.date).getDay()], [n + 1, 'weekly', '19:00', 5]);
+    Pages.events.remove?.(e.id);
+  });
+
   await t('画面', 'すべてのページを開いてもエラーが出ない', async () => {
     const before = errors.length;
     const pages = [...document.querySelectorAll('.page')].map((p) => p.dataset.page);
