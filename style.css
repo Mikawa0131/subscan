@@ -2,7 +2,7 @@
   --bg: #f6f7f9;
   --surface: #ffffff;
   --text: #1c2230;
-  --muted: #6b7385;
+  --muted: #5d6474; /* 小さい文字でも読みやすい濃さ（背景とのコントラスト 4.5:1 以上） */
   --border: #e3e6ec;
   --accent: #3b6ef5;
   --accent-soft: #e8eefe;
@@ -49,6 +49,18 @@
 }
 
 * { box-sizing: border-box; }
+
+/* ===== 使いやすさ ===== */
+/* キーボードで操作しているときは、いまどこにいるかをはっきり見せる */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* 「本文へ移動」：キーボードで最初に Tab を押したときだけ現れる */
+.skip-link { position: absolute; left: 8px; top: -60px; z-index: 50; background: var(--accent); color: #fff; padding: 8px 14px; border-radius: 8px; text-decoration: none; }
+.skip-link:focus { top: 8px; }
+main:focus { outline: none; }
+/* 動きを減らす設定の人には、アニメーションを止める */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
 [hidden] { display: none !important; } /* display を指定した要素でも hidden を確実に効かせる */
 body {
   margin: 0;

@@ -33,9 +33,9 @@
         </li>`).join('') || '<li class="empty">下から「指標」を追加しましょう（例：オンライン英会話 30回）。</li>'}
       </ul>
       <form class="inline-add kr-form">
-        <input name="title" placeholder="指標（例：単語を覚える）" maxlength="50" required />
-        <input name="target" type="number" min="1" step="any" placeholder="目標値" required style="max-width:90px" />
-        <input name="unit" placeholder="単位" maxlength="6" style="max-width:70px" />
+        <input name="title" aria-label="指標の名前" placeholder="指標（例：単語を覚える）" maxlength="50" required />
+        <input name="target" aria-label="目標値" type="number" min="1" step="any" placeholder="目標値" required style="max-width:90px" />
+        <input name="unit" aria-label="単位" placeholder="単位" maxlength="6" style="max-width:70px" />
         <button class="ghost">＋ 指標</button>
       </form>
       <div class="actions gl-actions">

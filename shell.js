@@ -306,7 +306,9 @@
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
   const dlgSettings = $('#dlg-settings');
   $('#btn-settings').addEventListener('click', () => {
+    ui = readStore(UI_KEY, {}) || {};
     $('#form-settings').elements.theme.value = ui.theme || 'auto';
+    $('#form-settings').elements.font.value = String(ui.font || 100);
     Pages.sync.renderSettings();
     Pages.lock.renderSettings();
     Pages.features.renderSettings();
@@ -314,9 +316,15 @@
   });
   $('#settings-close').addEventListener('click', () => dlgSettings.close());
   $('#form-settings').querySelectorAll('input[name="theme"]').forEach((r) => r.addEventListener('change', (e) => {
-    ui.theme = e.target.value;
+    ui = { ...(readStore(UI_KEY, {}) || {}), theme: e.target.value };
     writeStore(UI_KEY, ui);
     applyTheme();
+  }));
+  // 文字の大きさ（画面全体を拡大・縮小）
+  $('#form-settings').querySelectorAll('input[name="font"]').forEach((r) => r.addEventListener('change', (e) => {
+    ui = { ...(readStore(UI_KEY, {}) || {}), font: Number(e.target.value) };
+    writeStore(UI_KEY, ui);
+    document.documentElement.style.fontSize = `${e.target.value}%`;
   }));
   applyTheme();
 

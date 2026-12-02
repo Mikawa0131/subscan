@@ -191,6 +191,36 @@
     ok(!$('#tabbar [data-page="budget"]').hidden, '元に戻りません');
   });
 
+  // ---------- 使いやすさ（読み上げ・キーボード） ----------
+  // 名前のないボタン・入力欄は、画面読み上げで「ボタン」としか読まれないので見つける
+  const nameOf = (el) => (el.getAttribute('aria-label') || el.getAttribute('title') || el.textContent || '').trim();
+  const labelled = (el) => !!(el.closest('label') || el.getAttribute('aria-label') || el.getAttribute('aria-labelledby')
+    || (el.id && document.querySelector(`label[for="${el.id}"]`)));
+  await t('使いやすさ', 'すべてのボタンに名前がある（読み上げ対応）', async () => {
+    for (const p of [...document.querySelectorAll('.page')].map((x) => x.dataset.page)) { Pages.show(p); await wait(5); }
+    Pages.show('home');
+    const bad = [...document.querySelectorAll('button')].filter((b) => !nameOf(b)).map((b) => b.outerHTML.slice(0, 80));
+    eq(bad, [], '名前のないボタン：');
+  });
+  await t('使いやすさ', 'すべての入力欄に名前がある（読み上げ対応）', () => {
+    const bad = [...document.querySelectorAll('input:not([type=hidden]), select, textarea')]
+      .filter((el) => !labelled(el)).map((el) => el.outerHTML.slice(0, 90));
+    eq(bad, [], 'ラベルのない入力欄：');
+  });
+
+  await t('使いやすさ', '小さい文字の色が背景に対して十分濃い（4.5:1以上）', () => {
+    const rgb = (c) => c.match(/\d+/g).slice(0, 3).map(Number);
+    const lum = (c) => { const [r, g, b] = rgb(c).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--muted)';
+    document.body.append(probe);
+    const fg = getComputedStyle(probe).color, bg = getComputedStyle(document.body).backgroundColor;
+    probe.remove();
+    const r = ratio(fg, bg);
+    ok(r >= 4.5, `コントラスト ${r.toFixed(2)}:1`);
+  });
+
   // ---------- 全ページを開いてエラーが出ないか ----------
   await t('画面', 'すべてのページを開いてもエラーが出ない', async () => {
     const before = errors.length;

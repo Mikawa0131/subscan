@@ -29,14 +29,18 @@
     }
     // 画面のちらつきを防ぐため、テーマ（ライト/ダーク）は最初に反映する
     try {
-      const t = JSON.parse(localStorage.getItem('kurashi-ui-v1') || '{}').theme;
+      const ui0 = JSON.parse(localStorage.getItem('kurashi-ui-v1') || '{}');
+      const t = ui0.theme;
       if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      if (ui0.font) document.documentElement.style.fontSize = `${ui0.font}%`;
+      if (ui0.accent) document.documentElement.dataset.accent = ui0.accent;
       // ロックを設定している場合は、中身を表示する前に隠しておく
       if (JSON.parse(localStorage.getItem('kurashi-ui-v1') || '{}').lock) document.documentElement.classList.add('locked');
     } catch (e) { /* 無視 */ }
   </script>
 </head>
 <body>
+  <a href="#main" class="skip-link">本文へ移動</a>
   <header class="topbar">
     <h1>くらし帳</h1>
     <div class="actions">
@@ -59,7 +63,7 @@
     <a href="#notes" data-page="notes"><span aria-hidden="true">📝</span>メモ</a>
   </nav>
 
-  <main>
+  <main id="main" tabindex="-1">
     <nav id="subnav" class="subnav" aria-label="サブページ" hidden></nav>
     <div id="alert" class="alert" hidden></div>
 
@@ -77,7 +81,7 @@
           <form id="wx-form" class="wx-form" hidden>
             <p class="note">天気を表示する場所を選んでください。天気は Open-Meteo（無料の天気サービス）から取得します。</p>
             <div class="inline-add" style="margin-top:0">
-              <input name="city" placeholder="市区町村名（例：横浜、札幌）" maxlength="40" autocomplete="off" />
+              <input name="city" aria-label="天気を表示する市区町村" placeholder="市区町村名（例：横浜、札幌）" maxlength="40" autocomplete="off" />
               <button class="primary">検索</button>
             </div>
             <button type="button" id="wx-geo" class="ghost wide">📍 現在地を使う</button>
@@ -101,7 +105,7 @@
           <ul id="home-todo" class="check-list"></ul>
           <div id="home-chores" class="quick-chips home-chores"></div>
           <form id="home-todo-add" class="inline-add">
-            <input name="title" placeholder="今日やることを追加" maxlength="100" autocomplete="off" required />
+            <input name="title" aria-label="今日やることを追加" placeholder="今日やることを追加" maxlength="100" autocomplete="off" required />
             <button class="primary">追加</button>
           </form>
         </section>
@@ -300,9 +304,9 @@
         <div class="list-head">
           <h2>一覧</h2>
           <div class="filters">
-            <select id="filter-cat"><option value="">すべてのカテゴリ</option></select>
-            <select id="filter-pay"><option value="">すべての支払い方法</option></select>
-            <select id="sort">
+            <select id="filter-cat" aria-label="カテゴリで絞り込み"><option value="">すべてのカテゴリ</option></select>
+            <select id="filter-pay" aria-label="支払い方法で絞り込み"><option value="">すべての支払い方法</option></select>
+            <select id="sort" aria-label="並べ替え">
               <option value="next">次回支払日順</option>
               <option value="amount">月額が高い順</option>
               <option value="name">名前順</option>
@@ -673,8 +677,8 @@
         <div class="list-head">
           <h2 id="mi-title">記録</h2>
           <div class="filters">
-            <select id="mi-filter-type"><option value="">すべての種類</option><option value="book">📚 本</option><option value="movie">🎬 映画</option><option value="drama">📺 ドラマ</option><option value="anime">🎞️ アニメ</option><option value="game">🎮 ゲーム</option><option value="other">🎵 そのほか</option></select>
-            <select id="mi-filter-status"><option value="">すべての状態</option><option value="want">気になる</option><option value="doing">途中</option><option value="done">見た・読んだ</option></select>
+            <select id="mi-filter-type" aria-label="種類で絞り込み"><option value="">すべての種類</option><option value="book">📚 本</option><option value="movie">🎬 映画</option><option value="drama">📺 ドラマ</option><option value="anime">🎞️ アニメ</option><option value="game">🎮 ゲーム</option><option value="other">🎵 そのほか</option></select>
+            <select id="mi-filter-status" aria-label="状態で絞り込み"><option value="">すべての状態</option><option value="want">気になる</option><option value="doing">途中</option><option value="done">見た・読んだ</option></select>
           </div>
         </div>
         <div id="mi-stats" class="mi-stats"></div>
@@ -706,7 +710,7 @@
         <details>
           <summary class="link">まとめて追加（1行に「表,裏」）</summary>
           <form id="cd-bulk" class="stack-form" style="margin-top:8px">
-            <textarea name="lines" rows="5" placeholder="apple,りんご&#10;book,本&#10;cat,ねこ"></textarea>
+            <textarea name="lines" aria-label="まとめて追加するカード（1行に「表,裏」）" rows="5" placeholder="apple,りんご&#10;book,本&#10;cat,ねこ"></textarea>
             <div class="dlg-actions"><span class="spacer"></span><button class="primary">まとめて追加</button></div>
           </form>
         </details>
@@ -790,7 +794,7 @@
       <div id="todo-view" class="subview">
       <section class="panel">
         <form id="td-form" class="td-form">
-          <input name="title" placeholder="やることを入力" maxlength="100" autocomplete="off" required />
+          <input name="title" aria-label="やること" placeholder="やることを入力" maxlength="100" autocomplete="off" required />
           <div class="td-opts">
             <label>期限<input name="due" type="date" /></label>
             <label>繰り返し
@@ -827,7 +831,7 @@
     <section class="page" data-page="shop" hidden>
       <section class="panel">
         <form id="sh-form" class="inline-add" style="margin-top:0">
-          <input name="name" list="sh-history" placeholder="買うものを追加（例：牛乳、卵、パン）" maxlength="60" autocomplete="off" required />
+          <input name="name" aria-label="買うもの" list="sh-history" placeholder="買うものを追加（例：牛乳、卵、パン）" maxlength="60" autocomplete="off" required />
           <button class="primary">追加</button>
         </form>
         <datalist id="sh-history"></datalist>
@@ -895,7 +899,7 @@
         <div class="list-head">
           <h2 id="rc-title">レシピ</h2>
           <div class="actions">
-            <input id="rc-search" type="search" placeholder="レシピ・材料で検索" />
+            <input id="rc-search" type="search" aria-label="レシピを検索" placeholder="レシピ・材料で検索" />
             <button id="rc-add" class="primary">＋ レシピ</button>
           </div>
         </div>
@@ -908,7 +912,7 @@
       <section class="panel">
         <form id="hb-form" class="inline-add">
           <input name="emoji" class="emoji-input" maxlength="4" placeholder="🏃" aria-label="絵文字" />
-          <input name="name" placeholder="新しい習慣（例：ストレッチ、読書10分）" maxlength="40" autocomplete="off" required />
+          <input name="name" aria-label="新しい習慣の名前" placeholder="新しい習慣（例：ストレッチ、読書10分）" maxlength="40" autocomplete="off" required />
           <button class="primary">追加</button>
         </form>
       </section>
@@ -920,7 +924,7 @@
       <div class="notes-layout">
         <aside class="panel notes-side">
           <div class="notes-tools">
-            <input id="nt-search" type="search" placeholder="検索（#タグ も可）" />
+            <input id="nt-search" type="search" aria-label="メモを検索" placeholder="検索（#タグ も可）" />
             <button id="nt-new" class="primary" title="新しいメモ">＋</button>
           </div>
           <button id="nt-diary" class="ghost wide">📔 今日の日記</button>
@@ -930,9 +934,9 @@
         <section class="panel notes-editor" id="nt-editor">
           <p class="empty" id="nt-empty">左のメモを選ぶか、「＋」で新しく作成してください。</p>
           <div id="nt-form" class="nt-form" hidden>
-            <input id="nt-title" class="nt-title" placeholder="タイトル" maxlength="100" />
-            <input id="nt-tags" placeholder="タグ（スペース区切り。例：買い物 旅行）" maxlength="100" />
-            <textarea id="nt-body" placeholder="ここに書く…"></textarea>
+            <input id="nt-title" class="nt-title" aria-label="メモのタイトル" placeholder="タイトル" maxlength="100" />
+            <input id="nt-tags" aria-label="タグ" placeholder="タグ（スペース区切り。例：買い物 旅行）" maxlength="100" />
+            <textarea id="nt-body" aria-label="メモの本文" placeholder="ここに書く…"></textarea>
             <div class="nt-photo-bar">
               <label class="ghost btn-like mini">📷 写真を追加<input id="nt-photo-input" type="file" accept="image/*" multiple hidden /></label>
               <span class="note">写真はこの端末だけに保存されます（同期・バックアップには含まれません）</span>
@@ -1088,7 +1092,7 @@
   <dialog id="dlg-search" class="palette" aria-label="検索・追加">
     <div class="pal-head">
       <span aria-hidden="true">🔍</span>
-      <input id="pal-input" placeholder="検索・追加（例：明日10時 歯医者 / ランチ 1200円 / 牛乳買う）" autocomplete="off" enterkeyhint="go" />
+      <input id="pal-input" aria-label="検索・追加" placeholder="検索・追加（例：明日10時 歯医者 / ランチ 1200円 / 牛乳買う）" autocomplete="off" enterkeyhint="go" />
       <button type="button" id="pal-mic" class="ghost icon-btn" title="音声で入力" aria-label="音声で入力">🎤</button>
     </div>
     <ul id="pal-list" class="pal-list" role="listbox"></ul>
@@ -1119,6 +1123,16 @@
           <label class="check"><input type="radio" name="theme" value="auto" /> 端末に合わせる</label>
           <label class="check"><input type="radio" name="theme" value="light" /> ライト</label>
           <label class="check"><input type="radio" name="theme" value="dark" /> ダーク</label>
+        </div>
+      </div>
+
+      <div class="set-section">
+        <div class="hist-title">文字の大きさ</div>
+        <div class="seg" role="radiogroup" aria-label="文字の大きさ">
+          <label class="check"><input type="radio" name="font" value="94" /> 小</label>
+          <label class="check"><input type="radio" name="font" value="100" /> 標準</label>
+          <label class="check"><input type="radio" name="font" value="112" /> 大</label>
+          <label class="check"><input type="radio" name="font" value="125" /> 特大</label>
         </div>
       </div>
 
