@@ -166,6 +166,20 @@
     const m = Pages.notes.onThisDay();
     eq(m.map((x) => [x.years, x.snippet]), [[1, 'テストの思い出']]);
   });
+  await t('整理', '古い家計簿・完了ToDoだけが消え、新しいものは残る', () => {
+    const old = toISO(addDays(today(), -365 * 3));
+    Pages.budget.addTx({ amount: 999, category: '食費', memo: 'テスト古い', date: old });
+    const keep = Pages.budget.all().filter((x) => x.date >= plus(-30)).length;
+    const cut = plus(-365 * 2);
+    ok(Pages.budget.removeBefore(cut, true) >= 1, '古い記録が数えられていません');
+    Pages.budget.removeBefore(cut);
+    eq(Pages.budget.removeBefore(cut, true), 0, '消えていません：');
+    eq(Pages.budget.all().filter((x) => x.date >= plus(-30)).length, keep, '新しい記録まで消えました：');
+    Pages.todo.addFull({ title: 'テスト：昔のToDo', done: true, doneAt: Date.now() - 200 * 86400000 });
+    eq(Pages.todo.removeDoneBefore(plus(-90), true), 1);
+    Pages.todo.removeDoneBefore(plus(-90));
+    ok(!Pages.todo.all().some((x) => x.title === 'テスト：昔のToDo'), '消えていません');
+  });
   await t('体調', '気分を記録できる', () => { Pages.health.setMood(4); eq(Pages.health.day(T()).mood, 4); });
   await t('レベル', '記録すると経験値がたまる', () => ok(Pages.game.stats().xp > 0, '経験値が0のまま'));
   await t('機能選択', '初期状態ではすべての機能が使える', () => eq(['events', 'habits', 'budget', 'shop', 'notes'].map((g) => Pages.features.enabled(g)), [true, true, true, true, true]));

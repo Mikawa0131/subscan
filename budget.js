@@ -353,6 +353,11 @@
       downloadCSV(`家計簿_すべて_${toISO(today())}.csv`, csvRows(state.tx));
     },
     all: () => state.tx,
+    removeBefore: (iso, dry = false) => {
+      const n = state.tx.filter((t) => t.date < iso).length;
+      if (!dry && n) { state.tx = state.tx.filter((t) => t.date >= iso); save(); }
+      return n;
+    },
     goto: (iso) => { const d = parseDate(iso); cursor = { y: d.getFullYear(), m: d.getMonth() }; },
     expenseBetween: (f, t) => between('expense', f, t),
     incomeBetween: (f, t) => between('income', f, t),

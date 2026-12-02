@@ -157,6 +157,11 @@
     setMood: (mood) => setDay(toISO(today()), { mood }),
     addWater: (n) => { const d = state.days[toISO(today())] || {}; setDay(toISO(today()), { water: Math.max(0, (d.water || 0) + n) }); },
     count: () => Object.keys(state.days).length,
+    removeBefore: (iso, dry = false) => {
+      const old = Object.keys(state.days).filter((d) => d < iso);
+      if (!dry && old.length) { old.forEach((d) => delete state.days[d]); save(); }
+      return old.length;
+    },
     avgBetween: (key, f, t) => avg(values(key, f, t)),
   };
 })();

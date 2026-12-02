@@ -721,6 +721,13 @@ html.locked .lock-screen[hidden] { display: grid !important; } /* 起動直後�
 .sv-mini { display: grid; gap: 4px; margin-bottom: 10px; }
 .sv-mini-head { display: flex; justify-content: space-between; font-size: .88rem; font-variant-numeric: tabular-nums; }
 
+/* ===================== データの整理 ===================== */
+.cl-usage { display: grid; gap: 6px; }
+.cl-total { font-size: .88rem; }
+.cl-rows { margin-top: 8px; }
+.cl-rows .bar-row { grid-template-columns: 130px 1fr 60px; }
+.cl-actions { display: grid; gap: 6px; justify-items: start; }
+
 /* ===================== 家事・思い出 ===================== */
 .meter.thin.over > span { background: var(--warn); }
 .home-chores { margin-top: 8px; align-items: center; }

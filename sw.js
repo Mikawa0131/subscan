@@ -29,6 +29,7 @@ const APP_FILES = [
   'goals.js',
   'chores.js',
   'features.js',
+  'cleanup.js',
   'shopping.js',
   'stock.js',
   'recipes.js',

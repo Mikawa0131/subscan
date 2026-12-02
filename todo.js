@@ -204,6 +204,12 @@
     toggle,
     notify,
     all: () => todos,
+    // 指定日より前に完了したものを消す（dry なら数えるだけ）
+    removeDoneBefore: (iso, dry = false) => {
+      const old = todos.filter((t) => t.done && t.doneAt && toISO(new Date(t.doneAt)) < iso);
+      if (!dry && old.length) { todos = todos.filter((t) => !old.includes(t)); save(); }
+      return old.length;
+    },
     addFull: (fields) => {
       const t = { id: uid(), title: '', due: '', repeat: '', high: false, done: false, created: Date.now(), ...fields };
       todos.push(t);

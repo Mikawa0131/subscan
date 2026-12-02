@@ -1195,6 +1195,21 @@
       </div>
 
       <div class="set-section">
+        <div class="hist-title">データの整理</div>
+        <div id="cl-usage" class="cl-usage"></div>
+        <div class="cl-actions">
+          <button type="button" class="ghost" data-clean="todo">完了から90日以上たったToDoを削除</button>
+          <div class="inline-add" style="margin-top:0">
+            <select id="cl-budget-years" aria-label="家計簿をどれより前まで消すか"><option value="1">1年</option><option value="2" selected>2年</option><option value="3">3年</option><option value="5">5年</option></select>
+            <button type="button" class="ghost" data-clean="budget">より前の家計簿を削除</button>
+          </div>
+          <button type="button" class="ghost" data-clean="health">2年より前の体調の記録を削除</button>
+          <button type="button" class="ghost" data-clean="photos">どのメモにも使われていない写真を削除</button>
+        </div>
+        <p class="note">消す前に件数を確認します。家計簿は先に「CSVで保存」しておくと安心です。同期中なら、ほかの端末にも反映されます。</p>
+      </div>
+
+      <div class="set-section">
         <div class="hist-title">バックアップ</div>
         <div class="actions">
           <button type="button" id="btn-export" class="ghost">💾 全データを保存</button>
@@ -1244,6 +1259,7 @@
   <script src="nlp.js"></script>
   <script src="search.js"></script>
   <script src="features.js"></script>
+  <script src="cleanup.js"></script>
   <script src="photos.js"></script>
   <script src="lock.js"></script>
   <script src="shell.js"></script>

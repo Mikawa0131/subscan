@@ -132,8 +132,24 @@
     if (files.length) { e.preventDefault(); addFiles(files); }
   });
 
+  // この端末の写真の枚数と大きさ、どのメモからも使われていない写真
+  async function stats() {
+    const d = await db();
+    const all = await new Promise((resolve, reject) => {
+      const out = [];
+      const req = d.transaction(STORE).objectStore(STORE).openCursor();
+      req.onsuccess = () => { const c = req.result; if (!c) return resolve(out); out.push({ id: c.key, size: c.value?.size || 0 }); c.continue(); };
+      req.onerror = () => reject(req.error);
+    });
+    const used = new Set(Pages.notes.all().flatMap((n) => n.photos || []));
+    const orphans = all.filter((p) => !used.has(p.id));
+    return { count: all.length, bytes: all.reduce((a, p) => a + p.size, 0), orphans };
+  }
+
   Pages.photos = {
     show,
+    stats,
+    cleanOrphans: async () => { const s = await stats(); await Promise.all(s.orphans.map((p) => del(p.id).catch(() => {}))); return s.orphans.length; },
     removeAll: (ids) => ids.forEach((id) => del(id).catch(() => {})),
     _put: put, _get: get,
   };

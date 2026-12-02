@@ -312,6 +312,7 @@
     Pages.sync.renderSettings();
     Pages.lock.renderSettings();
     Pages.features.renderSettings();
+    Pages.cleanup.render();
     dlgSettings.showModal();
   });
   $('#settings-close').addEventListener('click', () => dlgSettings.close());
