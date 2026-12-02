@@ -22,6 +22,13 @@
     ['🎂', '記念日・誕生日', () => go('#anniv')],
     ['⏳', '期限（保証・書類など）', () => go('#expiry')],
     ['🎯', '貯金目標', () => go('#savings')],
+    ['🛍️', '欲しいものリスト', () => go('#wish')],
+    ['🧮', '割り勘・立て替え', () => go('#split')],
+    ['🩺', '体調・気分を記録', () => go('#health')],
+    ['💊', 'お薬', () => go('#meds')],
+    ['📚', '読書・映画ログ', () => go('#media')],
+    ['🃏', '単語帳で復習', () => go('#cards')],
+    ['🏁', '目標', () => go('#goals')],
     ['✅', 'ToDo', () => go('#todo')],
     ['🔥', '習慣', () => go('#habits')],
     ['📒', '家計簿', () => go('#budget')],
@@ -120,6 +127,13 @@
     })), 3);
     push(Pages.savings.all().filter((g) => hit(g.name)).map((g) => ({
       icon: g.emoji || '🎯', title: g.name, sub: `貯金目標・${yen(g.saved)} / ${yen(g.target)}`, run: () => go('#savings'),
+    })), 3);
+    push(Pages.media.all().filter((x) => hit(x.title, x.creator, x.review)).map((x) => ({
+      icon: Pages.media.TYPES[x.type][0], title: x.title, sub: `読書・映画ログ${x.creator ? `・${x.creator}` : ''}${x.rating ? `・${'★'.repeat(x.rating)}` : ''}`,
+      run: () => { go('#media'); setTimeout(() => Pages.media.edit(x.id), 50); },
+    })), 4);
+    push(Pages.goals.all().filter((g) => hit(g.title, g.why, g.krs.map((k) => k.title).join(' '))).map((g) => ({
+      icon: '🏁', title: g.title, sub: `目標${g.done ? '・達成' : ''}`, run: () => go('#goals'),
     })), 3);
     push(Pages.habits.all().filter((h) => hit(h.name)).map((h) => ({
       icon: h.emoji || '🔥', title: h.name, sub: '習慣', run: () => go('#habits'),

@@ -625,6 +625,47 @@ a { color: var(--accent); }
 .moves li { display: flex; gap: 8px; align-items: center; background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; }
 .moves li span { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
 
+/* ===================== 読書・映画ログ ===================== */
+.mi-stats { margin-bottom: 10px; font-size: .9rem; }
+.mi-card.want { opacity: .75; }
+.mi-card.doing { border-color: var(--accent); }
+.mi-stars { color: #e8a317; letter-spacing: 1px; }
+.mi-review { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ===================== 単語帳 ===================== */
+.cd-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+.cd-summary div { background: var(--bg); border-radius: 10px; padding: 10px; display: grid; justify-items: center; }
+.cd-summary b { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.cd-summary small { font-size: .72rem; color: var(--muted); }
+.cd-done { text-align: center; font-weight: 700; }
+.cd-card { min-height: 180px; display: grid; place-content: center; gap: 12px; text-align: center; background: var(--bg); border-radius: 14px; padding: 20px; margin: 8px 0 12px; border: 2px solid var(--border); }
+.cd-card.flipped { border-color: var(--accent); }
+.cd-front { font-size: 1.6rem; font-weight: 700; overflow-wrap: anywhere; }
+.cd-back { font-size: 1.2rem; color: var(--accent); border-top: 1px dashed var(--border); padding-top: 12px; overflow-wrap: anywhere; }
+.cd-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cd-grade button { padding: 12px 4px; }
+.cd-progress { text-align: right; }
+
+/* ===================== 目標 ===================== */
+.gl-list { display: grid; gap: 12px; }
+.gl-card.done { border-color: var(--good); }
+.gl-total { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; margin: 4px 0 10px; }
+.gl-total b { font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.kr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.kr-list li { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 10px; align-items: center; background: var(--bg); border-radius: 8px; padding: 8px 10px; }
+.kr-list li.empty { display: block; background: none; padding: 0; color: var(--muted); font-size: .9rem; }
+.kr-list .meter.thin { grid-column: 1 / -1; margin: 0; }
+.kr-num { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kr-num input { width: 70px; text-align: right; padding: 3px 6px; }
+.kr-num .mini { margin: 0; }
+.kr-form { flex-wrap: wrap; }
+.gl-actions { margin-top: 10px; justify-content: flex-end; }
+.home-cards { display: inline-block; margin-top: 4px; text-decoration: none; }
+@media (max-width: 760px) {
+  .cd-summary { grid-template-columns: repeat(2, 1fr); }
+  .kr-list li { grid-template-columns: 1fr auto; }
+}
+
 /* ===================== 貯金目標 ===================== */
 .sv-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
 .sv-card { background: var(--bg); border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px; border: 1px solid transparent; }

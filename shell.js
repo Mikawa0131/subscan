@@ -146,8 +146,12 @@
     ].sort((a, b) => a.days - b.days);
     $('#home-soon').innerHTML = soon.length ? soon.slice(0, 6).map((s) => s.html).join('') : '<li class="empty">近い記念日・期限はありません</li>';
 
-    // 貯金目標
+    // 貯金目標・目標・単語帳
     $('#home-savings').innerHTML = Pages.savings.homeHTML();
+    $('#home-goals').innerHTML = Pages.goals.homeHTML();
+    const due = Pages.cards.dueTotal();
+    $('#home-cards').hidden = !due;
+    $('#home-cards').textContent = `🃏 単語帳の復習 ${due}枚 →`;
 
     // きょうの気分（1タップ）・水・お薬
     const hd = Pages.health.day(toISO(t));

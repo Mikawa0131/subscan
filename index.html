@@ -116,6 +116,11 @@
         <div id="home-mood" class="mood-quick"></div>
         <ul id="home-meds" class="check-list"></ul>
       </section>
+      <section class="panel" data-card="goals" data-name="目標・学び">
+        <div class="list-head"><h2>🏁 目標・学び</h2><a href="#goals" class="link">目標へ →</a></div>
+        <div id="home-goals"></div>
+        <a href="#cards" class="chip home-cards" id="home-cards" hidden></a>
+      </section>
       <section class="panel" data-card="soon" data-name="もうすぐの記念日・期限">
         <div class="list-head"><h2>もうすぐの記念日・期限</h2><a href="#anniv" class="link">記念日へ →</a></div>
         <ul id="home-soon" class="date-list compact"></ul>
@@ -618,6 +623,101 @@
       </div>
     </section>
 
+    <!-- ===================== 読書・映画ログ ===================== -->
+    <section class="page" data-page="media" hidden>
+      <section class="panel">
+        <h2 id="mi-form-title">記録を追加</h2>
+        <form id="mi-form" class="stack-form">
+          <div class="row three">
+            <label>種類
+              <select name="type"><option value="book">📚 本</option><option value="movie">🎬 映画</option><option value="drama">📺 ドラマ</option><option value="anime">🎞️ アニメ</option><option value="game">🎮 ゲーム</option><option value="other">🎵 そのほか</option></select>
+            </label>
+            <label>状態
+              <select name="status"><option value="want">気になる</option><option value="doing">途中</option><option value="done" selected>見た・読んだ</option></select>
+            </label>
+            <label>評価
+              <select name="rating"><option value="">—</option><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select>
+            </label>
+          </div>
+          <div class="row three">
+            <label>タイトル<input name="title" required maxlength="80" autocomplete="off" /></label>
+            <label>作者・監督など<input name="creator" maxlength="60" /></label>
+            <label>読み終えた・見た日<input name="date" type="date" /></label>
+          </div>
+          <label>感想・メモ<textarea name="review" rows="3"></textarea></label>
+          <div class="dlg-actions">
+            <button type="button" id="mi-delete" class="danger" hidden>削除</button>
+            <button type="button" id="mi-cancel" class="ghost" hidden>編集をやめる</button>
+            <span class="spacer"></span>
+            <button class="primary" id="mi-submit">追加</button>
+          </div>
+        </form>
+      </section>
+      <section class="panel">
+        <div class="list-head">
+          <h2 id="mi-title">記録</h2>
+          <div class="filters">
+            <select id="mi-filter-type"><option value="">すべての種類</option><option value="book">📚 本</option><option value="movie">🎬 映画</option><option value="drama">📺 ドラマ</option><option value="anime">🎞️ アニメ</option><option value="game">🎮 ゲーム</option><option value="other">🎵 そのほか</option></select>
+            <select id="mi-filter-status"><option value="">すべての状態</option><option value="want">気になる</option><option value="doing">途中</option><option value="done">見た・読んだ</option></select>
+          </div>
+        </div>
+        <div id="mi-stats" class="mi-stats"></div>
+        <div id="mi-list" class="rc-list"></div>
+      </section>
+    </section>
+
+    <!-- ===================== 単語帳 ===================== -->
+    <section class="page" data-page="cards" hidden>
+      <section class="panel">
+        <div class="list-head">
+          <h2>単語帳</h2>
+          <div class="actions">
+            <select id="cd-deck" aria-label="単語帳を選ぶ"></select>
+            <button id="cd-new-deck" class="ghost">＋ 単語帳</button>
+          </div>
+        </div>
+        <div id="cd-study" class="cd-study"></div>
+      </section>
+      <section class="panel" id="cd-add-panel">
+        <h2>カードを追加</h2>
+        <form id="cd-form" class="stack-form">
+          <div class="row">
+            <label>表（問題）<input name="front" required maxlength="200" autocomplete="off" placeholder="apple" /></label>
+            <label>裏（答え）<input name="back" required maxlength="300" autocomplete="off" placeholder="りんご" /></label>
+          </div>
+          <div class="dlg-actions"><span class="spacer"></span><button class="primary">追加</button></div>
+        </form>
+        <details>
+          <summary class="link">まとめて追加（1行に「表,裏」）</summary>
+          <form id="cd-bulk" class="stack-form" style="margin-top:8px">
+            <textarea name="lines" rows="5" placeholder="apple,りんご&#10;book,本&#10;cat,ねこ"></textarea>
+            <div class="dlg-actions"><span class="spacer"></span><button class="primary">まとめて追加</button></div>
+          </form>
+        </details>
+      </section>
+      <section class="panel">
+        <div class="list-head"><h2 id="cd-list-title">カード</h2><button id="cd-del-deck" class="danger mini">この単語帳を削除</button></div>
+        <ul id="cd-list" class="date-list compact"></ul>
+      </section>
+    </section>
+
+    <!-- ===================== 目標 ===================== -->
+    <section class="page" data-page="goals" hidden>
+      <section class="panel">
+        <h2>目標を追加</h2>
+        <form id="gl-form" class="stack-form">
+          <div class="row">
+            <label>目標<input name="title" required maxlength="60" placeholder="英語で日常会話ができるようになる" autocomplete="off" /></label>
+            <label>いつまでに（任意）<input name="deadline" type="date" /></label>
+          </div>
+          <label>なぜ達成したい？（やる気が落ちたときに読み返します）<input name="why" maxlength="120" /></label>
+          <div class="dlg-actions"><span class="spacer"></span><button class="primary">追加</button></div>
+        </form>
+        <p class="note">目標ごとに「数字で測れる指標」（例：単語を1000語覚える、オンライン英会話30回）を作って進み具合を記録します。</p>
+      </section>
+      <div id="gl-list" class="gl-list"></div>
+    </section>
+
     <!-- ===================== ToDo ===================== -->
     <section class="page" data-page="todo" hidden>
       <section class="panel focus" id="focus-panel">
@@ -1007,6 +1107,9 @@
   <script src="meds.js"></script>
   <script src="wish.js"></script>
   <script src="split.js"></script>
+  <script src="media.js"></script>
+  <script src="cards.js"></script>
+  <script src="goals.js"></script>
   <script src="shopping.js"></script>
   <script src="stock.js"></script>
   <script src="recipes.js"></script>

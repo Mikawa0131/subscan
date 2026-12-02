@@ -22,6 +22,9 @@ const DATA_KEYS = [
   'kurashi-meds-v1',     // お薬
   'kurashi-wish-v1',     // 欲しいもの
   'kurashi-split-v1',    // 割り勘
+  'kurashi-media-v1',    // 読書・映画ログ
+  'kurashi-cards-v1',    // 単語帳
+  'kurashi-goals-v1',    // 目標
 ];
 
 // CSV ファイルとして保存（Excel で文字化けしないよう BOM つき UTF-8）
