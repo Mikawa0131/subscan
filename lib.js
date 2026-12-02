@@ -15,6 +15,7 @@ const DATA_KEYS = [
   'kurashi-todo-log-v1', // ToDoを完了した日の記録（振り返り用）
   'kurashi-stock-v1',    // 在庫
   'kurashi-recipes-v1',  // レシピ・献立
+  'kurashi-focus-v1',    // 集中タイマーの記録
 ];
 // 端末ごとの設定（同期・バックアップの対象外）
 const UI_KEY = 'kurashi-ui-v1';
@@ -41,6 +42,11 @@ function readStore(key, fallback) {
 }
 function writeStore(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* 保存できない環境 */ }
+  // データが変わったら、少し後にレベル・バッジを確認する（まとめて1回）
+  if (DATA_KEYS.includes(key)) {
+    clearTimeout(writeStore.t);
+    writeStore.t = setTimeout(() => Pages.game?.check(), 300);
+  }
 }
 
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);

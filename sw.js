@@ -3,7 +3,7 @@
 // アプリ本体をキャッシュしてオフラインでも開けるようにする。
 // 方針：ネット優先（更新がすぐ反映される）→ つながらなければキャッシュ。
 // ファイルを追加したら APP_FILES に足し、VERSION を上げてください。
-const VERSION = 'v6';
+const VERSION = 'v7';
 const CACHE = `subscan-${VERSION}`;
 const APP_FILES = [
   './',
@@ -20,7 +20,10 @@ const APP_FILES = [
   'shopping.js',
   'stock.js',
   'recipes.js',
+  'focus.js',
   'report.js',
+  'game.js',
+  'weather.js',
   'sync.js',
   'nlp.js',
   'search.js',
@@ -50,7 +53,8 @@ self.addEventListener('fetch', (e) => {
   // GitHub API（同期）など、ほかのサイトへの通信には手を出さない
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(req)
+    // ブラウザのHTTPキャッシュに古い版が残っていても、必ずサーバーに最新か確認する
+    fetch(req, { cache: 'no-cache' })
       .then((res) => {
         if (res.ok) {
           const copy = res.clone();

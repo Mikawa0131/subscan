@@ -27,6 +27,7 @@
     <h1>くらし帳</h1>
     <div class="actions">
       <button id="btn-install" class="ghost" hidden title="ホーム画面・デスクトップにアプリとして追加">📲 インストール</button>
+      <a id="focus-mini" class="focus-mini" href="#todo" hidden title="集中タイマー"></a>
       <span id="sync-badge" class="sync-badge" hidden></span>
       <button id="btn-search" class="ghost search-btn" title="検索・追加（Ctrl+K）"><span aria-hidden="true">🔍</span><span class="label">検索・追加</span><kbd>Ctrl K</kbd></button>
       <button id="btn-voice" class="ghost icon-btn" title="音声で追加" aria-label="音声で追加">🎤</button>
@@ -53,6 +54,27 @@
         <h2 class="page-title" id="home-greet">今日</h2>
       </div>
       <div class="home-grid">
+        <section class="panel weather" id="weather-panel">
+          <div class="list-head"><h2 id="wx-title">天気</h2><button id="wx-change" class="ghost mini" hidden>場所を変更</button></div>
+          <div id="wx-body"></div>
+          <form id="wx-form" class="wx-form" hidden>
+            <p class="note">天気を表示する場所を選んでください。天気は Open-Meteo（無料の天気サービス）から取得します。</p>
+            <div class="inline-add" style="margin-top:0">
+              <input name="city" placeholder="市区町村名（例：横浜、札幌）" maxlength="40" autocomplete="off" />
+              <button class="primary">検索</button>
+            </div>
+            <button type="button" id="wx-geo" class="ghost wide">📍 現在地を使う</button>
+            <ul id="wx-results" class="wx-results"></ul>
+          </form>
+        </section>
+        <section class="panel level" id="level-panel">
+          <div class="list-head"><h2>🏆 レベル</h2><span class="note" id="lv-title"></span></div>
+          <div id="lv-body"></div>
+          <details class="badges-wrap">
+            <summary id="lv-badges-sum">バッジ</summary>
+            <div id="lv-badges" class="badges"></div>
+          </details>
+        </section>
         <section class="panel">
           <div class="list-head"><h2>今日の予定</h2><a href="#events" class="link">予定へ →</a></div>
           <ul id="home-events" class="event-list"></ul>
@@ -326,6 +348,31 @@
 
     <!-- ===================== ToDo ===================== -->
     <section class="page" data-page="todo" hidden>
+      <section class="panel focus" id="focus-panel">
+        <div class="focus-main">
+          <div class="focus-ring" id="fc-ring" style="--p:0">
+            <div class="focus-time" id="fc-time">25:00</div>
+            <div class="focus-phase" id="fc-phase">集中</div>
+          </div>
+          <div class="focus-side">
+            <h2>⏱ 集中タイマー</h2>
+            <label class="focus-task">取り組むこと
+              <input id="fc-task" list="fc-task-list" maxlength="60" placeholder="作業名（ToDoから選べます）" autocomplete="off" />
+            </label>
+            <datalist id="fc-task-list"></datalist>
+            <div class="focus-opts">
+              <label>集中 <select id="fc-work"><option>15</option><option selected>25</option><option>45</option><option>50</option></select> 分</label>
+              <label>休憩 <select id="fc-break"><option selected>5</option><option>10</option><option>15</option></select> 分</label>
+            </div>
+            <div class="actions">
+              <button id="fc-start" class="primary">▶ 開始</button>
+              <button id="fc-reset" class="ghost">リセット</button>
+              <button id="fc-skip" class="ghost" hidden>休憩をとばす</button>
+            </div>
+            <p class="note" id="fc-stats"></p>
+          </div>
+        </div>
+      </section>
       <div id="todo-view" class="subview">
       <section class="panel">
         <form id="td-form" class="td-form">
@@ -682,7 +729,10 @@
   <script src="shopping.js"></script>
   <script src="stock.js"></script>
   <script src="recipes.js"></script>
+  <script src="focus.js"></script>
   <script src="report.js"></script>
+  <script src="game.js"></script>
+  <script src="weather.js"></script>
   <script src="sync.js"></script>
   <script src="nlp.js"></script>
   <script src="search.js"></script>

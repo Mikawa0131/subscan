@@ -50,6 +50,7 @@
     const top = Pages.budget.topCategoryBetween(r.from, r.to);
     const nt = Pages.notes.countBetween(r.from, r.to), ntP = Pages.notes.countBetween(r.pFrom, r.pTo);
     const ev = Pages.events.inRange(r.from, r.to), evP = Pages.events.inRange(r.pFrom, r.pTo);
+    const fc = Pages.focus.minutesBetween(r.from, r.to), fcP = Pages.focus.minutesBetween(r.pFrom, r.pTo);
     const bestHabit = hb.per.filter((h) => h.possible).sort((a, b) => b.done / b.possible - a.done / a.possible)[0];
 
     const tile = (title, value, cmp, sub = '') => `
@@ -64,6 +65,7 @@
       tile('📝 メモ・日記', `${nt.notes + nt.diary}件`, compare(nt.notes + nt.diary, ntP.notes + ntP.diary, { unit: '件' }),
         nt.diary ? `日記 ${nt.diary}日分` : ''),
       tile('📅 予定', `${ev}件`, compare(ev, evP, { unit: '件' })),
+      tile('⏱ 集中', `${fc}分`, compare(fc, fcP, { unit: '分' })),
     ].join('');
   }
 

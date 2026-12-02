@@ -127,6 +127,8 @@
     render,
     rangeStats,
     all: () => habits,
+    bestStreak: () => Math.max(0, ...habits.map(best)),
+    totalDone: () => habits.reduce((a, h) => a + Object.values(h.done).filter(Boolean).length, 0),
     list: () => habits.map((h) => ({ id: h.id, name: h.name, emoji: h.emoji, doneToday: isDone(h, today()), streak: streak(h) })),
     toggle,
   };

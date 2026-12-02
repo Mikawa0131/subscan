@@ -477,7 +477,7 @@ a { color: var(--accent); }
 .diff { font-size: .8rem; min-width: 84px; text-align: right; }
 
 /* 振り返り */
-.report { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.report { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .rp-tile { background: var(--bg); border-radius: 10px; padding: 10px 12px; display: grid; gap: 2px; align-content: start; }
 .rp-tile .label { font-size: .78rem; color: var(--muted); }
 .rp-val { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -487,6 +487,55 @@ a { color: var(--accent); }
 @media (max-width: 900px) {
   .report { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* ===================== 集中タイマー ===================== */
+.focus-main { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.focus-ring {
+  --p: 0; width: 150px; height: 150px; border-radius: 50%; flex-shrink: 0; display: grid; place-content: center; text-align: center;
+  background: radial-gradient(closest-side, var(--surface) 82%, transparent 83%), conic-gradient(var(--accent) calc(var(--p) * 360deg), var(--bg) 0);
+}
+.focus-ring[data-phase="break"] { background: radial-gradient(closest-side, var(--surface) 82%, transparent 83%), conic-gradient(var(--good) calc(var(--p) * 360deg), var(--bg) 0); }
+.focus-time { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.focus-phase { font-size: .8rem; color: var(--muted); }
+.focus-side { flex: 1; min-width: 220px; display: grid; gap: 8px; }
+.focus-side h2 { margin: 0; font-size: 1rem; }
+.focus-task { display: grid; gap: 4px; font-size: .8rem; color: var(--muted); }
+.focus-task input { color: var(--text); }
+.focus-opts { display: flex; gap: 12px; font-size: .85rem; color: var(--muted); flex-wrap: wrap; }
+.focus-mini { font-size: .8rem; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); text-decoration: none; font-variant-numeric: tabular-nums; align-self: center; font-weight: 600; }
+
+/* ===================== レベル・バッジ ===================== */
+.lv-row { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.lv-num { font-size: 1rem; color: var(--muted); }
+.lv-num b { font-size: 2rem; color: var(--text); }
+.lv-xp { font-weight: 600; font-variant-numeric: tabular-nums; }
+.lv-xp small { font-weight: 400; color: var(--muted); }
+.lv-meter { margin: 6px 0; }
+.lv-how { font-size: .75rem; }
+.badges-wrap summary { cursor: pointer; font-size: .85rem; color: var(--accent); margin-top: 6px; }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; margin-top: 8px; }
+.badge { display: grid; justify-items: center; text-align: center; gap: 2px; padding: 8px 4px; border-radius: 10px; background: var(--bg); opacity: .5; }
+.badge.on { opacity: 1; background: var(--accent-soft); }
+.b-icon { font-size: 1.5rem; }
+.b-name { font-size: .78rem; font-weight: 700; }
+.b-desc { font-size: .68rem; color: var(--muted); }
+
+/* ===================== 天気 ===================== */
+.wx-now { display: flex; gap: 12px; align-items: center; }
+.wx-icon { font-size: 2.6rem; line-height: 1; }
+.wx-temp { font-size: 1.8rem; font-weight: 700; }
+.wx-temp small { font-size: .8rem; font-weight: 400; color: var(--muted); }
+.wx-hints { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.wx-hints span { font-size: .8rem; background: var(--warn-soft); color: var(--text); padding: 3px 10px; border-radius: 999px; }
+.wx-week { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 12px; }
+.wx-day { display: grid; justify-items: center; gap: 0; background: var(--bg); border-radius: 8px; padding: 6px 2px; font-size: .9rem; }
+.wx-day small { font-size: .7rem; color: var(--muted); }
+.wx-day b { color: var(--text); }
+.wx-rain { color: var(--accent) !important; }
+.wx-src { margin-top: 8px; font-size: .7rem; }
+.wx-form { display: grid; gap: 8px; }
+.wx-results { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.wx-results button { text-align: left; }
 
 /* ===================== 検索・コマンドパレット ===================== */
 .icon-btn { padding: 6px 10px; font-size: 1rem; line-height: 1; }

@@ -25,12 +25,14 @@
     // 支払いのお知らせはホームと支払いタブにだけ出す
     $('#alert').classList.toggle('off', !['home', 'subs'].includes(name));
     refresh();
+    Pages.game.check();
     try { localStorage.setItem(PAGE_KEY, name); } catch { /* 無視 */ }
   }
   function refresh() {
     if (currentPage === 'home') renderHome();
     else if (currentPage === 'subs') render(); // app.js の描画
     else if (currentPage === 'shop') Pages.shopping.render();
+    else if (currentPage === 'todo') { Pages.todo.render(); Pages.focus.render(); }
     else Pages[currentPage]?.render();
   }
   Pages.refresh = refresh;
@@ -65,8 +67,10 @@
     // かんたん記録
     $('#home-quick').innerHTML = Pages.budget.quickHTML();
 
-    // 振り返り
+    // 振り返り・レベル・天気
     Pages.report.render();
+    Pages.game.render();
+    Pages.weather.render();
 
     // 今日のToDo
     const todos = Pages.todo.todayItems();
