@@ -2,8 +2,34 @@
 
 // サービス名の入力候補。金額は登録時の「目安」です（税込・円）。
 // 価格は改定されることがあるので、実際の請求額に合わせて直してください。
-// 自由に追加・修正してOKです： { name, category, amount, cycle: 'monthly' | 'yearly' | 'weekly' }
+// 自由に追加・修正してOKです：
+//   { name, category, amount, cycle, kind?, variable? }
+//   cycle    : 'monthly' | 'bimonthly' | 'quarterly' | 'semiannual' | 'yearly' | 'weekly'
+//   kind     : 'fixed' で固定費（省略するとサブスク）
+//   amount   : 省略すると金額は入れない（家賃など人によって違うもの）
+//   variable : true で「毎回金額が変わる」にチェック
 const PRESETS = [
+  // ===== 固定費 =====
+  { name: '家賃', category: '住まい', cycle: 'monthly', kind: 'fixed' },
+  { name: '管理費・共益費', category: '住まい', cycle: 'monthly', kind: 'fixed' },
+  { name: '住宅ローン', category: '住まい', cycle: 'monthly', kind: 'fixed' },
+  { name: '駐車場代', category: '住まい', cycle: 'monthly', kind: 'fixed' },
+  { name: '電気代', category: '光熱費', cycle: 'monthly', kind: 'fixed', variable: true },
+  { name: 'ガス代', category: '光熱費', cycle: 'monthly', kind: 'fixed', variable: true },
+  { name: '水道代', category: '光熱費', cycle: 'bimonthly', kind: 'fixed', variable: true },
+  { name: 'スマホ代', category: '通信', cycle: 'monthly', kind: 'fixed' },
+  { name: 'インターネット回線', category: '通信', cycle: 'monthly', kind: 'fixed' },
+  { name: 'NHK受信料', category: '通信', amount: 1100, cycle: 'monthly', kind: 'fixed' },
+  { name: '生命保険', category: '保険', cycle: 'monthly', kind: 'fixed' },
+  { name: '医療保険', category: '保険', cycle: 'monthly', kind: 'fixed' },
+  { name: '自動車保険', category: '保険', cycle: 'yearly', kind: 'fixed' },
+  { name: '火災保険', category: '保険', cycle: 'yearly', kind: 'fixed' },
+  { name: '自動車税', category: '税金', cycle: 'yearly', kind: 'fixed' },
+  { name: '奨学金の返済', category: 'ローン', cycle: 'monthly', kind: 'fixed' },
+  { name: 'ジム・習い事', category: '健康・学び', cycle: 'monthly', kind: 'fixed' },
+  { name: '保育料・学費', category: '子ども', cycle: 'monthly', kind: 'fixed' },
+
+  // ===== サブスク =====
   // 動画
   { name: 'Netflix（広告つきスタンダード）', category: '動画', amount: 890, cycle: 'monthly' },
   { name: 'Netflix（スタンダード）', category: '動画', amount: 1590, cycle: 'monthly' },

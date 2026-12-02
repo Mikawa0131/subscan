@@ -2,13 +2,13 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>サブスク帳</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>くらし帳</title>
   <meta name="theme-color" content="#3b6ef5" />
-  <meta name="description" content="サブスクと固定費の支払いを管理するアプリ" />
+  <meta name="description" content="支払い・家計簿・ToDo・習慣・メモをまとめた、暮らしの管理アプリ" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="サブスク帳" />
+  <meta name="apple-mobile-web-app-title" content="くらし帳" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
@@ -17,107 +17,305 @@
 </head>
 <body>
   <header class="topbar">
-    <h1>サブスク帳</h1>
+    <h1>くらし帳</h1>
     <div class="actions">
       <button id="btn-install" class="ghost" hidden title="ホーム画面・デスクトップにアプリとして追加">📲 インストール</button>
-      <button id="btn-remind" class="ghost" title="支払い前のお知らせ設定">🔔 リマインダー</button>
-      <button id="btn-export" class="ghost" title="JSONで書き出し">書き出し</button>
-      <label class="ghost btn-like" title="JSONから読み込み">
-        読み込み<input id="file-import" type="file" accept="application/json" hidden />
+      <button id="btn-export" class="ghost" title="全データをJSONファイルに保存">バックアップ</button>
+      <label class="ghost btn-like" title="バックアップしたJSONファイルから戻す">
+        復元<input id="file-import" type="file" accept="application/json" hidden />
       </label>
-      <button id="btn-add" class="primary">＋ 追加</button>
     </div>
   </header>
+
+  <nav class="tabbar" id="tabbar" aria-label="機能の切り替え">
+    <a href="#home" data-page="home"><span aria-hidden="true">🏠</span>ホーム</a>
+    <a href="#subs" data-page="subs"><span aria-hidden="true">💳</span>支払い</a>
+    <a href="#budget" data-page="budget"><span aria-hidden="true">📒</span>家計簿</a>
+    <a href="#todo" data-page="todo"><span aria-hidden="true">✅</span>ToDo</a>
+    <a href="#habits" data-page="habits"><span aria-hidden="true">🔥</span>習慣</a>
+    <a href="#notes" data-page="notes"><span aria-hidden="true">📝</span>メモ</a>
+  </nav>
 
   <main>
     <div id="alert" class="alert" hidden></div>
 
-    <section class="cards">
-      <div class="card">
-        <div class="label">月あたり合計</div>
-        <div class="value" id="sum-month">¥0</div>
+    <!-- ===================== ホーム ===================== -->
+    <section class="page" data-page="home" hidden>
+      <div class="page-head">
+        <h2 class="page-title" id="home-greet">今日</h2>
       </div>
-      <div class="card">
-        <div class="label">年あたり合計</div>
-        <div class="value" id="sum-year">¥0</div>
-      </div>
-      <div class="card">
-        <div class="label">契約中</div>
-        <div class="value" id="count-active">0件</div>
-      </div>
-      <div class="card">
-        <div class="label">次の支払い</div>
-        <div class="value small" id="next-pay">—</div>
-      </div>
-    </section>
-
-    <div class="grid">
-      <section class="panel">
-        <h2>これから30日の支払い</h2>
-        <ul id="upcoming" class="upcoming"></ul>
-      </section>
-      <section class="panel">
-        <h2>カテゴリ別（月あたり）</h2>
-        <div id="breakdown" class="breakdown"></div>
-      </section>
-    </div>
-
-    <section class="panel">
-      <h2>支払い方法別</h2>
-      <p class="note">カードの引き落とし額の目安です。「今月・来月」は実際にその月に発生する支払い（年払いも含む）の合計です。</p>
-      <div class="table-wrap">
-        <table class="pay-table">
-          <thead><tr><th>支払い方法</th><th>件数</th><th id="th-this">今月</th><th id="th-next">来月</th><th>月平均</th></tr></thead>
-          <tbody id="pay-body"></tbody>
-          <tfoot id="pay-foot"></tfoot>
-        </table>
+      <div class="home-grid">
+        <section class="panel">
+          <div class="list-head"><h2>今日のToDo</h2><a href="#todo" class="link">すべて見る →</a></div>
+          <ul id="home-todo" class="check-list"></ul>
+          <form id="home-todo-add" class="inline-add">
+            <input name="title" placeholder="今日やることを追加" maxlength="100" autocomplete="off" required />
+            <button class="primary">追加</button>
+          </form>
+        </section>
+        <section class="panel">
+          <div class="list-head"><h2>今日の習慣</h2><a href="#habits" class="link">習慣へ →</a></div>
+          <div id="home-habits" class="habit-chips"></div>
+        </section>
+        <section class="panel">
+          <div class="list-head"><h2>今月の家計</h2><a href="#budget" class="link">家計簿へ →</a></div>
+          <div id="home-budget"></div>
+        </section>
+        <section class="panel">
+          <div class="list-head"><h2>1週間以内の支払い</h2><a href="#subs" class="link">支払いへ →</a></div>
+          <ul id="home-pay" class="upcoming"></ul>
+        </section>
+        <section class="panel">
+          <div class="list-head"><h2>最近のメモ</h2><a href="#notes" class="link">メモへ →</a></div>
+          <ul id="home-notes" class="home-notes"></ul>
+          <button id="home-diary" class="ghost wide">📔 今日の日記を書く</button>
+        </section>
       </div>
     </section>
 
-    <section class="panel">
-      <div class="list-head">
-        <h2>年間の支払いカレンダー（今月から12か月）</h2>
-        <span class="note" id="year-summary"></span>
-      </div>
-      <div class="year-chart" id="year-chart" role="list"></div>
-      <div class="month-detail" id="month-detail"></div>
-    </section>
-
-    <section class="panel" id="hike-panel" hidden>
-      <h2>この1年の価格改定</h2>
-      <p class="note" id="hike-summary"></p>
-      <ul id="hike-list" class="review-list"></ul>
-    </section>
-
-    <section class="panel review" id="review-panel" hidden>
-      <h2>見直し候補</h2>
-      <p class="note" id="review-summary"></p>
-      <ul id="review-list" class="review-list"></ul>
-    </section>
-
-    <section class="panel">
-      <div class="list-head">
-        <h2>一覧</h2>
-        <div class="filters">
-          <select id="filter-cat"><option value="">すべてのカテゴリ</option></select>
-          <select id="filter-pay"><option value="">すべての支払い方法</option></select>
-          <select id="sort">
-            <option value="next">次回支払日順</option>
-            <option value="amount">月額が高い順</option>
-            <option value="name">名前順</option>
-          </select>
-          <label class="check"><input type="checkbox" id="show-paused" /> 停止中も表示</label>
+    <!-- ===================== 支払い（サブスク・固定費） ===================== -->
+    <section class="page" data-page="subs" hidden>
+      <div class="page-head">
+        <div class="view-tabs" role="tablist" aria-label="表示する種類">
+          <button role="tab" data-kind="">すべて</button>
+          <button role="tab" data-kind="sub">サブスク</button>
+          <button role="tab" data-kind="fixed">固定費</button>
+        </div>
+        <div class="actions">
+          <button id="btn-remind" class="ghost" title="支払い前のお知らせ設定">🔔 リマインダー</button>
+          <button id="btn-add" class="primary">＋ 追加</button>
         </div>
       </div>
-      <div id="list" class="list"></div>
+
+      <section class="cards">
+        <div class="card">
+          <div class="label">月あたり合計</div>
+          <div class="value" id="sum-month">¥0</div>
+          <div class="split" id="sum-split"></div>
+        </div>
+        <div class="card">
+          <div class="label">年あたり合計</div>
+          <div class="value" id="sum-year">¥0</div>
+        </div>
+        <div class="card">
+          <div class="label">契約中</div>
+          <div class="value" id="count-active">0件</div>
+        </div>
+        <div class="card">
+          <div class="label">次の支払い</div>
+          <div class="value small" id="next-pay">—</div>
+        </div>
+      </section>
+
+      <div class="grid">
+        <section class="panel">
+          <h2>これから30日の支払い</h2>
+          <ul id="upcoming" class="upcoming"></ul>
+        </section>
+        <section class="panel">
+          <h2>カテゴリ別（月あたり）</h2>
+          <div id="breakdown" class="breakdown"></div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <h2>支払い方法別</h2>
+        <p class="note">カードの引き落とし額の目安です。「今月・来月」は実際にその月に発生する支払い（年払いも含む）の合計です。</p>
+        <div class="table-wrap">
+          <table class="pay-table">
+            <thead><tr><th>支払い方法</th><th>件数</th><th id="th-this">今月</th><th id="th-next">来月</th><th>月平均</th></tr></thead>
+            <tbody id="pay-body"></tbody>
+            <tfoot id="pay-foot"></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="list-head">
+          <h2>年間の支払いカレンダー（今月から12か月）</h2>
+          <span class="note" id="year-summary"></span>
+        </div>
+        <div class="year-chart" id="year-chart" role="list"></div>
+        <div class="month-detail" id="month-detail"></div>
+      </section>
+
+      <section class="panel" id="hike-panel" hidden>
+        <h2>この1年の価格改定</h2>
+        <p class="note" id="hike-summary"></p>
+        <ul id="hike-list" class="review-list"></ul>
+      </section>
+
+      <section class="panel review" id="review-panel" hidden>
+        <h2>見直し候補</h2>
+        <p class="note" id="review-summary"></p>
+        <ul id="review-list" class="review-list"></ul>
+      </section>
+
+      <section class="panel">
+        <div class="list-head">
+          <h2>一覧</h2>
+          <div class="filters">
+            <select id="filter-cat"><option value="">すべてのカテゴリ</option></select>
+            <select id="filter-pay"><option value="">すべての支払い方法</option></select>
+            <select id="sort">
+              <option value="next">次回支払日順</option>
+              <option value="amount">月額が高い順</option>
+              <option value="name">名前順</option>
+            </select>
+            <label class="check"><input type="checkbox" id="show-paused" /> 停止中も表示</label>
+          </div>
+        </div>
+        <div id="list" class="list"></div>
+      </section>
+    </section>
+
+    <!-- ===================== 家計簿 ===================== -->
+    <section class="page" data-page="budget" hidden>
+      <div class="page-head">
+        <div class="month-nav">
+          <button id="bd-prev" class="ghost" aria-label="前の月">‹</button>
+          <h2 class="page-title" id="bd-month">—</h2>
+          <button id="bd-next" class="ghost" aria-label="次の月">›</button>
+        </div>
+        <button id="bd-today" class="ghost">今月</button>
+      </div>
+
+      <section class="cards">
+        <div class="card"><div class="label">収入</div><div class="value" id="bd-income">¥0</div></div>
+        <div class="card"><div class="label">支出（記録分）</div><div class="value" id="bd-expense">¥0</div></div>
+        <div class="card"><div class="label">サブスク・固定費</div><div class="value" id="bd-fixed">¥0</div><div class="split">「支払い」タブの今月分</div></div>
+        <div class="card"><div class="label">残り（収入 − 支出 − 支払い）</div><div class="value" id="bd-left">¥0</div></div>
+      </section>
+
+      <section class="panel">
+        <div class="list-head">
+          <h2>今月の予算（記録する支出の上限）</h2>
+          <label class="inline-field">月の予算 ¥<input id="bd-budget-input" type="number" min="0" step="1000" placeholder="例: 60000" /></label>
+        </div>
+        <div id="bd-budget-view"></div>
+      </section>
+
+      <div class="grid">
+        <section class="panel">
+          <h2 id="bd-form-title">記録する</h2>
+          <form id="bd-form" class="stack-form">
+            <div class="seg" role="radiogroup" aria-label="収支">
+              <label class="check"><input type="radio" name="type" value="expense" checked /> 支出</label>
+              <label class="check"><input type="radio" name="type" value="income" /> 収入</label>
+            </div>
+            <div class="row">
+              <label>日付<input name="date" type="date" required /></label>
+              <label>金額（円）<input name="amount" type="number" min="1" step="1" required inputmode="numeric" /></label>
+            </div>
+            <label>カテゴリ<select name="category"></select></label>
+            <label>メモ<input name="memo" maxlength="80" placeholder="スーパー、ランチ など" /></label>
+            <div class="dlg-actions">
+              <button type="button" id="bd-cancel" class="ghost" hidden>編集をやめる</button>
+              <span class="spacer"></span>
+              <button class="primary" id="bd-submit">追加</button>
+            </div>
+          </form>
+        </section>
+        <section class="panel">
+          <h2>カテゴリ別の支出</h2>
+          <div id="bd-cats" class="breakdown"></div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <h2>明細</h2>
+        <div id="bd-list" class="tx-list"></div>
+      </section>
+    </section>
+
+    <!-- ===================== ToDo ===================== -->
+    <section class="page" data-page="todo" hidden>
+      <section class="panel">
+        <form id="td-form" class="td-form">
+          <input name="title" placeholder="やることを入力" maxlength="100" autocomplete="off" required />
+          <div class="td-opts">
+            <label>期限<input name="due" type="date" /></label>
+            <label>繰り返し
+              <select name="repeat">
+                <option value="">なし</option>
+                <option value="daily">毎日</option>
+                <option value="weekly">毎週</option>
+                <option value="monthly">毎月</option>
+              </select>
+            </label>
+            <label class="check"><input type="checkbox" name="high" /> 重要</label>
+            <span class="spacer"></span>
+            <button type="button" id="td-cancel" class="ghost" hidden>編集をやめる</button>
+            <button class="primary" id="td-submit">追加</button>
+          </div>
+        </form>
+      </section>
+      <div class="page-head">
+        <div class="view-tabs" id="td-tabs" role="tablist" aria-label="ToDoの表示">
+          <button role="tab" data-f="today">今日まで</button>
+          <button role="tab" data-f="later">予定</button>
+          <button role="tab" data-f="all">すべて</button>
+          <button role="tab" data-f="done">完了</button>
+        </div>
+        <button id="td-clear" class="ghost" hidden>完了したものを削除</button>
+      </div>
+      <section class="panel">
+        <ul id="td-list" class="check-list big"></ul>
+      </section>
+    </section>
+
+    <!-- ===================== 習慣 ===================== -->
+    <section class="page" data-page="habits" hidden>
+      <section class="panel">
+        <form id="hb-form" class="inline-add">
+          <input name="emoji" class="emoji-input" maxlength="4" placeholder="🏃" aria-label="絵文字" />
+          <input name="name" placeholder="新しい習慣（例：ストレッチ、読書10分）" maxlength="40" autocomplete="off" required />
+          <button class="primary">追加</button>
+        </form>
+      </section>
+      <div id="hb-list" class="hb-list"></div>
+    </section>
+
+    <!-- ===================== メモ・日記 ===================== -->
+    <section class="page" data-page="notes" hidden>
+      <div class="notes-layout">
+        <aside class="panel notes-side">
+          <div class="notes-tools">
+            <input id="nt-search" type="search" placeholder="検索（#タグ も可）" />
+            <button id="nt-new" class="primary" title="新しいメモ">＋</button>
+          </div>
+          <button id="nt-diary" class="ghost wide">📔 今日の日記</button>
+          <ul id="nt-list" class="notes-list"></ul>
+        </aside>
+        <section class="panel notes-editor" id="nt-editor">
+          <p class="empty" id="nt-empty">左のメモを選ぶか、「＋」で新しく作成してください。</p>
+          <div id="nt-form" class="nt-form" hidden>
+            <input id="nt-title" class="nt-title" placeholder="タイトル" maxlength="100" />
+            <input id="nt-tags" placeholder="タグ（スペース区切り。例：買い物 旅行）" maxlength="100" />
+            <textarea id="nt-body" placeholder="ここに書く…"></textarea>
+            <div class="dlg-actions">
+              <label class="check"><input type="checkbox" id="nt-pin" /> ピン留め</label>
+              <span class="note" id="nt-status"></span>
+              <span class="spacer"></span>
+              <button id="nt-delete" class="danger">削除</button>
+            </div>
+          </div>
+        </section>
+      </div>
     </section>
   </main>
 
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
   <dialog id="dlg">
     <form id="form" class="dlg-form" method="dialog">
-      <h2 id="dlg-title">サブスクを追加</h2>
+      <h2 id="dlg-title">支払いを追加</h2>
       <input type="hidden" name="id" />
-      <label>サービス名<input name="name" list="svc-list" required maxlength="60" autocomplete="off" placeholder="入力すると候補が出ます（Netflix など）" /></label>
+      <div class="seg" role="radiogroup" aria-label="種類">
+        <label class="check"><input type="radio" name="kind" value="sub" checked /> サブスク</label>
+        <label class="check"><input type="radio" name="kind" value="fixed" /> 固定費（家賃・光熱費・保険など）</label>
+      </div>
+      <label>名前<input name="name" list="svc-list" required maxlength="60" autocomplete="off" placeholder="入力すると候補が出ます（Netflix、家賃 など）" /></label>
       <datalist id="svc-list"></datalist>
       <p class="note hint" id="preset-hint" hidden></p>
       <div class="row">
@@ -125,16 +323,21 @@
         <label>支払い周期
           <select name="cycle">
             <option value="monthly">毎月</option>
+            <option value="bimonthly">2か月ごと</option>
+            <option value="quarterly">3か月ごと</option>
+            <option value="semiannual">半年ごと</option>
             <option value="yearly">毎年</option>
             <option value="weekly">毎週</option>
           </select>
         </label>
       </div>
+      <label class="check"><input type="checkbox" name="variable" /> 毎回金額が変わる（電気代など。平均的な金額を入れてください）</label>
       <div class="row">
         <label>初回（基準）支払日<input name="start" type="date" required /></label>
         <label>カテゴリ<input name="category" list="cat-list" placeholder="動画 / 音楽 / 仕事…" /></label>
       </div>
       <datalist id="cat-list"></datalist>
+      <div id="sub-only" class="sub-only">
       <label>無料体験の終了日（任意）<input name="trialEnd" type="date" /></label>
       <p class="note">無料体験中なら、初回支払日には「無料期間が明けて最初に課金される日」を入れてください。終了前にお知らせします。</p>
       <div class="row">
@@ -149,6 +352,7 @@
             <option value="1">★ 不要かも</option>
           </select>
         </label>
+      </div>
       </div>
       <label>支払い方法<input name="payment" list="pay-list" placeholder="クレカ(楽天) など" /></label>
       <datalist id="pay-list"></datalist>
@@ -195,5 +399,11 @@
 
   <script src="presets.js"></script>
   <script src="app.js"></script>
+  <script src="lib.js"></script>
+  <script src="budget.js"></script>
+  <script src="todo.js"></script>
+  <script src="habits.js"></script>
+  <script src="notes.js"></script>
+  <script src="shell.js"></script>
 </body>
 </html>

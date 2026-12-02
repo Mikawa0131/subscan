@@ -1,7 +1,7 @@
 {
-  "name": "サブスク帳",
-  "short_name": "サブスク帳",
-  "description": "サブスクと固定費の支払いを管理するアプリ",
+  "name": "くらし帳",
+  "short_name": "くらし帳",
+  "description": "支払い・家計簿・ToDo・習慣・メモをまとめた、暮らしの管理アプリ",
   "lang": "ja",
   "start_url": "./",
   "scope": "./",
