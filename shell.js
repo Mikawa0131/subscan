@@ -10,7 +10,7 @@
     habits: [['habits', '🔥 習慣'], ['health', '🩺 体調・気分'], ['meds', '💊 お薬'], ['meals', '🥗 食事・水分'], ['cycle', '🌸 周期'], ['checkup', '🩺 検診結果'], ['workout', '🏃 運動'], ['sleep', '😴 睡眠'], ['mind', '🧘 呼吸・休憩']],
     budget: [['budget', '📒 家計簿'], ['subs', '💳 支払い'], ['income', '💴 定期収入'], ['assets', '📈 資産'], ['savings', '🎯 貯金'], ['loans', '🏦 ローン'], ['wish', '🛍️ 欲しいもの'], ['split', '🧮 割り勘'], ['points', '🎁 ふるさと納税・ポイント'], ['poikatsu', '🪙 ポイ活'], ['allowance', '👛 お小遣い帳'], ['medical', '🏥 医療費控除'], ['exchange', '💱 両替メモ']],
     shop: [['shop', '🛒 買い物リスト'], ['stock', '📦 在庫'], ['fridge', '🧊 冷蔵庫'], ['mealprep', '🍱 作り置き'], ['recipes', '🍳 レシピ・献立'], ['bousai', '⛑️ 防災備蓄']],
-    notes: [['notes', '📝 メモ'], ['media', '📚 読書・映画'], ['cards', '🃏 単語帳'], ['goals', '🏁 目標'], ['family', '👪 家族・ペット'], ['emergency', '🆘 もしものとき']],
+    notes: [['notes', '📝 メモ'], ['media', '📚 読書・映画'], ['cards', '🃏 単語帳'], ['til', '💡 今日の学び'], ['quotes', '💬 名言'], ['bucket', '🌈 やりたいこと'], ['phrase', '🗣️ 1日1フレーズ'], ['practice', '🎸 練習ログ'], ['goals', '🏁 目標'], ['family', '👪 家族・ペット'], ['emergency', '🆘 もしものとき']],
   };
   const exists = (p) => !!document.querySelector(`.page[data-page="${p}"]`);
   for (const g of Object.keys(GROUPS)) GROUPS[g] = GROUPS[g].filter(([p]) => exists(p));

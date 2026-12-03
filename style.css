@@ -1209,3 +1209,17 @@ dialog[open] { animation: pop .22s var(--ease); }
   transform: scale(.8); transition: transform .25s linear; font-size: 1.1rem; font-weight: 600; padding: 16px; }
 .breath-circle small { font-weight: normal; color: var(--muted); font-size: .8rem; }
 @media (prefers-reduced-motion: reduce) { .breath-circle { transition: none; } }
+
+
+/* ===================== 学び・趣味 ===================== */
+.kind-bars.list > div { grid-template-columns: 7em 1fr; }
+.til-back { padding: 10px 12px; border-radius: 12px; background: var(--sunken, var(--bg)); }
+.quote-card { margin: 0; padding: 16px 18px; border-radius: 14px; background: var(--sunken, var(--bg)); border-left: 4px solid var(--accent); font-size: 1.1rem; line-height: 1.7; }
+.quote-card cite { display: block; margin-top: 6px; font-size: .85rem; color: var(--muted); font-style: normal; }
+.phrase-card { display: grid; gap: 6px; padding: 16px 18px; border-radius: 14px; background: var(--sunken, var(--bg)); }
+.phrase-card > small { color: var(--muted); }
+.phrase-card > b { font-size: 1.35rem; }
+.phrase-card summary { cursor: pointer; color: var(--muted); }
+.date-list li.done-ok .dl-main b { color: var(--muted); }
+.mi-queue:not(:empty) { margin-bottom: 14px; }
+.mi-queue h3 { margin: 0; font-size: 1rem; }

@@ -721,6 +721,8 @@
             <label>作者・監督など<input name="creator" maxlength="60" /></label>
             <label>読み終えた・見た日<input name="date" type="date" /></label>
           </div>
+          <label>どこで観る・読む（任意）<input name="where" maxlength="40" list="mi-where-list" placeholder="例：Netflix・図書館・Kindle" autocomplete="off" /></label>
+          <datalist id="mi-where-list"><option value="Netflix"><option value="Amazon プライム・ビデオ"><option value="Disney+"><option value="U-NEXT"><option value="Hulu"><option value="映画館"><option value="図書館"><option value="Kindle"><option value="本屋で買う"></datalist>
           <label>感想・メモ<textarea name="review" rows="3"></textarea></label>
           <div class="dlg-actions">
             <button type="button" id="mi-delete" class="danger" hidden>削除</button>
@@ -739,6 +741,7 @@
           </div>
         </div>
         <div id="mi-stats" class="mi-stats"></div>
+        <div id="mi-queue" class="mi-queue"></div>
         <div id="mi-list" class="rc-list"></div>
       </section>
     </section>
@@ -1217,6 +1220,11 @@
     <section class="page" data-page="workout" hidden></section>
     <section class="page" data-page="sleep" hidden></section>
     <section class="page" data-page="mind" hidden></section>
+    <section class="page" data-page="til" hidden></section>
+    <section class="page" data-page="quotes" hidden></section>
+    <section class="page" data-page="bucket" hidden></section>
+    <section class="page" data-page="phrase" hidden></section>
+    <section class="page" data-page="practice" hidden></section>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
@@ -1607,6 +1615,7 @@
   <script src="money2.js"></script>
   <script src="food.js"></script>
   <script src="body.js"></script>
+  <script src="learn.js"></script>
   <script src="yearly.js"></script>
   <script src="today.js"></script>
   <script src="features.js"></script>

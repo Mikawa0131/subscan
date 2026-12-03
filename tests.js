@@ -718,6 +718,54 @@
     eq([Pages.mind.running(), Pages.mind.log().length], [false, n]);
   });
 
+  // ---------- 区切り6：学び・趣味 ----------
+  await t('今日の学び', '連続日数', () => {
+    const xs = [0, -1, -2].map((n) => Pages.til.add({ text: `テスト${n}`, tags: '', source: '', date: plus(n) }));
+    ok(Pages.til.streak() >= 3, `連続：${Pages.til.streak()}`);
+    xs.forEach((x) => Pages.til.remove(x.id));
+  });
+  await t('名言', '今日のことばは同じ日なら同じ', () => {
+    const xs = ['テストA', 'テストB', 'テストC'].map((t0) => Pages.quotes.add({ text: t0, author: '', fav: false }));
+    const a = Pages.quotes.today();
+    ok(a && a.text === Pages.quotes.today().text, '日によって変わってしまう');
+    xs.forEach((x) => Pages.quotes.remove(x.id));
+  });
+  await t('やりたいこと', '「かなえた」で日付が入る', async () => {
+    const x = Pages.bucket.add({ title: 'テストオーロラ', cat: '旅行', year: null, done: '', memo: '' });
+    location.hash = '#bucket'; await wait(30);
+    Pages.bucket.render();
+    $(`#bucket-list li[data-id="${x.id}"] [data-act="done"]`).click();
+    eq(x.done, T());
+    Pages.bucket.remove(x.id);
+  });
+  await t('1日1フレーズ', '覚えたものは出題されない', () => {
+    const before = Pages.phrase.all().length;
+    const a = Pages.phrase.add({ phrase: 'test one', meaning: 'いち', lang: '英語', example: '' });
+    const b = Pages.phrase.add({ phrase: 'test two', meaning: 'に', lang: '英語', example: '' });
+    if (!before) {
+      a.learned = T();
+      eq(Pages.phrase.today().id, b.id);
+      b.learned = T();
+      eq(Pages.phrase.today(), null);
+    }
+    Pages.phrase.remove(a.id); Pages.phrase.remove(b.id);
+  });
+  await t('練習ログ', '種類ごとの合計時間', () => {
+    const xs = [30, 45].map((m) => Pages.practice.add({ skill: 'テストギター', minutes: m, date: T(), memo: '' }));
+    eq(Pages.practice.total('テストギター'), 75);
+    xs.forEach((x) => Pages.practice.remove(x.id));
+  });
+  await t('読書・映画', '観たいキュー：いちばん上へ・はじめる・ランダムに選ぶ', () => {
+    const a = Pages.media.add({ title: 'テスト映画A' });
+    const b = Pages.media.add({ title: 'テスト映画B' });
+    Pages.media.toTop(b.id);
+    eq(Pages.media.queue('movie')[0].id, b.id);
+    for (let i = 0; i < 10; i++) ok(Pages.media.queue('movie').includes(Pages.media.pick('movie')), '候補以外が選ばれた');
+    Pages.media.startItem(a.id);
+    eq([a.status, Pages.media.queue('movie').some((x) => x.id === a.id)], ['doing', false]);
+    Pages.media.remove(a.id); Pages.media.remove(b.id);
+  });
+
   await t('画面', 'すべてのページを開いてもエラーが出ない', async () => {
     const before = errors.length;
     const pages = [...document.querySelectorAll('.page')].map((p) => p.dataset.page);

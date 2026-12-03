@@ -52,6 +52,11 @@ const DATA_KEYS = [
   'kurashi-workout-v1',  // 運動ログ
   'kurashi-sleep-v1',    // 睡眠
   'kurashi-mind-v1',     // 呼吸・瞑想・目の休憩の記録
+  'kurashi-til-v1', // 今日の学び（TIL）
+  'kurashi-quotes-v1', // 名言・好きな言葉
+  'kurashi-bucket-v1', // いつかやりたいこと（体験リスト）
+  'kurashi-phrase-v1', // 1日1フレーズ（語学）
+  'kurashi-practice-v1', // 練習ログ（楽器・語学・資格）
 ];
 
 // CSV ファイルとして保存（Excel で文字化けしないよう BOM つき UTF-8）

@@ -14,6 +14,7 @@
     'kurashi-income-v1': '💴 定期収入', 'kurashi-assets-v1': '📈 資産', 'kurashi-poikatsu-v1': '🪙 ポイ活', 'kurashi-allowance-v1': '👛 お小遣い帳', 'kurashi-medical-v1': '🏥 医療費控除', 'kurashi-exchange-v1': '💱 両替メモ',
     'kurashi-mealprep-v1': '🍱 作り置き', 'kurashi-meals-v1': '🥗 食事・水分', 'kurashi-plants-v1': '🪴 植物', 'kurashi-care-v1': '👕 洗濯表示',
     'kurashi-cycle-v1': '🌸 周期', 'kurashi-checkup-v1': '🩺 検診結果', 'kurashi-workout-v1': '🏃 運動', 'kurashi-sleep-v1': '😴 睡眠', 'kurashi-mind-v1': '🧘 呼吸・休憩',
+    'kurashi-til-v1': '💡 今日の学び', 'kurashi-quotes-v1': '💬 名言', 'kurashi-bucket-v1': '🌈 やりたいこと', 'kurashi-phrase-v1': '🗣️ 1日1フレーズ', 'kurashi-practice-v1': '🎸 練習ログ',
   };
   const fmt = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)}MB` : `${Math.max(1, Math.round(bytes / 1024))}KB`);
 
