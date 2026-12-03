@@ -43,6 +43,10 @@ const DATA_KEYS = [
   'kurashi-allowance-v1', // お小遣い帳
   'kurashi-medical-v1', // 医療費控除
   'kurashi-exchange-v1', // 両替メモ
+  'kurashi-mealprep-v1', // 作り置き
+  'kurashi-meals-v1',    // 食事の記録
+  'kurashi-plants-v1',   // 植物の水やり
+  'kurashi-care-v1',     // 洗濯表示・お手入れ
 ];
 
 // CSV ファイルとして保存（Excel で文字化けしないよう BOM つき UTF-8）

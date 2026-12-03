@@ -1187,3 +1187,12 @@ dialog[open] { animation: pop .22s var(--ease); }
 .mini-bars span:last-child { opacity: 1; }
 .stats-row > div > small + small { font-size: .7rem; }
 .ex-calc input { max-width: 10em; }
+
+
+/* ===================== 食と暮らし ===================== */
+.bal-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.bal { display: grid; justify-items: center; gap: 2px; padding: 8px 10px; min-width: 56px; border-radius: 12px; background: var(--sunken, var(--bg)); font-size: 1.3rem; opacity: .45; filter: grayscale(1); border: 1px solid transparent; }
+.bal small { font-size: .7rem; color: var(--muted); }
+.bal.on { opacity: 1; filter: none; border-color: var(--accent); }
+.care-guide summary { cursor: pointer; color: var(--muted); }
+.care-guide ul { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 4px; }

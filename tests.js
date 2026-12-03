@@ -648,6 +648,45 @@
     Pages.exchange.remove(a.id); Pages.exchange.remove(b.id);
   });
 
+  // ---------- 区切り4：食と暮らし ----------
+  await t('作り置き', '日持ちから残り日数・1食ずつ減って食べきると消える', async () => {
+    const x = Pages.mealprep.add({ name: 'テストきんぴら', place: '冷蔵', made: plus(-2), keep: 3, portions: 2 });
+    eq(Pages.mealprep.left(x), 1);
+    ok(Pages.mealprep.soon().some((s) => s.x.id === x.id), 'ホームに出ない');
+    location.hash = '#mealprep'; await wait(30);
+    Pages.mealprep.render();
+    $(`#mealprep-list li[data-id="${x.id}"] [data-act="eat"]`).click();
+    eq(x.portions, 1);
+    $(`#mealprep-list li[data-id="${x.id}"] [data-act="eat"]`).click();
+    ok(!Pages.mealprep.find(x.id), '食べきっても残っている');
+  });
+  await t('食事', '主食・主菜などのそろい具合', () => {
+    const a = Pages.meals.add({ date: T(), meal: '昼', what: 'テスト定食', kcal: 700, groups: ['主食', '主菜', '副菜'] });
+    const b = Pages.meals.add({ date: T(), meal: '間食', what: 'テストヨーグルト', kcal: null, groups: ['乳製品'] });
+    eq(Pages.meals.balance().map(([g, n]) => n > 0), [true, true, true, true, false]);
+    Pages.meals.remove(a.id); Pages.meals.remove(b.id);
+  });
+  await t('植物', '水やりの時期・「水やりした」で次へ進む', () => {
+    const x = Pages.plants.add({ name: 'テストパキラ', place: '', every: 7, last: plus(-8), fert: null, lastFert: '' });
+    eq(Pages.plants.left(x), -1);
+    ok(Pages.plants.due().some((p) => p.id === x.id), '時期に出ない');
+    Pages.plants.water(x.id);
+    eq([x.last, Pages.plants.left(x)], [T(), 7]);
+    Pages.plants.remove(x.id);
+  });
+  await t('洗濯表示', '洗濯表示を選んで保存できる', async () => {
+    location.hash = '#care'; await wait(30);
+    const f = $('#care-form');
+    f.elements.name.value = 'テストニット';
+    f.querySelector('input[name="care"][value="手洗い"]').checked = true;
+    f.querySelector('input[name="care"][value="平干し"]').checked = true;
+    f.dispatchEvent(new Event('submit', { cancelable: true }));
+    const x = Pages.care.all().find((i) => i.name === 'テストニット');
+    eq(x.care, ['手洗い', '平干し']);
+    ok($('#care-list').textContent.includes('平干し'), '一覧に出ない');
+    Pages.care.remove(x.id);
+  });
+
   await t('画面', 'すべてのページを開いてもエラーが出ない', async () => {
     const before = errors.length;
     const pages = [...document.querySelectorAll('.page')].map((p) => p.dataset.page);

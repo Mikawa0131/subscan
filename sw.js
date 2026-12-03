@@ -3,7 +3,7 @@
 // アプリ本体をキャッシュしてオフラインでも開けるようにする。
 // 方針：ネット優先（更新がすぐ反映される）→ つながらなければキャッシュ。
 // ファイルを追加したら APP_FILES に足し、VERSION を上げてください。
-const VERSION = 'v24';
+const VERSION = 'v25';
 const CACHE = `subscan-${VERSION}`;
 const APP_FILES = [
   './',
@@ -19,6 +19,7 @@ const APP_FILES = [
   'loans.js',
   'tools.js',
   'money2.js',
+  'food.js',
   'budget.js',
   'todo.js',
   'habits.js',
