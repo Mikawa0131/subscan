@@ -766,6 +766,54 @@
     Pages.media.remove(a.id); Pages.media.remove(b.id);
   });
 
+  // ---------- 区切り7：アプリを賢く ----------
+  await t('おすすめ', '期限が近い食材・水やりがおすすめに出る', () => {
+    const f = Pages.fridge.add({ name: 'テスト牛乳', place: '冷蔵', date: T(), qty: '' });
+    const p = Pages.plants.add({ name: 'テストサボテン', place: '', every: 7, last: plus(-10), fert: null, lastFert: '' });
+    const s = Pages.smart.suggestions();
+    ok(s.some((x) => x.go === '#fridge' && x.text.includes('テスト牛乳')), '冷蔵庫が出ない');
+    ok(s.some((x) => x.go === '#plants'), '植物が出ない');
+    location.hash = '#home'; Pages.show('home');
+    ok($('#home-tips').textContent.includes('テスト牛乳'), 'ホームに出ない');
+    Pages.fridge.remove(f.id); Pages.plants.remove(p.id);
+  });
+  await t('季節の飾り', '日付ごとの飾り', () => {
+    const S = (m, d) => Pages.smart.season(new Date(2026, m - 1, d)).emoji;
+    eq([S(1, 1), S(3, 3), S(4, 1), S(7, 7), S(10, 31), S(12, 24), S(12, 31), S(2, 20)], ['🎍', '🎎', '🌸', '🎋', '🎃', '🎄', '🔔', '⛄']);
+  });
+  await t('去年とくらべる', '去年の同じ期間とくらべる', async () => {
+    const t0 = today();
+    const ly = toISO(new Date(t0.getFullYear() - 1, t0.getMonth(), 1));
+    const a = Pages.budget.addTx({ amount: 1000, category: '食費', memo: 'テスト去年', date: ly });
+    const b = Pages.budget.addTx({ amount: 3000, category: '食費', memo: 'テスト今年', date: T() });
+    const c = Pages.smart.compare('month');
+    ok(c.now.expense >= 3000 && c.last.expense >= 1000, `今年 ${c.now.expense} / 去年 ${c.last.expense}`);
+    location.hash = '#lastyear'; await wait(30);
+    ok($('.ly-table'), '表が出ない');
+    void a; void b;
+  });
+  await t('ミニ表示', 'ミニ表示で今日のToDoをチェックできる', async () => {
+    const x = Pages.todo.addFull({ title: 'テストミニ', due: T() });
+    location.hash = '#mini'; await wait(30);
+    const box = $(`#mini-todo li[data-id="${x.id}"] .tick`);
+    ok(box, 'ToDoが出ない');
+    box.checked = true;
+    box.dispatchEvent(new Event('change', { bubbles: true }));
+    await wait(350);
+    ok(x.done || x.lastDone === T(), '完了にならない');
+  });
+  await t('ショートカット', '「?」で一覧、「G→T」でToDoへ', async () => {
+    location.hash = '#home'; await wait(30);
+    document.activeElement?.blur();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: '?' }));
+    ok($('#dlg-keys').open, '一覧が開かない');
+    $('#dlg-keys').close();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'g' }));
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 't' }));
+    await wait(30);
+    eq(location.hash, '#todo');
+  });
+
   await t('画面', 'すべてのページを開いてもエラーが出ない', async () => {
     const before = errors.length;
     const pages = [...document.querySelectorAll('.page')].map((p) => p.dataset.page);

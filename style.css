@@ -1223,3 +1223,15 @@ dialog[open] { animation: pop .22s var(--ease); }
 .date-list li.done-ok .dl-main b { color: var(--muted); }
 .mi-queue:not(:empty) { margin-bottom: 14px; }
 .mi-queue h3 { margin: 0; font-size: 1rem; }
+
+
+/* ===================== アプリを賢く ===================== */
+.tips-card .date-list li { cursor: pointer; }
+.quote-mini { margin: 10px 0 0; font-style: normal; }
+html.mini-mode .topbar, html.mini-mode .tabbar, html.mini-mode #subnav, html.mini-mode .alert { display: none !important; }
+html.mini-mode main { padding-top: 8px; padding-bottom: 8px; }
+.mini-view h3 { font-size: .85rem; color: var(--muted); margin: 14px 0 6px; }
+.mini-view p { margin: 6px 0; }
+.ly-table td:nth-child(n+2), .ly-table th:nth-child(n+2) { text-align: right; }
+kbd { display: inline-block; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--hairline, var(--border)); background: var(--sunken, var(--bg)); font-family: ui-monospace, Consolas, monospace; font-size: .8rem; white-space: nowrap; }
+#dlg-keys .ck-table td:first-child { width: 40%; }

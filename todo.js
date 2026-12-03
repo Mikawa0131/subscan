@@ -274,6 +274,7 @@
     toggle,
     notify,
     all: () => todos,
+    log: () => log, // 完了した日ごとの件数
     addSub: (id, text) => { const t = todos.find((x) => x.id === id); if (t) addSub(t, text); },
     createFromTemplate,
     projects,

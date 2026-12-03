@@ -4,7 +4,7 @@
 (() => {
   // 下のタブ（グループ）と、その中のサブページ。まだ無いページは自動的に除く
   const GROUPS = {
-    home: [['home', '🏠 ホーム'], ['today', '📋 今日のまとめ'], ['yearly', '📖 1年のまとめ'], ['tools', '🧰 道具箱']],
+    home: [['home', '🏠 ホーム'], ['today', '📋 今日のまとめ'], ['yearly', '📖 1年のまとめ'], ['tools', '🧰 道具箱'], ['lastyear', '📊 去年とくらべる'], ['mini', '📱 ミニ表示']],
     events: [['events', '📅 カレンダー'], ['anniv', '🎂 記念日'], ['expiry', '⏳ 期限'], ['trips', '🧳 旅行']],
     todo: [['todo', '✅ ToDo'], ['chores', '🧹 家事・お手入れ'], ['garbage', '🗑️ ゴミ出し'], ['plants', '🪴 植物'], ['care', '👕 洗濯表示']],
     habits: [['habits', '🔥 習慣'], ['health', '🩺 体調・気分'], ['meds', '💊 お薬'], ['meals', '🥗 食事・水分'], ['cycle', '🌸 周期'], ['checkup', '🩺 検診結果'], ['workout', '🏃 運動'], ['sleep', '😴 睡眠'], ['mind', '🧘 呼吸・休憩']],
@@ -162,6 +162,7 @@
       ...(Pages.cycle.soon(3) ? [{ days: Pages.cycle.soon(3).daysToNext, html: `<li data-go="#cycle" class="soon"><span class="dl-main">🌸 次の予定日（目安）</span><span class="dl-when">${fmtDate(Pages.cycle.soon(3).next)}<small>${Pages.cycle.soon(3).daysToNext === 0 ? '今日ごろ' : `あと${Pages.cycle.soon(3).daysToNext}日`}</small></span></li>` }] : []),
       ...Pages.loans.unpaid().map((x) => ({ days: 0, html: `<li data-go="#loans" class="soon"><span class="dl-main">🏦 ${esc(x.name)} の支払い</span><span class="dl-when">${yen(x.monthly || 0)}<small>${x.day}日払い・未記録</small></span></li>` })),
     ].sort((a, b) => a.days - b.days);
+    Pages.smart.renderHome();
     $('#home-soon').innerHTML = soon.length ? soon.slice(0, 6).map((s) => s.html).join('') : '<li class="empty">近い記念日・期限はありません</li>';
 
     // 貯金目標・目標・単語帳
