@@ -33,6 +33,10 @@
     const nav = $('#subnav');
     nav.hidden = subs.length < 2;
     nav.innerHTML = subs.map(([p, label]) => `<a href="#${p}" ${p === name ? 'aria-current="page"' : ''}>${label}</a>`).join('');
+    // はみ出すとき（スマホ）は、いま開いているページが見える位置までバーを動かす
+    const cur = nav.querySelector('[aria-current="page"]');
+    if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
+    syncSubnavFade();
     // 下のタブを押したら、そのグループで前回見ていたサブページを開く
     if (subs.length > 1) {
       try { localStorage.setItem(`kurashi-sub-${tab}`, name); } catch { /* 無視 */ }
@@ -52,6 +56,23 @@
     else Pages[currentPage]?.render();
   }
   Pages.refresh = refresh;
+
+  // サブページのバー：横にはみ出しているときは、続きがある側の端をうっすら消して「まだある」と分かるように
+  function syncSubnavFade() {
+    const nav = $('#subnav');
+    const over = nav.scrollWidth - nav.clientWidth > 2;
+    nav.classList.toggle('fade-l', over && nav.scrollLeft > 2);
+    nav.classList.toggle('fade-r', over && nav.scrollLeft < nav.scrollWidth - nav.clientWidth - 2);
+  }
+  $('#subnav').addEventListener('scroll', syncSubnavFade, { passive: true });
+  window.addEventListener('resize', syncSubnavFade);
+  // マウスのホイール（縦）でも横に動かせるように
+  $('#subnav').addEventListener('wheel', (e) => {
+    const nav = e.currentTarget;
+    if (nav.scrollWidth <= nav.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    nav.scrollLeft += e.deltaY;
+    e.preventDefault();
+  }, { passive: false });
   Pages.show = show;
 
   // 上のバーの高さに合わせて、タブを真下に固定する（文字の大きさを変えても重ならないように）

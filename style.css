@@ -1235,3 +1235,19 @@ html.mini-mode main { padding-top: 8px; padding-bottom: 8px; }
 .ly-table td:nth-child(n+2), .ly-table th:nth-child(n+2) { text-align: right; }
 kbd { display: inline-block; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--hairline, var(--border)); background: var(--sunken, var(--bg)); font-family: ui-monospace, Consolas, monospace; font-size: .8rem; white-space: nowrap; }
 #dlg-keys .ck-table td:first-child { width: 40%; }
+
+
+/* ===================== サブページのバー：数が多くてもはみ出さない ===================== */
+/* 広い画面：折り返してすべて見せる */
+@media (min-width: 700px) {
+  .subnav { flex-wrap: wrap; overflow: visible; border-radius: 18px; }
+}
+/* せまい画面：横にスワイプ。続きがある側の端をうっすら消す */
+@media (max-width: 699px) {
+  .subnav { overscroll-behavior-x: contain; scroll-behavior: smooth; }
+  .subnav a { flex: 0 0 auto; }
+  .subnav.fade-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+  .subnav.fade-l { -webkit-mask-image: linear-gradient(to right, transparent, #000 36px); mask-image: linear-gradient(to right, transparent, #000 36px); }
+  .subnav.fade-l.fade-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .subnav { scroll-behavior: auto; } }
