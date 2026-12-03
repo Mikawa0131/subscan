@@ -17,6 +17,7 @@
 //   addLabel: '追加', emptyText: '…', listTitle: '一覧',
 //   defaults: () => ({…}),       // 新しく作るときの初期値（任意）
 //   afterRender: (api) => {},    // 描画のあとに追加でしたいこと（任意）
+//   onSave: (item, api) => {},   // 追加・更新したあと（任意）
 // }
 function crudPage(cfg) {
   let items = readStore(cfg.key, []);
@@ -120,8 +121,8 @@ function crudPage(cfg) {
     e.preventDefault();
     const data = readForm();
     if (cfg.fields.some((f) => f.required && (data[f.name] === '' || data[f.name] == null))) return;
-    if (editingId) api.update(editingId, data); else api.add(data);
-    cfg.onSave?.(data, api);
+    const saved = editingId ? api.update(editingId, data) : api.add(data);
+    cfg.onSave?.(saved, api);
     toast(editingId ? '更新しました' : '追加しました');
     resetForm();
     render();

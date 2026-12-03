@@ -581,6 +581,73 @@
     ok($('#tl-expr-out').textContent.includes('36'), '電卓の表示');
   });
 
+  // ---------- 区切り3：お金（その2） ----------
+  await t('定期収入', '入る月・次の入金日・「入金を記録」で家計簿に入る', async () => {
+    const t0 = today();
+    const x = Pages.income.add({ name: 'テスト給料', amount: 250000, day: t0.getDate(), category: '給料', months: [] });
+    eq(toISO(Pages.income.next(x)), T());
+    const y = Pages.income.add({ name: 'テスト賞与', amount: 1, day: 10, category: 'ボーナス', months: ['6', '12'] });
+    ok([5, 11].includes(Pages.income.next(y).getMonth()), '6月・12月以外になっている');
+    location.hash = '#income'; await wait(30);
+    Pages.income.render();
+    const btn = $(`#income-list li[data-id="${x.id}"] [data-act="in"]`);
+    ok(btn, '「入金を記録」が出ない');
+    btn.click();
+    eq(x.lastIn, T().slice(0, 7));
+    ok(toISO(Pages.income.next(x)) > T(), '記録したのに今月のまま');
+    Pages.income.remove(x.id); Pages.income.remove(y.id);
+  });
+  await t('資産', '残高を更新すると履歴が残り、月末の合計が出る', () => {
+    const x = Pages.assets.add({ name: 'テスト銀行', kind: '銀行', amount: 0, history: [] });
+    const lastMonth = toISO(new Date(today().getFullYear(), today().getMonth() - 1, 15));
+    Pages.assets.setAmount(x.id, 100000, lastMonth);
+    Pages.assets.setAmount(x.id, 130000);
+    eq([x.amount, x.history.length], [130000, 2]);
+    eq(Pages.assets.totalAt(lastMonth.slice(0, 7)) >= 100000, true);
+    Pages.assets.remove(x.id);
+  });
+  await t('資産', '入力欄から保存すると、その日の残高が履歴に入る', async () => {
+    location.hash = '#assets'; await wait(30);
+    const f = $('#assets-form');
+    f.elements.name.value = 'テスト証券'; f.elements.amount.value = '5000';
+    f.dispatchEvent(new Event('submit', { cancelable: true }));
+    const x = Pages.assets.all().find((i) => i.name === 'テスト証券');
+    eq(x.history, [{ date: T(), amount: 5000 }]);
+    Pages.assets.remove(x.id);
+  });
+  await t('ポイ活', '期限が近い未エントリーはホームに出る・「次の状態へ」', async () => {
+    const x = Pages.poikatsu.add({ name: 'テスト還元', service: '', reward: 500, deadline: plus(2), stage: 'エントリー前', payday: '', memo: '' });
+    ok(Pages.poikatsu.soon(3).some((s) => s.x.id === x.id), 'もうすぐに出ない');
+    location.hash = '#poikatsu'; await wait(30);
+    Pages.poikatsu.render();
+    $(`#poikatsu-list li[data-id="${x.id}"] [data-act="next"]`).click();
+    eq(x.stage, 'エントリー済み');
+    Pages.poikatsu.remove(x.id);
+  });
+  await t('お小遣い帳', '人ごとの残高', () => {
+    const a = Pages.allowance.add({ who: 'テスト太郎', kind: 'in', amount: 1000, date: T(), memo: '' });
+    const b = Pages.allowance.add({ who: 'テスト太郎', kind: 'out', amount: 300, date: T(), memo: 'おかし' });
+    const c = Pages.allowance.add({ who: 'テスト花子', kind: 'in', amount: 500, date: T(), memo: '' });
+    eq([Pages.allowance.balance('テスト太郎'), Pages.allowance.balance('テスト花子')], [700, 500]);
+    [a, b, c].forEach((x) => Pages.allowance.remove(x.id));
+  });
+  await t('医療費控除', '年ごとの合計・補てん・10万円を超えた分', () => {
+    const y = today().getFullYear();
+    const xs = [
+      Pages.medical.add({ date: `${y}-03-01`, person: '本人', place: 'テスト病院', kind: '診療・治療', amount: 90000, covered: 10000 }),
+      Pages.medical.add({ date: `${y}-04-01`, person: '本人', place: 'テスト薬局', kind: '薬（処方・市販）', amount: 50000, covered: null }),
+      Pages.medical.add({ date: `${y - 1}-04-01`, person: '本人', place: 'テスト去年', kind: 'その他', amount: 99999, covered: null }),
+    ];
+    eq(Pages.medical.total(y), { paid: 140000, back: 10000, net: 130000, deduction: 30000 });
+    xs.forEach((x) => Pages.medical.remove(x.id));
+  });
+  await t('両替メモ', 'いちばん新しいレートで換算（両方向）', () => {
+    const a = Pages.exchange.add({ code: 'TST', rate: 100, date: plus(-10), amount: null, place: '' });
+    const b = Pages.exchange.add({ code: 'TST', rate: 150, date: T(), amount: null, place: '' });
+    eq([Pages.exchange.convert(10, 'TST', 'to'), Pages.exchange.convert(300, 'TST', 'from')], [1500, 2]);
+    Pages.exchange.remove(a.id); Pages.exchange.remove(b.id);
+  });
+
   await t('画面', 'すべてのページを開いてもエラーが出ない', async () => {
     const before = errors.length;
     const pages = [...document.querySelectorAll('.page')].map((p) => p.dataset.page);
