@@ -1196,3 +1196,16 @@ dialog[open] { animation: pop .22s var(--ease); }
 .bal.on { opacity: 1; filter: none; border-color: var(--accent); }
 .care-guide summary { cursor: pointer; color: var(--muted); }
 .care-guide ul { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 4px; }
+
+
+/* ===================== からだ ===================== */
+.ck-table { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
+.ck-table th, .ck-table td { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--hairline, var(--border)); }
+.ck-table th { color: var(--muted); font-weight: normal; font-size: .78rem; }
+.sleep-bars span { background: #7c6fd6; }
+.breath-stage { display: grid; place-items: center; min-height: 260px; margin: 12px 0; }
+.breath-circle { width: 220px; height: 220px; max-width: 70vw; max-height: 70vw; border-radius: 50%; display: grid; place-content: center; text-align: center; gap: 6px;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 35%, transparent), color-mix(in srgb, var(--accent) 12%, transparent)); border: 2px solid color-mix(in srgb, var(--accent) 50%, transparent);
+  transform: scale(.8); transition: transform .25s linear; font-size: 1.1rem; font-weight: 600; padding: 16px; }
+.breath-circle small { font-weight: normal; color: var(--muted); font-size: .8rem; }
+@media (prefers-reduced-motion: reduce) { .breath-circle { transition: none; } }

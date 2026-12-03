@@ -687,6 +687,37 @@
     Pages.care.remove(x.id);
   });
 
+  // ---------- 区切り5：からだ ----------
+  await t('周期', '平均の周期から次の予定日を出す（極端な値は除く）', () => {
+    const base = addDays(today(), -10);
+    const xs = [-90, -60, -30, 0].map((n) => Pages.cycle.add({ start: toISO(addDays(base, n)), end: '', flow: 'ふつう', symptoms: [], memo: '' }));
+    const c = Pages.cycle.info();
+    eq([c.length, c.day, toISO(c.next), c.daysToNext], [30, 11, toISO(addDays(base, 30)), 20]);
+    xs.forEach((x) => Pages.cycle.remove(x.id));
+  });
+  await t('検診結果', '基準値の判定', () => {
+    eq([Pages.checkup.judge('LDLコレステロール', 150), Pages.checkup.judge('HDLコレステロール', 35), Pages.checkup.judge('BMI', 22)], ['high', 'low', 'ok']);
+  });
+  await t('運動', '今週の合計分・消費カロリーの目安', () => {
+    const x = Pages.workout.add({ date: T(), kind: 'ウォーキング', minutes: 60, distance: 4, memo: '' });
+    ok(Pages.workout.weekMinutes() >= 60, '今週に入らない');
+    eq(Pages.workout.kcal({ kind: 'ランニング', minutes: 30 }), Math.round(8 * 60 * 0.5 * 1.05));
+    Pages.workout.remove(x.id);
+  });
+  await t('睡眠', '0時をまたぐ睡眠時間', () => {
+    eq([Pages.sleep.duration({ bed: '23:30', wake: '07:00' }), Pages.sleep.duration({ bed: '01:15', wake: '06:45' }), Pages.sleep.duration({ bed: '13:00', wake: '14:30' })], [450, 330, 90]);
+  });
+  await t('呼吸', 'タイマーを始めて途中でやめても動く・30秒未満は記録しない', async () => {
+    location.hash = '#mind'; await wait(30);
+    const n = Pages.mind.log().length;
+    Pages.mind.start('box', 1);
+    await wait(300);
+    ok(Pages.mind.running(), '始まらない');
+    ok($('#mi-phase').textContent.includes('吸う'), `表示：${$('#mi-phase').textContent}`);
+    Pages.mind.stop(false);
+    eq([Pages.mind.running(), Pages.mind.log().length], [false, n]);
+  });
+
   await t('画面', 'すべてのページを開いてもエラーが出ない', async () => {
     const before = errors.length;
     const pages = [...document.querySelectorAll('.page')].map((p) => p.dataset.page);

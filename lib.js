@@ -47,6 +47,11 @@ const DATA_KEYS = [
   'kurashi-meals-v1',    // 食事の記録
   'kurashi-plants-v1',   // 植物の水やり
   'kurashi-care-v1',     // 洗濯表示・お手入れ
+  'kurashi-cycle-v1',    // 周期の記録
+  'kurashi-checkup-v1',  // 健康診断の結果
+  'kurashi-workout-v1',  // 運動ログ
+  'kurashi-sleep-v1',    // 睡眠
+  'kurashi-mind-v1',     // 呼吸・瞑想・目の休憩の記録
 ];
 
 // CSV ファイルとして保存（Excel で文字化けしないよう BOM つき UTF-8）

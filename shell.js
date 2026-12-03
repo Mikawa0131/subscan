@@ -7,7 +7,7 @@
     home: [['home', '🏠 ホーム'], ['today', '📋 今日のまとめ'], ['yearly', '📖 1年のまとめ'], ['tools', '🧰 道具箱']],
     events: [['events', '📅 カレンダー'], ['anniv', '🎂 記念日'], ['expiry', '⏳ 期限'], ['trips', '🧳 旅行']],
     todo: [['todo', '✅ ToDo'], ['chores', '🧹 家事・お手入れ'], ['garbage', '🗑️ ゴミ出し'], ['plants', '🪴 植物'], ['care', '👕 洗濯表示']],
-    habits: [['habits', '🔥 習慣'], ['health', '🩺 体調・気分'], ['meds', '💊 お薬'], ['meals', '🥗 食事・水分']],
+    habits: [['habits', '🔥 習慣'], ['health', '🩺 体調・気分'], ['meds', '💊 お薬'], ['meals', '🥗 食事・水分'], ['cycle', '🌸 周期'], ['checkup', '🩺 検診結果'], ['workout', '🏃 運動'], ['sleep', '😴 睡眠'], ['mind', '🧘 呼吸・休憩']],
     budget: [['budget', '📒 家計簿'], ['subs', '💳 支払い'], ['income', '💴 定期収入'], ['assets', '📈 資産'], ['savings', '🎯 貯金'], ['loans', '🏦 ローン'], ['wish', '🛍️ 欲しいもの'], ['split', '🧮 割り勘'], ['points', '🎁 ふるさと納税・ポイント'], ['poikatsu', '🪙 ポイ活'], ['allowance', '👛 お小遣い帳'], ['medical', '🏥 医療費控除'], ['exchange', '💱 両替メモ']],
     shop: [['shop', '🛒 買い物リスト'], ['stock', '📦 在庫'], ['fridge', '🧊 冷蔵庫'], ['mealprep', '🍱 作り置き'], ['recipes', '🍳 レシピ・献立'], ['bousai', '⛑️ 防災備蓄']],
     notes: [['notes', '📝 メモ'], ['media', '📚 読書・映画'], ['cards', '🃏 単語帳'], ['goals', '🏁 目標'], ['family', '👪 家族・ペット'], ['emergency', '🆘 もしものとき']],
@@ -159,6 +159,7 @@
       ...Pages.poikatsu.soon(3).map(({ x, days }) => ({ days, html: `<li data-go="#poikatsu" class="${days < 0 ? 'over' : 'soon'}"><span class="dl-main">🪙 ${esc(x.name)} <span class="note">${esc(x.stage)}</span></span><span class="dl-when">${fmtDate(parseDate(x.deadline))}<small>${days < 0 ? '期限切れ' : days === 0 ? '今日まで' : `あと${days}日`}</small></span></li>` })),
       ...Pages.mealprep.soon().map(({ x, days }) => ({ days, html: `<li data-go="#mealprep" class="${days < 0 ? 'over' : 'soon'}"><span class="dl-main">🍱 ${esc(x.name)} <span class="note">残り${x.portions ?? '?'}食</span></span><span class="dl-when"><small>${days < 0 ? `${-days}日過ぎ` : days === 0 ? '今日まで' : '明日まで'}</small></span></li>` })),
       ...Pages.plants.due().map((x) => ({ days: Math.min(0, Pages.plants.left(x)), html: `<li data-go="#plants" class="soon"><span class="dl-main">🪴 ${esc(x.name)} に水やり</span><span class="dl-when"><small>${Pages.plants.left(x) < 0 ? `${-Pages.plants.left(x)}日遅れ` : '今日'}</small></span></li>` })),
+      ...(Pages.cycle.soon(3) ? [{ days: Pages.cycle.soon(3).daysToNext, html: `<li data-go="#cycle" class="soon"><span class="dl-main">🌸 次の予定日（目安）</span><span class="dl-when">${fmtDate(Pages.cycle.soon(3).next)}<small>${Pages.cycle.soon(3).daysToNext === 0 ? '今日ごろ' : `あと${Pages.cycle.soon(3).daysToNext}日`}</small></span></li>` }] : []),
       ...Pages.loans.unpaid().map((x) => ({ days: 0, html: `<li data-go="#loans" class="soon"><span class="dl-main">🏦 ${esc(x.name)} の支払い</span><span class="dl-when">${yen(x.monthly || 0)}<small>${x.day}日払い・未記録</small></span></li>` })),
     ].sort((a, b) => a.days - b.days);
     $('#home-soon').innerHTML = soon.length ? soon.slice(0, 6).map((s) => s.html).join('') : '<li class="empty">近い記念日・期限はありません</li>';
