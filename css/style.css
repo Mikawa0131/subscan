@@ -452,6 +452,7 @@ a { color: var(--accent); }
 /* 設定 */
 .set-section { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
 .set-section .note a { word-break: break-all; }
+.bk-status.warn { color: var(--danger, #d63939); font-weight: 600; }
 .sync-actions { display: grid; gap: 8px; }
 #sync-setup { display: grid; gap: 8px; }
 

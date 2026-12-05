@@ -43,6 +43,34 @@
     // 先頭に「ファイルの場所」と「テストの印」を足す
     // 隔離した iframe からはファイルを取りに行けない環境があるので、
     // スクリプトとスタイルの中身もこのページで読んで、HTML に直接埋め込む。
+    // index.html で読み込むファイルと、sw.js の APP_FILES（オフライン用の一覧）がそろっているかの確認。
+    // ファイルを足したときに片方だけ書き忘れると、オフラインのときだけ壊れるので、ここで見つける。
+    let resolveFileCheck;
+    const fileCheck = new Promise((r) => { resolveFileCheck = r; });
+    async function checkFileLists(srcs, get) {
+      const r = { group: 'ファイル一覧', name: 'index.html と sw.js（オフライン用）の一覧がそろっている', ok: true, msg: '' };
+      try {
+        const sw = await get('../sw.js');
+        const list = (sw.match(/const APP_FILES = \[([\s\S]*?)\];/) || [])[1];
+        if (!list) throw new Error('sw.js に APP_FILES が見つかりません');
+        const appFiles = [...list.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+        const need = ['index.html', 'css/style.css', 'manifest.webmanifest', ...srcs];
+        const missing = need.filter((f) => !appFiles.includes(f));
+        const extra = appFiles.filter((f) => f !== './' && !f.startsWith('icons/') && !need.includes(f));
+        const head = async (f) => { try { return (await fetch(`../${f}`, { method: 'HEAD', cache: 'no-store' })).ok; } catch { return false; } };
+        const notFound = (await Promise.all(appFiles.map(async (f) => ((await head(f)) ? null : f)))).filter(Boolean);
+        const msgs = [];
+        if (missing.length) msgs.push(`sw.js の APP_FILES に足りない：${missing.join(', ')}`);
+        if (extra.length) msgs.push(`index.html で読み込んでいない：${extra.join(', ')}`);
+        if (notFound.length) msgs.push(`ファイルが見つからない：${notFound.join(', ')}`);
+        r.ok = !msgs.length;
+        r.msg = msgs.join(' / ');
+      } catch (err) {
+        r.ok = false;
+        r.msg = err.message;
+      }
+      resolveFileCheck(r);
+    }
     (async () => {
       const get = async (u) => (await fetch(u, { cache: 'no-store' })).text();
       const safe = (js) => js.replace(/<\/script/gi, '<\\/script');
@@ -53,6 +81,7 @@
         .replace('<link rel="stylesheet" href="css/style.css" />', () => `<style>${css}</style>`);
       const srcs = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]);
       const codes = await Promise.all(srcs.map((s) => get(`../${s}`)));
+      checkFileLists(srcs, get);
       srcs.forEach((s, i) => { html = html.replace(`<script src="${s}"><\/script>`, () => `<script>/* ${s} */\n${safe(codes[i])}\n<\/script>`); });
       const tests = await get('tests.js');
       html = html
@@ -63,7 +92,7 @@
     const started = Date.now();
     const timer = setTimeout(() => { document.getElementById('summary').textContent = '⚠️ 30秒たっても結果が返ってきません（読み込みに失敗した可能性）'; }, 30000);
     const loadErrors = [];
-    window.addEventListener('message', (e) => {
+    window.addEventListener('message', async (e) => {
       if (e.source !== frame.contentWindow || !e.data) return;
       if (e.data.type === 'kurashi-test-error') {
         loadErrors.push(e.data.msg);
@@ -78,7 +107,10 @@
       }
       if (e.data.type !== 'kurashi-test-result') return;
       clearTimeout(timer);
-      const { results, errors, pass, total, perf } = e.data;
+      const { errors, perf } = e.data;
+      const results = [await fileCheck, ...e.data.results];
+      const pass = results.filter((r) => r.ok).length;
+      const total = results.length;
       const sum = document.getElementById('summary');
       const allOk = pass === total && !errors.length;
       sum.textContent = `${allOk ? '✅' : '❌'} ${pass} / ${total} 件 成功（${((Date.now() - started) / 1000).toFixed(1)}秒）`;

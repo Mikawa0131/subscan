@@ -98,13 +98,30 @@ function readStore(key, fallback) {
     return fallback;
   }
 }
+// 保存に失敗したとき：容量がいっぱいなら知らせる。
+// テスト用の隔離環境のように「そもそも保存できない」ときは、毎回出ると邪魔なので何もしない。
+function isQuotaError(e) {
+  return !!e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014);
+}
+function reportSaveError(e) {
+  if (!isQuotaError(e)) return false;
+  // 続けて失敗しても、お知らせは15秒に1回まで
+  if (Date.now() - (reportSaveError.at || 0) < 15000) return true;
+  reportSaveError.at = Date.now();
+  toast('⚠️ 容量がいっぱいで保存できませんでした。このまま閉じると今の変更は消えます',
+    { label: '整理する', run: () => Pages.openSettings?.('cleanup') }, 12000);
+  return true;
+}
+
 function writeStore(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* 保存できない環境 */ }
+  let saved = false;
+  try { localStorage.setItem(key, JSON.stringify(value)); saved = true; } catch (e) { reportSaveError(e); }
   // データが変わったら、少し後にレベル・バッジを確認する（まとめて1回）
   if (DATA_KEYS.includes(key)) {
     clearTimeout(writeStore.t);
     writeStore.t = setTimeout(() => Pages.game?.check(), 300);
   }
+  return saved;
 }
 
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
@@ -116,9 +133,9 @@ function addDays(d, n) {
 }
 const WEEKDAY = '日月火水木金土';
 
-// 画面下に短いお知らせを出す。action を渡すと「取り消し」などのボタンを付ける
+// 画面下に短いお知らせを出す。action を渡すと「取り消し」などのボタンを付ける。ms で表示する長さ（ミリ秒）を変えられる
 let toastTimer = null;
-function toast(msg, action) {
+function toast(msg, action, ms) {
   const el = $('#toast');
   el.textContent = msg;
   if (action) {
@@ -130,7 +147,7 @@ function toast(msg, action) {
   }
   el.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.hidden = true; }, action ? 5000 : 2600);
+  toastTimer = setTimeout(() => { el.hidden = true; }, ms || (action ? 5000 : 2600));
 }
 
 // LINE などへ送る：スマホの共有メニューを開く。使えない環境ではコピーする

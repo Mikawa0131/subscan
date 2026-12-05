@@ -1552,10 +1552,12 @@
 
       <div class="set-section">
         <div class="hist-title">バックアップ</div>
+        <p id="bk-status" class="note bk-status"></p>
         <div class="actions">
           <button type="button" id="btn-export" class="ghost">💾 全データを保存</button>
           <label class="ghost btn-like">📂 ファイルから復元<input id="file-import" type="file" accept="application/json" hidden /></label>
         </div>
+        <button type="button" id="bk-persist" class="ghost mini" hidden>🔒 この端末のデータを消されにくくする</button>
         <div class="actions">
           <button type="button" id="csv-budget-all" class="ghost">📄 家計簿をすべてCSVで保存</button>
           <button type="button" id="csv-subs" class="ghost">📄 支払い一覧をCSVで保存</button>

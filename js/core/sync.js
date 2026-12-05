@@ -324,5 +324,7 @@
   renderSettings();
   if (cfg.token) { setBadge('ok'); setTimeout(() => sync(), 800); }
 
-  Pages.sync = { sync, renderSettings, _snapshot: snapshot, _hash: hash, _encrypt: encrypt, _decrypt: decrypt };
+  // 最後に同期した時刻（同期していなければ null）。バックアップのおすすめで使う
+  const lastSyncAt = () => (cfg.gistId && cfg.lastSyncAt) || null;
+  Pages.sync = { sync, renderSettings, lastSyncAt, _snapshot: snapshot, _hash: hash, _encrypt: encrypt, _decrypt: decrypt };
 })();

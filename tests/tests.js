@@ -824,6 +824,39 @@
     eq(pages.length >= 20, true, 'ページ数：');
   });
 
+  // ---------- 保存・バックアップ ----------
+  await t('保存', '容量いっぱいで保存できないと、整理への案内を出す', () => {
+    reportSaveError.at = 0;
+    $('#toast').hidden = true;
+    eq(reportSaveError({ name: 'QuotaExceededError' }), true);
+    eq($('#toast').hidden, false, '表示：');
+    ok($('#toast').textContent.includes('容量がいっぱい'), $('#toast').textContent);
+    ok(!!$('#toast .toast-btn'), '「整理する」ボタンがない');
+    $('#toast').hidden = true;
+  });
+  await t('保存', '続けて失敗しても、お知らせは1回だけ', () => {
+    reportSaveError.at = 0;
+    reportSaveError({ name: 'QuotaExceededError' });
+    $('#toast').hidden = true;
+    reportSaveError({ name: 'QuotaExceededError' });
+    eq($('#toast').hidden, true);
+  });
+  await t('保存', '隔離環境のように「そもそも保存できない」ときは知らせない', () => {
+    reportSaveError.at = 0;
+    $('#toast').hidden = true;
+    eq(reportSaveError({ name: 'SecurityError' }), false);
+    eq($('#toast').hidden, true);
+  });
+  await t('保存', '「整理する」で設定のデータの整理を開く', async () => {
+    Pages.openSettings('cleanup');
+    await wait(30);
+    eq($('#dlg-settings').open, true);
+    ok($('#bk-status').textContent.length > 0, 'バックアップの状態が空');
+    $('#dlg-settings').close();
+  });
+  await t('バックアップ', '同期していなければ「最後のバックアップ」はなし', () => eq(Pages.backup.last({}), null));
+  await t('バックアップ', 'ファイルに保存した日を覚えている', () => eq(Pages.backup.last({ lastAt: '2026-11-01T00:00:00.000Z' }).how, 'ファイルに保存'));
+
   // ---------- 負荷テスト（?test=perf のとき）：1年分のデータで各画面の表示時間を測る ----------
   if (window.KURASHI_TEST === 'perf') {
     const t0 = today();

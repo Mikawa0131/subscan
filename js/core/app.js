@@ -28,7 +28,7 @@ function load() {
   }
 }
 function save() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(subs)); } catch { /* 保存できない環境 */ }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(subs)); } catch (e) { window.reportSaveError?.(e); } // lib.js にある
 }
 
 let subs = load();
@@ -615,7 +615,7 @@ function loadJSON(key, fallback) {
   }
 }
 function saveJSON(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* 保存できない環境 */ }
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { window.reportSaveError?.(e); } // lib.js にある
 }
 
 let settings = loadJSON(SETTINGS_KEY, { daysBefore: 1, notify: false });

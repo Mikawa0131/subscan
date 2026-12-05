@@ -347,7 +347,9 @@
   }
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
   const dlgSettings = $('#dlg-settings');
-  $('#btn-settings').addEventListener('click', () => {
+  // 設定を開く。section を渡すと、その欄まで送る（'cleanup' データの整理 / 'backup' バックアップ）
+  const SETTING_SECTIONS = { cleanup: '#cl-usage', backup: '#btn-export' };
+  function openSettings(section) {
     ui = readStore(UI_KEY, {}) || {};
     $('#form-settings').elements.theme.value = ui.theme || 'auto';
     $('#form-settings').elements.font.value = String(ui.font || 100);
@@ -356,8 +358,13 @@
     Pages.lock.renderSettings();
     Pages.features.renderSettings();
     Pages.cleanup.render();
-    dlgSettings.showModal();
-  });
+    renderBackup();
+    if (!dlgSettings.open) dlgSettings.showModal();
+    const target = SETTING_SECTIONS[section] && $(SETTING_SECTIONS[section]);
+    if (target) target.closest('.set-section').scrollIntoView({ block: 'start' });
+  }
+  Pages.openSettings = openSettings;
+  $('#btn-settings').addEventListener('click', () => openSettings());
   $('#settings-close').addEventListener('click', () => dlgSettings.close());
   $('#form-settings').querySelectorAll('input[name="theme"]').forEach((r) => r.addEventListener('change', (e) => {
     ui = { ...(readStore(UI_KEY, {}) || {}), theme: e.target.value };
@@ -404,8 +411,68 @@
     a.download = `kurashi-backup-${toISO(today())}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
+    writeStore(BACKUP_KEY, { ...backupState(), lastAt: new Date().toISOString() });
+    renderBackup();
     toast('バックアップを保存しました');
   });
+
+  // ---------- バックアップのおすすめ ----------
+  // データはこの端末のブラウザの中にしかないので、ときどき保存を促す。同期していれば、それをバックアップとみなす。
+  const BACKUP_KEY = 'kurashi-backup-v1'; // { firstAt, lastAt, remindedAt } ※この端末だけの記録（同期・バックアップの対象外）
+  const BACKUP_EVERY = 30; // この日数バックアップがなければ知らせる
+  const FIRST_GRACE = 7;   // 使いはじめてから、最初に知らせるまでの日数
+  const backupState = () => readStore(BACKUP_KEY, {}) || {};
+  const daysSince = (iso) => (iso ? Math.floor((Date.now() - new Date(iso).getTime()) / 86400000) : Infinity);
+  // ファイルへの保存と同期のうち、新しいほう
+  function lastBackup(st = backupState()) {
+    const synced = Pages.sync.lastSyncAt();
+    if (synced && (!st.lastAt || synced > st.lastAt)) return { at: synced, how: '同期' };
+    return st.lastAt ? { at: st.lastAt, how: 'ファイルに保存' } : null;
+  }
+  function hasData() {
+    return DATA_KEYS.some((k) => {
+      if (k === 'subscan-settings-v1') return false;
+      try { const v = localStorage.getItem(k); return !!v && v !== '[]' && v !== '{}'; } catch { return false; }
+    });
+  }
+  // 起動時：しばらくバックアップしていなければ知らせる（同じお知らせは7日に1回まで）
+  function maybeRemindBackup() {
+    if (window.KURASHI_TEST != null || !hasData()) return;
+    const st = backupState();
+    const now = new Date().toISOString();
+    if (!st.firstAt) { writeStore(BACKUP_KEY, { ...st, firstAt: now }); return; }
+    const last = lastBackup(st);
+    const due = last ? daysSince(last.at) >= BACKUP_EVERY : daysSince(st.firstAt) >= FIRST_GRACE;
+    if (!due || daysSince(st.remindedAt) < 7) return;
+    writeStore(BACKUP_KEY, { ...st, remindedAt: now });
+    setTimeout(() => toast(
+      last ? `💾 最後のバックアップから${daysSince(last.at)}日たちました` : '💾 まだバックアップがありません。故障や機種変更に備えて保存しておきましょう',
+      { label: '今すぐ保存', run: () => $('#btn-export').click() }, 10000,
+    ), 1500);
+  }
+  // 設定画面：最後のバックアップと、データが消されにくくなっているか
+  async function renderBackup() {
+    const last = lastBackup();
+    const d = last && daysSince(last.at);
+    $('#bk-status').textContent = last
+      ? `最後のバックアップ：${fmtDate(new Date(last.at))}（${last.how}・${d === 0 ? '今日' : `${d}日前`}）`
+      : 'まだバックアップしていません。この端末が壊れたり、ブラウザのデータを消したりすると、記録はすべてなくなります。';
+    $('#bk-status').classList.toggle('warn', !last || d >= BACKUP_EVERY);
+    const btn = $('#bk-persist');
+    btn.hidden = true;
+    try { if (navigator.storage?.persist && !(await navigator.storage.persisted())) btn.hidden = false; } catch { /* 使えない環境 */ }
+  }
+  $('#bk-persist').addEventListener('click', async () => {
+    let ok = false;
+    try { ok = await navigator.storage.persist(); } catch { /* 使えない環境 */ }
+    toast(ok ? '🔒 この端末のデータを消されにくくしました' : 'このブラウザでは許可されませんでした（ホーム画面に追加すると許可されやすくなります）', null, ok ? 2600 : 6000);
+    renderBackup();
+  });
+  // ホーム画面に追加したアプリとして開いたときは、確認なしで「消されにくく」を頼む（多くのブラウザはそのまま許可する）
+  if (window.KURASHI_TEST == null && matchMedia('(display-mode: standalone)').matches) {
+    navigator.storage?.persisted?.().then((p) => { if (!p) navigator.storage.persist(); }).catch(() => {});
+  }
+  Pages.backup = { last: lastBackup, maybeRemind: maybeRemindBackup, hasData };
 
   $('#file-import').addEventListener('change', async (e) => {
     const file = e.target.files[0];
@@ -451,6 +518,7 @@
   show(first);
   notifyDaily();
   Pages.features.maybeWelcome();
+  maybeRemindBackup();
 
   // 自動テスト（tests.html から ?test で開かれたときだけ読み込む）
   if (window.KURASHI_TEST != null) parent.postMessage({ type: 'kurashi-test-progress', name: 'アプリの読み込み完了' }, '*');
