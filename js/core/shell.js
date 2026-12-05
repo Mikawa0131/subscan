@@ -9,7 +9,7 @@
     todo: [['todo', 'ToDo', 'check'], ['chores', '家事・お手入れ', 'sparkle'], ['garbage', 'ゴミ出し', 'trash'], ['plants', '植物', 'sprout'], ['care', '洗濯表示', 'shirt']],
     habits: [['habits', '習慣', 'flame'], ['health', '体調・気分', 'heartpulse'], ['meds', 'お薬', 'pill'], ['meals', '食事・水分', 'bowl'], ['cycle', '周期', 'flower'], ['checkup', '検診結果', 'clipplus'], ['workout', '運動', 'dumbbell'], ['sleep', '睡眠', 'moon'], ['mind', '呼吸・休憩', 'wind']],
     budget: [['budget', '家計簿', 'receipt'], ['subs', '支払い', 'card'], ['income', '定期収入', 'banknote'], ['assets', '資産', 'trend'], ['savings', '貯金', 'target'], ['loans', 'ローン', 'bank'], ['wish', '欲しいもの', 'bag'], ['split', '割り勘', 'calc'], ['points', 'ふるさと納税・ポイント', 'gift'], ['poikatsu', 'ポイ活', 'coins'], ['allowance', 'お小遣い帳', 'yen'], ['medical', '医療費控除', 'medical'], ['exchange', '両替メモ', 'exchange']],
-    shop: [['shop', '買い物リスト', 'cart'], ['stock', '在庫', 'box'], ['fridge', '冷蔵庫', 'fridge'], ['mealprep', '作り置き', 'bento'], ['recipes', 'レシピ・献立', 'pot'], ['bousai', '防災備蓄', 'shield']],
+    shop: [['shop', '買い物リスト', 'cart'], ['stock', '在庫', 'box'], ['fridge', '冷蔵庫', 'fridge'], ['mealprep', '作り置き', 'bento'], ['recipes', 'レシピ・献立', 'pot'], ['bousai', '防災備蓄', 'helmet']],
     notes: [['notes', 'メモ', 'note'], ['media', '読書・映画', 'film'], ['cards', '単語帳', 'cards'], ['til', '今日の学び', 'bulb'], ['quotes', '名言', 'quote'], ['bucket', 'やりたいこと', 'star'], ['phrase', '1日1フレーズ', 'chat'], ['practice', '練習ログ', 'music'], ['goals', '目標', 'flag'], ['family', '家族・ペット', 'users'], ['emergency', 'もしものとき', 'alert']],
   };
   const exists = (p) => !!document.querySelector(`.page[data-page="${p}"]`);
