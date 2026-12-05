@@ -48,7 +48,7 @@
     let resolveFileCheck;
     const fileCheck = new Promise((r) => { resolveFileCheck = r; });
     async function checkFileLists(srcs, get) {
-      const r = { group: 'ファイル一覧', name: 'index.html と sw.js（オフライン用）の一覧がそろっている', ok: true, msg: '' };
+      const r = { group: 'ファイル一覧', name: 'index.html と sw.js（オフライン用）の一覧がそろっていて、読み込み制限（CSP）に合っている', ok: true, msg: '' };
       try {
         const sw = await get('../sw.js');
         const list = (sw.match(/const APP_FILES = \[([\s\S]*?)\];/) || [])[1];
@@ -63,6 +63,11 @@
         if (missing.length) msgs.push(`sw.js の APP_FILES に足りない：${missing.join(', ')}`);
         if (extra.length) msgs.push(`index.html で読み込んでいない：${extra.join(', ')}`);
         if (notFound.length) msgs.push(`ファイルが見つからない：${notFound.join(', ')}`);
+        // 読み込み制限（CSP）：index.html に直接書いたスクリプトは制限で止まるので、ファイルに分ける
+        const index = await get('../index.html');
+        if (!/<meta http-equiv="Content-Security-Policy"/.test(index)) msgs.push('index.html に読み込み制限（CSP）がない');
+        const inline = (index.match(/<script(?![^>]*\ssrc=)[^>]*>/g) || []).length;
+        if (inline) msgs.push(`index.html に直接書いたスクリプトが ${inline} 個ある（CSP で止まるので js/ のファイルに移す）`);
         r.ok = !msgs.length;
         r.msg = msgs.join(' / ');
       } catch (err) {
@@ -78,6 +83,8 @@
       const css = await get('../css/style.css');
       html = html
         .replace(/<link rel="(manifest|icon|apple-touch-icon)"[^>]*>/g, '')
+        // 読み込み制限（CSP）は外す：テストはファイルを直接書き込んで動かすので、制限があると動かない
+        .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, '')
         .replace('<link rel="stylesheet" href="css/style.css" />', () => `<style>${css}</style>`);
       const srcs = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]);
       const codes = await Promise.all(srcs.map((s) => get(`../${s}`)));

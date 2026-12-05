@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <!-- 読み込み制限（CSP）：決まった相手以外からは、スクリプトの読み込みや通信をしない。
+       相手を足すとき：天気＝open-meteo、同期＝api.github.com、QRコード＝cdnjs、レシート読み取り＝jsdelivr と tessdata（文字のデータ） -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://api.github.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <title>くらし帳</title>
   <meta name="theme-color" content="#3b6ef5" />
   <meta name="description" content="支払い・家計簿・ToDo・習慣・メモをまとめた、暮らしの管理アプリ" />
@@ -15,30 +18,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="css/style.css" />
-  <script>
-    // 自動テストのときは、読み込み中のエラーもテスト画面に知らせる
-    // テストモード：tests.html が埋め込んだ印（__KURASHI_TEST__）か、URL の ?test
-    window.KURASHI_TEST = window.__KURASHI_TEST__ || new URLSearchParams(location.search).get('test');
-    if (window.KURASHI_TEST != null) {
-      addEventListener('error', (e) => parent.postMessage({
-        type: 'kurashi-test-error',
-        msg: e.target && e.target !== window ? `読み込めないファイル：${e.target.src || e.target.href}` : `${e.message} @${(e.filename || '').split('/').pop()}:${e.lineno}`,
-      }, '*'), true);
-      // 各スクリプトが読み込まれた順番も知らせる（どこで止まったか分かるように）
-      document.addEventListener('load', (e) => { if (e.target.tagName === 'SCRIPT') parent.postMessage({ type: 'kurashi-test-progress', name: `読み込み：${e.target.src.split('/').pop()}` }, '*'); }, true);
-      parent.postMessage({ type: 'kurashi-test-progress', name: 'アプリの読み込み開始' }, '*');
-    }
-    // 画面のちらつきを防ぐため、テーマ（ライト/ダーク）は最初に反映する
-    try {
-      const ui0 = JSON.parse(localStorage.getItem('kurashi-ui-v1') || '{}');
-      const t = ui0.theme;
-      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
-      if (ui0.font) document.documentElement.style.fontSize = `${ui0.font}%`;
-      if (ui0.accent) document.documentElement.dataset.accent = ui0.accent;
-      // ロックを設定している場合は、中身を表示する前に隠しておく
-      if (JSON.parse(localStorage.getItem('kurashi-ui-v1') || '{}').lock) document.documentElement.classList.add('locked');
-    } catch (e) { /* 無視 */ }
-  </script>
+  <script src="js/core/boot.js"></script>
 </head>
 <body>
 
