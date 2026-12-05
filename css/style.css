@@ -499,19 +499,44 @@ a { color: var(--accent); }
 .cal-legend { margin-top: 8px; }
 
 /* 家計簿：推移・比較 */
-.trend { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; height: 170px; align-items: end; }
-.trend-col {
-  all: unset; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
-  height: 100%; border-radius: 6px; gap: 2px;
+/* 棒の上の数字（16px）・棒の描ける高さ（--plot）・月の名前（--lbl）を固定して、平均や予算の線と高さをそろえる */
+.trend {
+  --plot: 130px; --lbl: 34px;
+  position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px;
+  height: calc(var(--plot) + var(--lbl) + 18px); align-items: end; margin-top: 4px;
 }
-.trend-col:hover, .trend-col:focus-visible { background: var(--bg); }
+.trend-col {
+  all: unset; cursor: pointer; position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+  height: 100%; border-radius: 8px;
+}
+.trend-col:hover, .trend-col:focus-visible { background: color-mix(in srgb, var(--sunken) 70%, transparent); }
 .trend-col:focus-visible { outline: 2px solid var(--accent); }
-.trend-col .bar-v { width: min(60%, 36px); background: var(--accent); opacity: .5; border-radius: 4px 4px 0 0; min-height: 2px; }
-.trend-col.selected .bar-v { opacity: 1; }
-.trend-col .val { font-size: .68rem; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); }
-.trend-col.selected .val { color: var(--text); font-weight: 700; }
-.trend-col .lbl { font-size: .75rem; color: var(--muted); }
+.trend-col .bar-v {
+  position: relative; width: min(55%, 24px); height: calc(var(--plot) * var(--p)); min-height: 2px;
+  background: color-mix(in srgb, var(--accent) 38%, var(--surface)); border-radius: 4px 4px 0 0;
+}
+.trend-col.selected .bar-v { background: var(--accent); }
+/* 途中の月は、まだ増える分を斜線で示す */
+.trend-col.partial .bar-v { background-image: repeating-linear-gradient(135deg, transparent 0 3px, color-mix(in srgb, var(--surface) 45%, transparent) 3px 5px); }
+.trend-col .val {
+  position: absolute; bottom: calc(100% + 3px); left: 50%; transform: translateX(-50%);
+  font-size: .7rem; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--text); visibility: hidden;
+}
+.trend-col.selected .val { visibility: visible; font-weight: 700; }
+.trend-col:hover .val, .trend-col:focus-visible .val { visibility: visible; }
+.trend-col .lbl { height: var(--lbl); padding-top: 6px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; font-size: .75rem; color: var(--muted); line-height: 1.2; }
+.trend-col .lbl small { font-size: .62rem; }
 .trend-col.selected .lbl { color: var(--text); font-weight: 700; }
+.trend-ref {
+  position: absolute; left: 0; right: 0; bottom: calc(var(--lbl) + var(--plot) * var(--p));
+  border-top: 1px solid var(--muted); opacity: .55; pointer-events: none;
+}
+.trend-ref.budget { border-top-color: var(--danger); opacity: .9; }
+.ref-key { display: inline-block; width: 14px; height: 0; border-top: 2px solid var(--muted); opacity: .7; vertical-align: middle; margin-right: 4px; }
+.ref-key.budget { border-top-color: var(--danger); }
+.trend-table table { margin-top: 6px; font-size: .82rem; font-variant-numeric: tabular-nums; border-collapse: collapse; }
+.trend-table td, .trend-table th { padding: 3px 12px 3px 0; text-align: left; }
+.trend-table td + td, .trend-table th + th { text-align: right; }
 .compare-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
 .compare-list li { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 6px 10px; background: var(--bg); border-radius: 8px; font-size: .88rem; font-variant-numeric: tabular-nums; }
 .compare-list li.total { background: var(--accent-soft); font-weight: 600; }

@@ -152,26 +152,38 @@
   const monthExpense = (y, m, uptoDay = 31) => monthTx(y, m)
     .filter((t) => t.type === 'expense' && Number(t.date.slice(8)) <= uptoDay);
 
+  // 支出の推移（6か月の縦棒）。数字は選んでいる月だけ棒の上に出し、ほかの月は触れたときに出す。
+  // 平均（と月の予算）を細い線で引いて、多い・少ないを比べやすくする。
   function renderTrend() {
+    const t = today();
     const months = Array.from({ length: 6 }, (_, i) => {
       const d = new Date(cursor.y, cursor.m - 5 + i, 1);
       const y = d.getFullYear(), m = d.getMonth();
-      return { y, m, total: total(monthExpense(y, m)) };
+      const partial = y === t.getFullYear() && m === t.getMonth(); // 今月はまだ途中
+      return { y, m, total: total(monthExpense(y, m)), partial };
     });
-    const max = Math.max(...months.map((x) => x.total), 1);
-    const nonzero = months.filter((x) => x.total);
-    const avg = nonzero.length ? nonzero.reduce((a, x) => a + x.total, 0) / nonzero.length : 0;
-    $('#bd-trend-note').textContent = avg ? `平均 ${yen(avg)}` : '';
-    $('#bd-trend').innerHTML = months.map((x, i) => {
-      const sel = i === 5;
-      const pct = (x.total / max) * 100;
-      return `<button class="trend-col ${sel ? 'selected' : ''}" data-ym="${x.y}-${x.m}" role="listitem"
-          aria-label="${x.y}年${x.m + 1}月 支出 ${yen(x.total)}" title="${x.y}年${x.m + 1}月 ${yen(x.total)}">
-          <span class="val">${x.total ? yen(x.total) : ''}</span>
-          <span class="bar-v" style="height:${pct}%"></span>
-          <span class="lbl">${x.m + 1}月</span>
+    // 平均は、記録がある「終わった月」だけで出す（途中の今月を入れると低く出るので）
+    const done = months.filter((x) => x.total && !x.partial);
+    const avg = done.length ? done.reduce((a, x) => a + x.total, 0) / done.length : 0;
+    const budget = Number(state.budget) || 0;
+    const max = Math.max(...months.map((x) => x.total), avg, budget, 1) * 1.08;
+    const p = (v) => Math.min(1, v / max).toFixed(4);
+    const partialNow = months.find((x) => x.partial);
+    // 線の名前はグラフの中に書かず（値が近いと重なるので）、見出しの横に線の見本つきで出す
+    $('#bd-trend-note').innerHTML = [avg ? `<span class="ref-key avg"></span>平均 ${yen(avg)}` : '', budget ? `<span class="ref-key budget"></span>予算 ${yen(budget)}` : ''].filter(Boolean).join('　');
+    const ref = (v, cls) => (v ? `<div class="trend-ref ${cls}" style="--p:${p(v)}" aria-hidden="true"></div>` : '');
+    $('#bd-trend').innerHTML = ref(budget, 'budget') + ref(avg, 'avg')
+      + months.map((x, i) => {
+        const sel = i === 5;
+        const name = `${x.y}年${x.m + 1}月${x.partial ? `（${t.getDate()}日まで）` : ''}`;
+        return `<button class="trend-col ${sel ? 'selected' : ''} ${x.partial ? 'partial' : ''}" data-ym="${x.y}-${x.m}" role="listitem"
+          aria-label="${name} 支出 ${yen(x.total)}" title="${name} 支出 ${yen(x.total)}">
+          <span class="bar-v" style="--p:${p(x.total)}"><span class="val">${yen(x.total)}</span></span>
+          <span class="lbl">${x.m + 1}月${x.partial ? '<small>途中</small>' : ''}</span>
         </button>`;
-    }).join('');
+      }).join('');
+    $('#bd-trend-table').innerHTML = `<tr><th>月</th><th>支出</th></tr>${months.map((x) => `<tr><td>${x.y}年${x.m + 1}月${x.partial ? '（途中）' : ''}</td><td>${yen(x.total)}</td></tr>`).join('')}`;
+    $('#bd-trend-foot').textContent = partialNow ? `${partialNow.m + 1}月は${t.getDate()}日までの合計です。平均は記録のある終わった月から出しています。` : '';
   }
 
   function renderCompare() {
