@@ -1,0 +1,18 @@
+# プッシュとプルリクエストのたびに、自動テスト（tests/tests.html）を画面のない Chrome で実行する。
+# 結果は GitHub の「Actions」タブで見られる。失敗するとメールで知らせが届く。
+name: 自動テスト
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch: # Actions タブから手で実行もできる
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      # ubuntu-latest には Chrome と Python が最初から入っている
+      - name: テストを実行
+        run: bash tests/run-headless.sh

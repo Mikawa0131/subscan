@@ -57,7 +57,8 @@
 │   ├── money/            💰 お金
 │   ├── shopping/         🛒 買い物・食
 │   └── notes/            📝 メモ・学び
-└── tests/                自動テスト
+├── tests/                自動テスト
+└── .github/workflows/    GitHub Actions（プッシュのたびに自動テスト）
 ```
 
 はじめて読むなら `index.html` → `js/core/app.js`（共通の関数）→ `js/core/lib.js`（保存・通知などの小道具）→ `js/core/shell.js`（タブの切り替え）の順がおすすめです。
@@ -94,6 +95,8 @@
 | | `goals.js` `family.js` `emergency.js` | 目標、家族・ペット、もしものとき |
 | | `learn.js` | 今日の学び・名言・やりたいこと・1日1フレーズ・練習ログ |
 | `tests/` | `tests.html` `tests.js` | 自動テスト |
+| | `run-headless.sh` | 自動テストを画面のない Chrome で実行（GitHub Actions でも使う） |
+| `.github/workflows/` | `test.yml` | プッシュのたびに自動テストを実行する設定 |
 
 ## ローカルで動かす
 
@@ -107,6 +110,13 @@ py serve.py
 
 http://localhost:5173/tests/tests.html （公開サイトでは `/subscan/tests/tests.html`）を開くと、アプリを**保存できない隔離環境**で動かして110以上の項目を確認します。あなたのデータには触れません。
 `index.html` で読み込むファイルと `sw.js` の `APP_FILES` がそろっているかも確認するので、ファイルを足したら一度開いてください。
+
+GitHub にプッシュすると、**GitHub Actions が同じテストを自動で実行**します（`.github/workflows/test.yml`）。結果はリポジトリの「Actions」タブで見られ、失敗するとメールで知らせが届きます。
+手元で画面を開かずに実行することもできます（Windows の Git Bash の場合）：
+
+```bash
+PYTHON=py CHROME="/c/Program Files/Google/Chrome/Application/chrome.exe" bash tests/run-headless.sh
+```
 `tests/tests.html?perf` は1年分のデータを作って、各画面の表示時間とデータ量を測ります。
 
 ## 更新するとき

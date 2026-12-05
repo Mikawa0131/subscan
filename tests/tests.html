@@ -101,6 +101,7 @@
         return;
       }
       if (e.data.type === 'kurashi-test-progress') {
+        console.log(`[test] ${e.data.name}`); // 画面のないブラウザ（自動実行）でも、どこまで進んだか分かるように
         window.__progress = (window.__progress || []).concat(e.data.name);
         if (!window.__testResult) document.getElementById('summary').textContent = `実行中… ${e.data.name}`;
         return;
@@ -115,6 +116,10 @@
       const allOk = pass === total && !errors.length;
       sum.textContent = `${allOk ? '✅' : '❌'} ${pass} / ${total} 件 成功（${((Date.now() - started) / 1000).toFixed(1)}秒）`;
       sum.className = allOk ? 'ok' : 'ng';
+      // 自動実行（CI）向け：結果をコンソールにも出す。最後の行の [test-result] で成否を判定できる
+      results.filter((r) => !r.ok).forEach((r) => console.log(`[test-ng] ${r.group}：${r.name}：${r.msg}`));
+      errors.forEach((m) => console.log(`[test-ng] 画面のエラー：${m}`));
+      console.log(`[test-result] ${allOk ? 'OK' : 'NG'} ${pass}/${total}`);
       document.getElementById('errors').textContent = errors.length ? `画面のエラー：${errors.join(' / ')}` : '';
       const ul = document.getElementById('results');
       ul.innerHTML = '';
