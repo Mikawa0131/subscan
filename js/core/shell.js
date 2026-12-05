@@ -16,6 +16,7 @@
   for (const g of Object.keys(GROUPS)) GROUPS[g] = GROUPS[g].filter(([p]) => exists(p));
   const GROUP_OF = Object.fromEntries(Object.entries(GROUPS).flatMap(([g, ps]) => ps.map(([p]) => [p, g])));
   const PAGE_NAMES = Object.keys(GROUP_OF);
+  Pages.groupOf = (page) => GROUP_OF[page]; // ページ → 下のタブ（おすすめで「使う機能」かどうかを見るのに使う）
   const PAGE_KEY = 'kurashi-page-v1';
   let currentPage = 'home';
 

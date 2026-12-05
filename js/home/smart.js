@@ -29,7 +29,15 @@
     const h = now().getHours();
     const t = today();
     const out = [];
-    const add = (icon, text, go, prio = 5) => out.push({ icon, text, go, prio });
+    const add = (icon, text, go, prio = 5) => {
+      // 「使う機能」で外した機能のおすすめは出さない
+      const g = Pages.groupOf?.(go.slice(1));
+      if (g && !Pages.features.enabled(g)) return;
+      out.push({ icon, text, go, prio });
+    };
+    // 記録したことがない人には「少なめです」「0分です」と言わない（使っていない機能の催促になるので）
+    const usesWater = () => [...Array(14)].some((_, i) => Pages.health.day(toISO(addDays(t, -i))).water != null);
+    const usesWorkout = () => Pages.workout.all().length > 0;
     safe(() => {
       if (h >= 17) Pages.garbage.on(addDays(t, 1)).forEach((x) => add('🗑️', `明日は「${x.name}」の日です。今夜のうちにまとめておきましょう`, '#garbage', 1));
       else if (h < 10) Pages.garbage.on(t).forEach((x) => add('🗑️', `今日は「${x.name}」の日です${x.memo ? `（${x.memo}）` : ''}`, '#garbage', 1));
@@ -45,8 +53,8 @@
     safe(() => { const p = Pages.plants.due(); if (p.length) add('🪴', `${p.map((x) => x.name).slice(0, 3).join('・')}に水やりの時期です`, '#plants', 3); });
     safe(() => { Pages.loans.unpaid().forEach((x) => add('🏦', `「${x.name}」の今月分を記録しましょう`, '#loans', 3)); });
     safe(() => { Pages.poikatsu.soon(2).forEach(({ x }) => add('🪙', `ポイ活「${x.name}」の期限が近いです（${x.stage}）`, '#poikatsu', 2)); });
-    safe(() => { if (h >= 14 && (Pages.health.day(toISO(t)).water || 0) < 4) add('💧', '水分が少なめです。コップ1杯どうぞ', '#meals', 4); });
-    safe(() => { if (t.getDay() >= 4 || t.getDay() === 0) { const m = Pages.workout.weekMinutes(); if (m < 60) add('🏃', `今週の運動は${m}分。10分だけ歩いてみませんか？`, '#workout', 5); } });
+    safe(() => { if (h >= 14 && usesWater() && (Pages.health.day(toISO(t)).water || 0) < 4) add('💧', '水分が少なめです。コップ1杯どうぞ', '#meals', 4); });
+    safe(() => { if ((t.getDay() >= 4 || t.getDay() === 0) && usesWorkout()) { const m = Pages.workout.weekMinutes(); if (m < 60) add('🏃', `今週の運動は${m}分。10分だけ歩いてみませんか？`, '#workout', 5); } });
     safe(() => { const a = Pages.sleep.avg7(); if (a != null && a < 360) add('😴', `この7日の睡眠は平均${Math.floor(a / 60)}時間${Math.round(a % 60)}分。今夜は早めに休みましょう`, '#sleep', 4); });
     safe(() => { if (h >= 18) { const left = Pages.habits.list().filter((x) => !x.doneToday); if (left.length) add('🔥', `今日の習慣があと${left.length}つ：${left.slice(0, 3).map((x) => x.name).join('・')}`, '#habits', 3); } });
     safe(() => { const n = Pages.cards.dueTotal(); if (n >= 5) add('🃏', `単語帳の復習が${n}枚たまっています`, '#cards', 5); });

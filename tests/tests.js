@@ -777,6 +777,24 @@
     ok($('#home-tips').textContent.includes('テスト牛乳'), 'ホームに出ない');
     Pages.fridge.remove(f.id); Pages.plants.remove(p.id);
   });
+  await t('おすすめ', '「使う機能」で外した機能のおすすめは出ない', () => {
+    const f = Pages.fridge.add({ name: 'テスト豆腐', place: '冷蔵', date: T(), qty: '' });
+    const box = (Pages.features.renderSettings(), $('#settings-features'));
+    const shop = box.querySelector('input[value="shop"]');
+    shop.checked = false;
+    shop.dispatchEvent(new Event('change', { bubbles: true }));
+    try {
+      ok(!Pages.smart.suggestions().some((x) => x.go === '#fridge'), '外した「買い物」の冷蔵庫が出ています');
+    } finally {
+      shop.checked = true;
+      shop.dispatchEvent(new Event('change', { bubbles: true }));
+      Pages.fridge.remove(f.id);
+    }
+  });
+  await t('おすすめ', '記録したことがなければ、水分・運動の催促は出ない', () => {
+    if (Pages.workout.all().length) return; // ほかのテストの記録が残っているときは確かめられない
+    ok(!Pages.smart.suggestions().some((x) => x.go === '#workout' || x.go === '#meals'), '使っていないのに催促が出ています');
+  });
   await t('季節の飾り', '日付ごとの飾り', () => {
     const S = (m, d) => Pages.smart.season(new Date(2026, m - 1, d)).emoji;
     eq([S(1, 1), S(3, 3), S(4, 1), S(7, 7), S(10, 31), S(12, 24), S(12, 31), S(2, 20)], ['🎍', '🎎', '🌸', '🎋', '🎃', '🎄', '🔔', '⛄']);
