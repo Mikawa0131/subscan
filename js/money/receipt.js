@@ -52,7 +52,7 @@
   async function read(file) {
     const ui = readStore(UI_KEY, {}) || {};
     if (!ui.ocrOk) {
-      if (!confirm('レシートの読み取り（試験版）を使います。\n\n・はじめての時だけ、読み取りの仕組みと日本語のデータ（約10MB）をインターネットから読み込みます\n・写真そのものは、どこにも送りません\n・読み取りは完ぺきではないので、金額は必ず確認してください\n\n続けますか？')) return null;
+      if (!await ask('レシートの読み取り（試験版）を使います。\n\n・はじめての時だけ、読み取りの仕組みと日本語のデータ（約10MB）をインターネットから読み込みます\n・写真そのものは、どこにも送りません\n・読み取りは完ぺきではないので、金額は必ず確認してください\n\n続けますか？')) return null;
       writeStore(UI_KEY, { ...ui, ocrOk: true });
     }
     toast('📷 レシートを読み取っています…（はじめては1分ほどかかります）');
@@ -77,7 +77,7 @@
       toast(r.amount ? `読み取りました：${yen(r.amount)}${r.store ? `（${r.store}）` : ''}。内容を確認して「追加」を押してください` : '金額を読み取れませんでした。手で入れてください');
       f.amount.focus();
     } catch (err) {
-      alert(err.message || '読み取れませんでした');
+      await notice(err.message || '読み取れませんでした');
     }
   });
 

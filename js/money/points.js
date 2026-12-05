@@ -84,14 +84,14 @@
     save();
     return item;
   }
-  $('#fz-list').addEventListener('click', (e) => {
+  $('#fz-list').addEventListener('click', async (e) => {
     const li = e.target.closest('li[data-id]');
     if (!li) return;
     const d = yearData();
     const x = d.items.find((i) => i.id === li.dataset.id);
     if (!x) return;
     if (e.target.closest('[data-sent]')) x.sent = !x.sent;
-    else if (e.target.closest('[data-del]')) { if (!confirm(`${x.city} への寄付を削除しますか？`)) return; d.items = d.items.filter((i) => i.id !== x.id); }
+    else if (e.target.closest('[data-del]')) { if (!await ask(`${x.city} への寄付を削除しますか？`)) return; d.items = d.items.filter((i) => i.id !== x.id); }
     else return;
     save();
     render();
@@ -111,17 +111,17 @@
     save();
     return x;
   }
-  $('#pt-list').addEventListener('click', (e) => {
+  $('#pt-list').addEventListener('click', async (e) => {
     const li = e.target.closest('li[data-id]');
     if (!li) return;
     const p = state.points.find((i) => i.id === li.dataset.id);
     if (!p) return;
     if (e.target.closest('[data-use]')) {
-      const v = prompt(`「${p.name}」の今の残り（${p.unit}）`, p.amount ?? '');
+      const v = await askText(`「${p.name}」の今の残り（${p.unit}）`, p.amount ?? '');
       if (v === null) return;
       p.amount = v === '' ? null : Math.max(0, Number(v) || 0);
     } else if (e.target.closest('[data-del]')) {
-      if (!confirm(`「${p.name}」を削除しますか？`)) return;
+      if (!await ask(`「${p.name}」を削除しますか？`)) return;
       state.points = state.points.filter((i) => i.id !== p.id);
     } else return;
     save();

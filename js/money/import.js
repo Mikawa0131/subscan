@@ -108,7 +108,7 @@
 
   async function open(file) {
     const table = parseCSV(await readText(file));
-    if (table.length < 2) { alert('明細が読み取れませんでした（CSV形式のファイルを選んでください）'); return; }
+    if (table.length < 2) { await notice('明細が読み取れませんでした（CSV形式のファイルを選んでください）'); return; }
     // 見出しの行：日付らしい値がない最初の行
     const hi = table.findIndex((r) => !r.some((c) => parseDate(c)));
     const hIndex = hi >= 0 && hi < 5 ? hi : -1;
@@ -142,7 +142,7 @@
   $('#im-file').addEventListener('change', (e) => {
     const file = e.target.files[0];
     e.target.value = '';
-    if (file) open(file).catch(() => alert('ファイルを読み込めませんでした'));
+    if (file) open(file).catch(() => notice('ファイルを読み込めませんでした'));
   });
 
   Pages.importCSV = { parseCSV, parseDate, parseAmount, open };

@@ -137,17 +137,17 @@
     shareText(tr.title, text);
   });
   $('#tr-memo').addEventListener('input', (e) => { const tr = cur(); if (tr) { tr.memo = e.target.value; save(); } });
-  $('#tr-split').addEventListener('click', () => {
+  $('#tr-split').addEventListener('click', async () => {
     const tr = cur();
     if (!tr) return;
-    const members = (prompt('割り勘するメンバー（「、」区切り）', 'わたし、') || '').split(/[、,，\s]+/).map((s) => s.trim()).filter(Boolean);
-    if (members.length < 2) { if (members.length) alert('2人以上入れてください'); return; }
+    const members = (await askText('割り勘するメンバー（「、」区切り）', 'わたし、') || '').split(/[、,，\s]+/).map((s) => s.trim()).filter(Boolean);
+    if (members.length < 2) { if (members.length) await notice('2人以上入れてください'); return; }
     Pages.split.create(tr.title, members);
     location.hash = '#split';
   });
-  $('#tr-delete').addEventListener('click', () => {
+  $('#tr-delete').addEventListener('click', async () => {
     const tr = cur();
-    if (!tr || !confirm(`「${tr.title}」を削除しますか？（家計簿の記録は残ります）`)) return;
+    if (!tr || !await ask(`「${tr.title}」を削除しますか？（家計簿の記録は残ります）`)) return;
     if (tr.eventId) Pages.events.remove(tr.eventId);
     trips = trips.filter((x) => x.id !== tr.id);
     curId = null;

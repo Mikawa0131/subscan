@@ -103,8 +103,8 @@
   }
   $('#lock-save').addEventListener('click', async () => {
     const p1 = $('#lock-pin').value, p2 = $('#lock-pin2').value;
-    if (!/^\d{4,8}$/.test(p1)) { alert('暗証番号は4〜8けたの数字にしてください'); return; }
-    if (p1 !== p2) { alert('確認用の暗証番号が一致しません'); return; }
+    if (!/^\d{4,8}$/.test(p1)) { await notice('暗証番号は4〜8けたの数字にしてください'); return; }
+    if (p1 !== p2) { await notice('確認用の暗証番号が一致しません'); return; }
     const salt = crypto.getRandomValues(new Uint8Array(16));
     const ui = getUI();
     ui.lock = { salt: b64(salt), hash: await digest(p1, salt), len: p1.length, after: Number($('#lock-after').value) };
@@ -121,8 +121,8 @@
     writeStore(UI_KEY, ui);
     renderSettings();
   });
-  $('#lock-off').addEventListener('click', () => {
-    if (!confirm('ロックを解除しますか？（次からは暗証番号なしで開けます）')) return;
+  $('#lock-off').addEventListener('click', async () => {
+    if (!await ask('ロックを解除しますか？（次からは暗証番号なしで開けます）')) return;
     const ui = getUI();
     delete ui.lock;
     writeStore(UI_KEY, ui);

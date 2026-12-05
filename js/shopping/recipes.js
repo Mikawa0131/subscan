@@ -97,9 +97,9 @@
     render();
   });
   $('#rc-cancel').addEventListener('click', () => dlg.close());
-  $('#rc-delete').addEventListener('click', () => {
+  $('#rc-delete').addEventListener('click', async () => {
     const r = byId(editingId);
-    if (!r || !confirm(`レシピ「${r.name}」を削除しますか？`)) return;
+    if (!r || !await ask(`レシピ「${r.name}」を削除しますか？`)) return;
     state.recipes = state.recipes.filter((x) => x.id !== r.id);
     for (const day of Object.values(state.plan)) for (const k of Object.keys(day)) if (day[k] === r.id) delete day[k];
     save();

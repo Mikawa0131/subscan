@@ -125,8 +125,8 @@
     else if (session.shown && ['1', '2', '3'].includes(e.key)) grade(Number(e.key) - 1);
   });
 
-  $('#cd-new-deck').addEventListener('click', () => {
-    const name = (prompt('単語帳の名前（例：英単語、TOEIC、宅建）', '') || '').trim();
+  $('#cd-new-deck').addEventListener('click', async () => {
+    const name = (await askText('単語帳の名前（例：英単語、TOEIC、宅建）', '') || '').trim();
     if (!name) return;
     const d = { id: uid(), name };
     state.decks.push(d);
@@ -142,9 +142,9 @@
     session = null;
     render();
   });
-  $('#cd-del-deck').addEventListener('click', () => {
+  $('#cd-del-deck').addEventListener('click', async () => {
     const d = deck();
-    if (!d || !confirm(`単語帳「${d.name}」とカード${deckCards().length}枚を削除しますか？`)) return;
+    if (!d || !await ask(`単語帳「${d.name}」とカード${deckCards().length}枚を削除しますか？`)) return;
     state.cards = state.cards.filter((c) => c.deck !== d.id);
     state.decks = state.decks.filter((x) => x.id !== d.id);
     deckId = null;

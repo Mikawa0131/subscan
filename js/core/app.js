@@ -544,10 +544,10 @@ $('#hist-list').addEventListener('click', (e) => {
 });
 
 $('#btn-cancel').addEventListener('click', () => dlg.close());
-$('#btn-delete').addEventListener('click', () => {
+$('#btn-delete').addEventListener('click', async () => {
   const id = form.elements.id.value;
   const s = subs.find((x) => x.id === id);
-  if (!s || !confirm(`「${s.name}」を削除しますか？`)) return;
+  if (!s || !await ask(`「${s.name}」を削除しますか？`)) return;
   subs = subs.filter((x) => x.id !== id);
   save();
   dlg.close();
@@ -555,7 +555,7 @@ $('#btn-delete').addEventListener('click', () => {
 });
 
 $('#btn-add').addEventListener('click', () => openEditor(null));
-// 「今日使った」「解約した」のクイック操作。処理したら true
+// 「今日使った」「解約した」のクイック操作。処理したら true（停止の確認は、返事が来てから反映する）
 function quickAction(e) {
   const used = e.target.closest('[data-used]');
   const pause = e.target.closest('[data-pause]');
@@ -563,11 +563,16 @@ function quickAction(e) {
   if (!id) return false;
   const s = subs.find((x) => x.id === id);
   if (!s) return true;
-  if (used) s.lastUsed = toISO(today());
   if (pause) {
-    if (!confirm(`「${s.name}」を停止中にしますか？（合計から外れます。データは残ります）`)) return true;
-    s.active = false;
+    ask(`「${s.name}」を停止中にしますか？（合計から外れます。データは残ります）`).then((yes) => {
+      if (!yes) return;
+      s.active = false;
+      save();
+      render();
+    });
+    return true;
   }
+  if (used) s.lastUsed = toISO(today());
   save();
   render();
   return true;
@@ -756,9 +761,9 @@ function alarmTrigger(daysBefore) {
   return h > 0 ? `-PT${h}H` : `PT${-h}H`;
 }
 
-$('#btn-ics').addEventListener('click', () => {
+$('#btn-ics').addEventListener('click', async () => {
   const active = subs.filter((s) => s.active);
-  if (!active.length) { alert('契約中の支払いがありません。'); return; }
+  if (!active.length) { await notice('契約中の支払いがありません。'); return; }
   const daysBefore = Number(formRemind.elements.daysBefore.value);
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//subscan//JA', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:サブスク支払い'];

@@ -127,13 +127,13 @@ function crudPage(cfg) {
     resetForm();
     render();
   });
-  form.addEventListener('click', (e) => {
+  form.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-crud]');
     if (!b) return;
     if (b.dataset.crud === 'cancel') { resetForm(); render(); }
     if (b.dataset.crud === 'delete') {
       const x = api.find(editingId);
-      if (x && confirm('削除しますか？')) { api.remove(x.id); resetForm(); render(); }
+      if (x && await ask('削除しますか？')) { api.remove(x.id); resetForm(); render(); }
     }
   });
   root.querySelector(`#${id('list')}`).addEventListener('click', (e) => {

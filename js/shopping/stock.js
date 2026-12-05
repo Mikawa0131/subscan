@@ -81,9 +81,9 @@
     render();
   });
   $('#st-cancel').addEventListener('click', () => { resetForm(); render(); });
-  $('#st-delete').addEventListener('click', () => {
+  $('#st-delete').addEventListener('click', async () => {
     const x = items.find((i) => i.id === editingId);
-    if (!x || !confirm(`「${x.name}」を在庫から削除しますか？`)) return;
+    if (!x || !await ask(`「${x.name}」を在庫から削除しますか？`)) return;
     items = items.filter((i) => i.id !== x.id);
     save();
     resetForm();

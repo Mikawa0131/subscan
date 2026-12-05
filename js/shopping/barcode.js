@@ -22,10 +22,10 @@
   }
 
   // 読み取ったバーコードを処理（名前が分からなければ聞いて覚える）
-  function handle(code) {
+  async function handle(code) {
     let name = names[code];
     if (!name) {
-      name = (prompt(`はじめてのバーコードです（${code}）。\n商品の名前を入れてください。次からは自動で分かります。`, '') || '').trim();
+      name = (await askText(`はじめてのバーコードです（${code}）。\n商品の名前を入れてください。次からは自動で分かります。`, '') || '').trim();
       if (!name) return false;
       names[code] = name;
       save();
@@ -45,7 +45,7 @@
   async function start(m) {
     mode = m;
     if (!supported()) {
-      alert('このブラウザはバーコードの読み取りに対応していません。\nAndroid の Chrome などで使えます（iPhone では今のところ使えません）。');
+      await notice('このブラウザはバーコードの読み取りに対応していません。\nAndroid の Chrome などで使えます（iPhone では今のところ使えません）。');
       return;
     }
     $('#scan-title').textContent = m === 'shop' ? 'バーコードで買い物リストに追加' : 'バーコードで在庫を増やす';

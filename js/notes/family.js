@@ -93,9 +93,9 @@
     editingId = null;
     render();
   });
-  $('#fm-delete').addEventListener('click', () => {
+  $('#fm-delete').addEventListener('click', async () => {
     const p = people.find((x) => x.id === editingId);
-    if (!p || !confirm(`「${p.name || '作りかけのプロフィール'}」を削除しますか？`)) return;
+    if (!p || !await ask(`「${p.name || '作りかけのプロフィール'}」を削除しますか？`)) return;
     if (p.annivId) Pages.events.remove(p.annivId);
     people = people.filter((x) => x.id !== p.id);
     editingId = null;

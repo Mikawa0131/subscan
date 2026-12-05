@@ -319,11 +319,11 @@
 
   $('#bd-cancel').addEventListener('click', () => { resetForm(false); render(); });
 
-  $('#bd-list').addEventListener('click', (e) => {
+  $('#bd-list').addEventListener('click', async (e) => {
     const del = e.target.closest('[data-del]');
     if (del) {
       const t = state.tx.find((x) => x.id === del.dataset.del);
-      if (t && confirm(`${fmtDate(parseDate(t.date))} ${t.category} ${yen(t.amount)} を削除しますか？`)) {
+      if (t && await ask(`${fmtDate(parseDate(t.date))} ${t.category} ${yen(t.amount)} を削除しますか？`)) {
         state.tx = state.tx.filter((x) => x.id !== t.id);
         if (editingId === t.id) resetForm(false);
         save();
@@ -364,12 +364,12 @@
   $('#bd-next').addEventListener('click', () => move(1));
   $('#bd-today').addEventListener('click', () => { const t = today(); cursor = { y: t.getFullYear(), m: t.getMonth() }; render(); });
 
-  $('#bd-quick').addEventListener('click', (e) => {
+  $('#bd-quick').addEventListener('click', async (e) => {
     const b = e.target.closest('[data-quick]');
     if (!b) return;
     const i = Number(b.dataset.quick);
     if (quickEdit) {
-      if (confirm(`ボタン「${state.quick[i].memo || state.quick[i].category}」を削除しますか？`)) {
+      if (await ask(`ボタン「${state.quick[i].memo || state.quick[i].category}」を削除しますか？`)) {
         state.quick.splice(i, 1);
         save();
       }
@@ -379,7 +379,7 @@
     render();
   });
   $('#bd-quick-edit').addEventListener('click', () => { quickEdit = !quickEdit; render(); });
-  $('#bd-to-quick').addEventListener('click', () => {
+  $('#bd-to-quick').addEventListener('click', async () => {
     const f = form.elements;
     const amount = Math.round(Number(f.amount.value)) || 0;
     if (f.type.value !== 'expense' || amount <= 0) {
@@ -387,7 +387,7 @@
       return;
     }
     const memo = f.memo.value.trim();
-    const emoji = (prompt('ボタンに付ける絵文字（なしでもOK）', '💴') || '').trim().slice(0, 4);
+    const emoji = (await askText('ボタンに付ける絵文字（なしでもOK）', '💴') || '').trim().slice(0, 4);
     state.quick.push({ emoji, memo: memo || f.category.value, amount, category: f.category.value });
     save();
     toast(`「${memo || f.category.value} ${yen(amount)}」をボタンに登録しました`);

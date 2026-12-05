@@ -89,10 +89,10 @@
     render();
   });
   // 買ったものをまとめて家計簿に記録
-  $('#sh-record').addEventListener('click', () => {
+  $('#sh-record').addEventListener('click', async () => {
     const done = state.items.filter((x) => x.done);
     const names = done.map((x) => x.name).join('、');
-    const v = prompt(`「${names}」の合計金額を入れてください（食費として今日の支出に記録します）`, '');
+    const v = await askText(`「${names}」の合計金額を入れてください（食費として今日の支出に記録します）`, '');
     const amount = Math.round(Number(v));
     if (!v || !(amount > 0)) return;
     Pages.budget.addTx({ amount, category: '食費', memo: `買い物：${names}`.slice(0, 80) });

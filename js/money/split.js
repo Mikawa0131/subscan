@@ -82,11 +82,11 @@
 
   $('#sp-new').addEventListener('click', () => { $('#sp-new-form').hidden = false; $('#sp-new-form').elements.title.focus(); });
   $('#sp-new-cancel').addEventListener('click', () => { $('#sp-new-form').hidden = true; });
-  $('#sp-new-form').addEventListener('submit', (e) => {
+  $('#sp-new-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = e.target.elements;
     const members = [...new Set(f.members.value.split(/[、,，\s]+/).map((s) => s.trim()).filter(Boolean))];
-    if (members.length < 2) { alert('メンバーは2人以上入れてください（「、」で区切ります）'); return; }
+    if (members.length < 2) { await notice('メンバーは2人以上入れてください（「、」で区切ります）'); return; }
     const g = { id: uid(), title: f.title.value.trim() || '割り勘', members, pays: [], done: false, created: Date.now() };
     groups.push(g);
     curId = g.id;
@@ -101,7 +101,7 @@
     try { localStorage.setItem(CUR_KEY, curId); } catch { /* 無視 */ }
     render();
   });
-  $('#sp-pay-form').addEventListener('submit', (e) => {
+  $('#sp-pay-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const g = cur();
     if (!g) return;
@@ -109,7 +109,7 @@
     const amount = Math.round(Number(f.amount.value));
     if (!(amount > 0)) return;
     const forList = [...$('#sp-for').querySelectorAll('input:checked')].map((c) => c.value);
-    if (!forList.length) { alert('「だれの分」を1人以上選んでください'); return; }
+    if (!forList.length) { await notice('「だれの分」を1人以上選んでください'); return; }
     g.pays.push({ id: uid(), who: f.who.value, amount, memo: f.memo.value.trim(), for: forList.length === g.members.length ? [] : forList });
     save();
     f.amount.value = '';
@@ -131,9 +131,9 @@
     shareText(`${g.title}の精算`, resultText(g));
   });
   $('#sp-done').addEventListener('click', () => { const g = cur(); if (!g) return; g.done = !g.done; save(); render(); });
-  $('#sp-delete').addEventListener('click', () => {
+  $('#sp-delete').addEventListener('click', async () => {
     const g = cur();
-    if (!g || !confirm(`「${g.title}」を削除しますか？`)) return;
+    if (!g || !await ask(`「${g.title}」を削除しますか？`)) return;
     groups = groups.filter((x) => x.id !== g.id);
     curId = null;
     save();

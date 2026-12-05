@@ -203,9 +203,9 @@
     render();
   });
   $('#ev-cancel').addEventListener('click', () => { resetForm(); render(); });
-  $('#ev-delete').addEventListener('click', () => {
+  $('#ev-delete').addEventListener('click', async () => {
     const e = events.find((x) => x.id === editingId);
-    if (!e || !confirm(`「${e.title}」を${e.repeat ? 'すべての回' : ''}削除しますか？`)) return;
+    if (!e || !await ask(`「${e.title}」を${e.repeat ? 'すべての回' : ''}削除しますか？`)) return;
     events = events.filter((x) => x.id !== e.id);
     save();
     resetForm();

@@ -173,7 +173,7 @@
   });
   $('#td-cancel').addEventListener('click', () => { resetForm(); render(); });
 
-  $('#td-list').addEventListener('click', (e) => {
+  $('#td-list').addEventListener('click', async (e) => {
     const li = e.target.closest('li[data-id]');
     if (!li) return;
     const id = li.dataset.id;
@@ -193,7 +193,7 @@
     if (e.target.classList.contains('tick')) { toggle(id); render(); return; }
     if (e.target.closest('[data-del]')) {
       const t = todos.find((x) => x.id === id);
-      if (t && confirm(`「${t.title}」を削除しますか？`)) {
+      if (t && await ask(`「${t.title}」を削除しますか？`)) {
         todos = todos.filter((x) => x.id !== id);
         if (editingId === id) resetForm();
         save();
@@ -258,9 +258,9 @@
     filter = b.dataset.f;
     render();
   });
-  $('#td-clear').addEventListener('click', () => {
+  $('#td-clear').addEventListener('click', async () => {
     const n = todos.filter((t) => t.done).length;
-    if (!confirm(`完了した${n}件を削除しますか？`)) return;
+    if (!await ask(`完了した${n}件を削除しますか？`)) return;
     todos = todos.filter((t) => !t.done);
     save();
     render();

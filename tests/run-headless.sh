@@ -36,7 +36,8 @@ cleanup() {
 trap cleanup EXIT
 
 # Chrome のログから、テストが出した行だけを取り出す
-messages() { sed -n 's/.*"\(\[test[^"]*\)".*/\1/p' "$LOG"; }
+# （メッセージの中に " があっても切れないよう、行末の「", source: …」までを取る）
+messages() { sed -n 's/.*"\(\[test.*\)", source: .*/\1/p' "$LOG"; }
 
 "$PYTHON" serve.py "$PORT" >/dev/null 2>&1 &
 SERVER_PID=$!

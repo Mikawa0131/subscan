@@ -315,15 +315,15 @@
     ok($('#yr-body').textContent.includes('お金'), '画面に出ていません');
     Pages.show('home');
   });
-  await t('バーコード', '初めてのバーコードは名前を覚え、2回目からは自動で在庫が増える', () => {
-    const op = window.prompt;
-    window.prompt = () => 'テストのティッシュ';
-    try { ok(Pages.barcode.handle('4900000000001', 'stock'), '処理されません'); } finally { window.prompt = op; }
+  await t('バーコード', '初めてのバーコードは名前を覚え、2回目からは自動で在庫が増える', async () => {
+    const op = window.askText;
+    window.askText = async () => 'テストのティッシュ';
+    try { ok(await Pages.barcode.handle('4900000000001', 'stock'), '処理されません'); } finally { window.askText = op; }
     eq(Pages.stock.find('テストのティッシュ').qty, 1);
-    window.prompt = () => { throw new Error('2回目は名前を聞かないはず'); };
-    try { Pages.barcode.handle('4900000000001', 'stock'); } finally { window.prompt = op; }
+    window.askText = () => { throw new Error('2回目は名前を聞かないはず'); };
+    try { await Pages.barcode.handle('4900000000001', 'stock'); } finally { window.askText = op; }
     eq(Pages.stock.find('テストのティッシュ').qty, 2);
-    Pages.barcode.handle('4900000000001', 'shop');
+    await Pages.barcode.handle('4900000000001', 'shop');
     ok(Pages.shopping.has('テストのティッシュ'), '買い物リストに入りません');
   });
   await t('レシート', '読み取った文字から合計・日付・お店を取り出す', () => {
@@ -864,6 +864,48 @@
     await wait(30);
     eq(errors.slice(before), [], 'エラー：');
     eq(pages.length >= 20, true, 'ページ数：');
+  });
+
+  // ---------- アプリ内の確認・お知らせ・入力 ----------
+  await t('確認画面', '削除の確認は赤いボタン・キャンセルで false', async () => {
+    const p = ask('「テスト」を削除しますか？');
+    await wait(10);
+    ok($('#dlg-ask').open, '開いていません');
+    // ※どのボタンを選んだ状態で開くか（フォーカス）は、隔離環境ではブラウザが動かさせないので確かめない
+    eq([$('#ask-ok').textContent, $('#ask-ok').classList.contains('danger-fill')], ['削除する', true]);
+    $('#ask-cancel').click();
+    eq(await p, false);
+    eq($('#dlg-ask').open, false, '閉じていません：');
+  });
+  await t('確認画面', 'OK で true・Esc はキャンセル扱い', async () => {
+    const p = ask('続けますか？');
+    await wait(10);
+    eq($('#ask-ok').classList.contains('danger-fill'), false, '赤になっています：');
+    $('#ask-ok').click();
+    eq(await p, true);
+    const q = ask('続けますか？');
+    await wait(10);
+    $('#dlg-ask').dispatchEvent(new Event('cancel', { cancelable: true }));
+    eq(await q, false, 'Esc：');
+  });
+  await t('確認画面', '入力：入れた文字が返り、キャンセルなら null', async () => {
+    const p = askText('名前', 'はじめ');
+    await wait(10);
+    eq($('#ask-input').value, 'はじめ');
+    $('#ask-input').value = 'テスト太郎';
+    $('#ask-ok').click();
+    eq(await p, 'テスト太郎');
+    const q = askText('名前');
+    await wait(10);
+    $('#ask-cancel').click();
+    eq(await q, null);
+  });
+  await t('確認画面', 'お知らせ：閉じるボタンだけ', async () => {
+    const p = notice('保存しました');
+    await wait(10);
+    eq($('#ask-cancel').hidden, true);
+    $('#ask-ok').click();
+    eq(await p, undefined);
   });
 
   // ---------- データの版と移行 ----------

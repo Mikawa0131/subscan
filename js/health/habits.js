@@ -125,7 +125,7 @@
     render();
   });
 
-  $('#hb-list').addEventListener('click', (e) => {
+  $('#hb-list').addEventListener('click', async (e) => {
     const card = e.target.closest('.habit[data-id]');
     if (!card) return;
     const id = card.dataset.id;
@@ -133,7 +133,7 @@
     if (day) { toggle(id, day.dataset.iso); render(); return; }
     if (e.target.closest('[data-del]')) {
       const h = habits.find((x) => x.id === id);
-      if (h && confirm(`習慣「${h.name}」と記録を削除しますか？`)) {
+      if (h && await ask(`習慣「${h.name}」と記録を削除しますか？`)) {
         habits = habits.filter((x) => x.id !== id);
         save();
         render();

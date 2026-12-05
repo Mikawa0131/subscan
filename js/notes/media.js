@@ -131,9 +131,9 @@
     render();
   });
   $('#mi-cancel').addEventListener('click', () => { resetForm(); render(); });
-  $('#mi-delete').addEventListener('click', () => {
+  $('#mi-delete').addEventListener('click', async () => {
     const x = items.find((i) => i.id === editingId);
-    if (!x || !confirm(`「${x.title}」を削除しますか？`)) return;
+    if (!x || !await ask(`「${x.title}」を削除しますか？`)) return;
     items = items.filter((i) => i.id !== x.id);
     save();
     resetForm();

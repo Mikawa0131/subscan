@@ -152,9 +152,9 @@
   $('#nt-search').addEventListener('input', renderList);
   $('#nt-new').addEventListener('click', () => { create(); $('#nt-title').focus(); });
   $('#nt-diary').addEventListener('click', openDiary);
-  $('#nt-delete').addEventListener('click', () => {
+  $('#nt-delete').addEventListener('click', async () => {
     const n = current();
-    if (!n || !confirm(`「${titleOf(n)}」を削除しますか？`)) return;
+    if (!n || !await ask(`「${titleOf(n)}」を削除しますか？`)) return;
     Pages.photos?.removeAll(n.photos || []);
     notes = notes.filter((x) => x.id !== n.id);
     currentId = null;

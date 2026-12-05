@@ -60,9 +60,9 @@
     render();
   });
   $('#an-cancel').addEventListener('click', () => { resetForm(); render(); });
-  $('#an-delete').addEventListener('click', () => {
+  $('#an-delete').addEventListener('click', async () => {
     const e = annivs().find((x) => x.id === editingId);
-    if (!e || !confirm(`「${e.title}」を削除しますか？`)) return;
+    if (!e || !await ask(`「${e.title}」を削除しますか？`)) return;
     Pages.events.remove(e.id);
     resetForm();
     render();

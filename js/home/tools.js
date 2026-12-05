@@ -385,12 +385,12 @@
   function addCounter(name) { const c = { id: uid(), name, n: 0 }; state.counters.push(c); save(); return c; }
   function bump(id, d) { const c = state.counters.find((x) => x.id === id); if (c) { c.n = Math.max(0, c.n + d); save(); } return c; }
   $t('tl-cform').addEventListener('submit', (e) => { e.preventDefault(); const n = $t('tl-cname').value.trim(); if (!n) return; addCounter(n); $t('tl-cname').value = ''; renderCounters(); });
-  $t('tl-counters').addEventListener('click', (e) => {
+  $t('tl-counters').addEventListener('click', async (e) => {
     const b = e.target.closest('[data-c]');
     if (!b) return;
     const id = b.closest('li').dataset.id;
     const v = b.dataset.c;
-    if (v === 'del') { const c = state.counters.find((x) => x.id === id); if (c && confirm(`「${c.name}」を消しますか？`)) { state.counters = state.counters.filter((x) => x !== c); save(); } }
+    if (v === 'del') { const c = state.counters.find((x) => x.id === id); if (c && await ask(`「${c.name}」を消しますか？`)) { state.counters = state.counters.filter((x) => x !== c); save(); } }
     else if (v === 'reset') { const c = state.counters.find((x) => x.id === id); if (c) { c.n = 0; save(); } }
     else { bump(id, Number(v)); navigator.vibrate?.(10); }
     renderCounters();

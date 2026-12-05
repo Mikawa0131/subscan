@@ -119,8 +119,8 @@
     saveRun();
     tick();
   });
-  $('#fc-reset').addEventListener('click', () => {
-    if (run.phase === 'work' && !confirm('タイマーをリセットしますか？（この回は記録されません）')) return;
+  $('#fc-reset').addEventListener('click', async () => {
+    if (run.phase === 'work' && !await ask('タイマーをリセットしますか？（この回は記録されません）')) return;
     run = { phase: 'idle' };
     saveRun();
     tick();

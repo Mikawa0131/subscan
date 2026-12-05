@@ -155,16 +155,17 @@
   }
 
   // 両方が変わっているとき：どちらを残すか聞く
-  function resolve(remote, local) {
+  async function resolve(remote, local) {
     const when = remote.updatedAt ? `${fmtTime(remote.updatedAt)}（${remote.device || '別の端末'}）` : '不明';
     const head = cfg.lastRemoteAt
       ? 'クラウドとこの端末の両方でデータが変わっています。'
       : 'クラウドにはすでに、ほかの端末のデータがあります。';
-    if (confirm(`${head}\n\nクラウドの最終更新：${when}\n\n【OK】クラウドの内容をこの端末に読み込む（この端末の今のデータは置き換わります）\n【キャンセル】次の選択へ`)) {
+    // ボタンの名前で何が起きるか分かるようにする（「OK／キャンセル」の意味を本文で説明しない）
+    if (await ask(`${head}\n\nクラウドの最終更新：${when}\n\nクラウドの内容をこの端末に読み込みますか？（この端末の今のデータは置き換わります）`, { ok: 'クラウドを読み込む', cancel: '次へ' })) {
       applyRemote(remote);
       return 'applied';
     }
-    if (confirm('この端末の内容でクラウドを上書きしますか？\n（クラウド側の変更は消えます）')) {
+    if (await ask('この端末の内容でクラウドを上書きしますか？\n（クラウド側の変更は消えます）', { ok: '上書きする', cancel: '何もしない' })) {
       return push(local).then(() => 'pushed');
     }
     return 'skipped';
@@ -215,7 +216,7 @@
     } catch (err) {
       lastErrorCode = err.code || '';
       setBadge('error', err.message);
-      if (manual) alert(`同期できませんでした：${err.message}`);
+      if (manual) await notice(`同期できませんでした：${err.message}`);
     } finally {
       busy = false;
       renderSettings();
@@ -259,9 +260,9 @@
 
   $('#sync-connect').addEventListener('click', async () => {
     const token = $('#sync-token').value.trim();
-    if (!/^(ghp_|github_pat_|gho_)/.test(token)) { alert('トークンは「ghp_」または「github_pat_」で始まる文字列です。'); return; }
+    if (!/^(ghp_|github_pat_|gho_)/.test(token)) { await notice('トークンは「ghp_」または「github_pat_」で始まる文字列です。'); return; }
     const pass = $('#sync-pass-setup').value;
-    if (pass && pass.length < 8) { alert('合言葉は8文字以上にしてください。'); return; }
+    if (pass && pass.length < 8) { await notice('合言葉は8文字以上にしてください。'); return; }
     cfg = { token, ...(pass ? { pass } : {}) };
     saveCfg();
     $('#sync-token').value = '';
@@ -273,7 +274,7 @@
   // 合言葉の設定・変更・入力
   $('#sync-pass-save').addEventListener('click', async () => {
     const pass = $('#sync-pass').value;
-    if (pass.length < 8) { alert('合言葉は8文字以上にしてください。'); return; }
+    if (pass.length < 8) { await notice('合言葉は8文字以上にしてください。'); return; }
     if (lastErrorCode === 'need-pass' || lastErrorCode === 'bad-pass') {
       // ほかの端末で設定済みの合言葉を入れる → そのまま同期
       cfg.pass = pass;
@@ -285,7 +286,7 @@
     // 新しく設定・変更：まず今の状態をそろえてから、新しい合言葉で暗号化し直して送る
     await sync({ manual: true });
     if (needsAttention || lastErrorCode) return;
-    if (!confirm('この合言葉で暗号化します。\nほかの端末でも同じ合言葉を入れる必要があります。忘れるとクラウドのデータを開けなくなるので、控えておいてください。')) return;
+    if (!await ask('この合言葉で暗号化します。\nほかの端末でも同じ合言葉を入れる必要があります。忘れるとクラウドのデータを開けなくなるので、控えておいてください。')) return;
     cfg.pass = pass;
     saveCfg();
     $('#sync-pass').value = '';
@@ -294,23 +295,23 @@
       await push(snapshot());
       toast('🔒 暗号化して保存しました');
     } catch (err) {
-      alert(`保存できませんでした：${err.message}`);
+      await notice(`保存できませんでした：${err.message}`);
     } finally {
       busy = false;
       renderSettings();
     }
   });
   $('#sync-pass-off').addEventListener('click', async () => {
-    if (!confirm('暗号化をやめて、クラウドに暗号化しないデータを保存しますか？')) return;
+    if (!await ask('暗号化をやめて、クラウドに暗号化しないデータを保存しますか？')) return;
     await sync({ manual: true });
     if (needsAttention || lastErrorCode) return;
     delete cfg.pass;
     saveCfg();
-    try { busy = true; await push(snapshot()); toast('暗号化をオフにしました'); } catch (err) { alert(err.message); } finally { busy = false; renderSettings(); }
+    try { busy = true; await push(snapshot()); toast('暗号化をオフにしました'); } catch (err) { await notice(err.message); } finally { busy = false; renderSettings(); }
   });
   $('#sync-now').addEventListener('click', () => sync({ manual: true }));
-  $('#sync-disconnect').addEventListener('click', () => {
-    if (!confirm('この端末の同期をやめますか？（この端末のデータとクラウドのGistはそのまま残ります）')) return;
+  $('#sync-disconnect').addEventListener('click', async () => {
+    if (!await ask('この端末の同期をやめますか？（この端末のデータとクラウドのGistはそのまま残ります）')) return;
     cfg = {};
     saveCfg();
     needsAttention = false;

@@ -150,13 +150,59 @@ function toast(msg, action, ms) {
   toastTimer = setTimeout(() => { el.hidden = true; }, ms || (action ? 5000 : 2600));
 }
 
+// ---------- アプリ内の確認・お知らせ・入力（ブラウザ標準の confirm / alert / prompt の代わり） ----------
+// 見た目がアプリ（テーマ・ダーク・文字の大きさ）とそろう。どれも Promise を返すので await して使う。
+//   if (!(await ask('削除しますか？'))) return;     … OK なら true
+//   await notice('保存しました');                    … 閉じるまで待つ
+//   const v = await askText('名前', '初期値');       … キャンセルなら null
+// 削除・置き換え・上書きの確認は、OK ボタンを赤（危険）にする。
+function askDialog({ message, input = null, ok = 'OK', cancel = 'キャンセル', danger = false }) {
+  let dlg = document.querySelector('#dlg-ask');
+  if (!dlg) {
+    document.body.insertAdjacentHTML('beforeend', `<dialog id="dlg-ask" class="ask-dialog" aria-labelledby="ask-msg">
+      <form method="dialog" class="dlg-form ask-form">
+        <p id="ask-msg" class="ask-msg"></p>
+        <input id="ask-input" autocomplete="off" />
+        <div class="dlg-actions"><button type="button" class="ghost" id="ask-cancel"></button><button id="ask-ok" class="primary"></button></div>
+      </form></dialog>`);
+    dlg = document.querySelector('#dlg-ask');
+  }
+  const field = dlg.querySelector('#ask-input');
+  const okBtn = dlg.querySelector('#ask-ok');
+  const cancelBtn = dlg.querySelector('#ask-cancel');
+  dlg.querySelector('#ask-msg').textContent = message;
+  field.hidden = input == null;
+  field.value = input ?? '';
+  okBtn.textContent = ok;
+  okBtn.classList.toggle('danger-fill', danger);
+  cancelBtn.textContent = cancel;
+  cancelBtn.hidden = cancel == null;
+  return new Promise((resolve) => {
+    const done = (v) => { cleanup(); if (dlg.open) dlg.close(); resolve(v); };
+    const onOk = (e) => { e.preventDefault(); done(input == null ? true : field.value); };
+    const onCancel = (e) => { e.preventDefault(); done(input == null ? false : null); };
+    const cleanup = () => { okBtn.removeEventListener('click', onOk); cancelBtn.removeEventListener('click', onCancel); dlg.removeEventListener('cancel', onCancel); };
+    okBtn.addEventListener('click', onOk);
+    cancelBtn.addEventListener('click', onCancel);
+    dlg.addEventListener('cancel', onCancel); // Esc
+    dlg.showModal();
+    (input == null ? (danger ? cancelBtn : okBtn) : field).focus(); // 危険な確認は「キャンセル」を選んだ状態で開く
+    if (input != null) field.select();
+  });
+}
+const DANGER_WORDS = /削除|消し|消え|置き換え|上書き|リセット|やめ/;
+// 関数宣言にしているのは、テストで window.ask などを差し替えられるようにするため
+function ask(message, opts = {}) { return askDialog({ message, danger: DANGER_WORDS.test(message), ok: /削除/.test(message) ? '削除する' : 'OK', ...opts }); }
+function notice(message) { return askDialog({ message, cancel: null }).then(() => undefined); }
+function askText(message, value = '', opts = {}) { return askDialog({ message, input: String(value ?? ''), ...opts }); }
+
 // LINE などへ送る：スマホの共有メニューを開く。使えない環境ではコピーする
 async function shareText(title, text) {
   if (navigator.share) {
     try { await navigator.share({ title, text }); return true; } catch (e) { if (e.name === 'AbortError') return false; }
   }
   try { await navigator.clipboard.writeText(text); toast('📋 コピーしました（LINEなどに貼り付けできます）'); return true; }
-  catch { prompt('コピーしてください', text); return false; }
+  catch { await askText('コピーしてください', text, { cancel: null, ok: '閉じる' }); return false; }
 }
 
 // 各ページの描画関数を登録しておく場所（shell.js が切り替え時に呼ぶ）

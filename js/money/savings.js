@@ -93,15 +93,15 @@
     render();
   });
   $('#sv-cancel').addEventListener('click', () => { resetForm(); render(); });
-  $('#sv-delete').addEventListener('click', () => {
+  $('#sv-delete').addEventListener('click', async () => {
     const g = goals.find((x) => x.id === editingId);
-    if (!g || !confirm(`目標「${g.name}」を削除しますか？`)) return;
+    if (!g || !await ask(`目標「${g.name}」を削除しますか？`)) return;
     goals = goals.filter((x) => x.id !== g.id);
     save();
     resetForm();
     render();
   });
-  $('#sv-list').addEventListener('click', (e) => {
+  $('#sv-list').addEventListener('click', async (e) => {
     const card = e.target.closest('.sv-card[data-id]');
     const btn = e.target.closest('[data-act]');
     if (!card || !btn) return;
@@ -119,7 +119,7 @@
       form.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-    const v = prompt(btn.dataset.act === 'in' ? `「${g.name}」に入れる金額` : `「${g.name}」から出す金額`, '');
+    const v = await askText(btn.dataset.act === 'in' ? `「${g.name}」に入れる金額` : `「${g.name}」から出す金額`, '');
     const amount = Math.round(Number(v));
     if (!v || !(amount > 0)) return;
     move(g, btn.dataset.act === 'in' ? amount : -amount);

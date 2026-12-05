@@ -54,14 +54,14 @@
     }).filter(Boolean);
   }
 
-  async function importFile(file, { confirmFn = confirm } = {}) {
+  async function importFile(file, { confirmFn = ask } = {}) {
     const list = parse(await file.text());
-    if (!list.length) { alert('予定が見つかりませんでした（.ics 形式のファイルを選んでください）'); return 0; }
+    if (!list.length) { await notice('予定が見つかりませんでした（.ics 形式のファイルを選んでください）'); return 0; }
     const have = new Set(Pages.events.all().map((e) => e.icsUid).filter(Boolean));
     const fresh = list.filter((x) => !x.uid || !have.has(x.uid));
     const partial = fresh.filter((x) => x.partial).length;
     if (!fresh.length) { toast('すべて取り込み済みです'); return 0; }
-    if (!confirmFn(`「${file.name}」から ${fresh.length}件の予定を取り込みます。${list.length - fresh.length ? `（取り込み済みの ${list.length - fresh.length}件は除きます）` : ''}${partial ? `\n※ 複雑な繰り返し ${partial}件は、1回目だけ取り込みます。` : ''}`)) return 0;
+    if (!await confirmFn(`「${file.name}」から ${fresh.length}件の予定を取り込みます。${list.length - fresh.length ? `（取り込み済みの ${list.length - fresh.length}件は除きます）` : ''}${partial ? `\n※ 複雑な繰り返し ${partial}件は、1回目だけ取り込みます。` : ''}`)) return 0;
     fresh.forEach((x) => Pages.events.add({ title: x.title, date: x.date, time: x.time, end: x.end, place: x.place, memo: x.memo, repeat: x.repeat, until: x.until, icsUid: x.uid }));
     toast(`📥 ${fresh.length}件の予定を取り込みました`);
     Pages.refresh();
@@ -71,7 +71,7 @@
   $('#ics-file').addEventListener('change', (e) => {
     const file = e.target.files[0];
     e.target.value = '';
-    if (file) importFile(file).catch(() => alert('ファイルを読み込めませんでした'));
+    if (file) importFile(file).catch(() => notice('ファイルを読み込めませんでした'));
   });
 
   Pages.icsImport = { parse, importFile };

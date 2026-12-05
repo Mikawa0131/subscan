@@ -79,14 +79,14 @@
     render();
   };
 
-  $('#gl-list').addEventListener('click', (e) => {
+  $('#gl-list').addEventListener('click', async (e) => {
     const { g, k } = find(e.target);
     if (!g) return;
     const d = e.target.closest('[data-d]');
     if (d && k) { k.current = Math.max(0, Math.round((k.current + Number(d.dataset.d)) * 100) / 100); afterChange(g, k); return; }
     if (e.target.closest('[data-del-kr]') && k) { g.krs = g.krs.filter((x) => x.id !== k.id); save(); render(); return; }
     if (e.target.closest('[data-done]')) { g.done = !g.done; save(); render(); return; }
-    if (e.target.closest('[data-del]') && confirm(`目標「${g.title}」を削除しますか？`)) { goals = goals.filter((x) => x.id !== g.id); save(); render(); }
+    if (e.target.closest('[data-del]') && await ask(`目標「${g.title}」を削除しますか？`)) { goals = goals.filter((x) => x.id !== g.id); save(); render(); }
   });
   $('#gl-list').addEventListener('change', (e) => {
     if (!e.target.matches('[data-cur]')) return;

@@ -103,11 +103,11 @@
     e.target.value = '';
     addFiles(files);
   });
-  $('#nt-photos').addEventListener('click', (e) => {
+  $('#nt-photos').addEventListener('click', async (e) => {
     const b = e.target.closest('.nt-photo[data-id]');
     if (!b) return;
     if (b.classList.contains('missing')) {
-      if (confirm('この端末にはない写真です。メモから写真の記録を外しますか？')) {
+      if (await ask('この端末にはない写真です。メモから写真の記録を外しますか？')) {
         Pages.notes.setPhotos((Pages.notes.current().photos || []).filter((x) => x !== b.dataset.id));
         show(Pages.notes.current());
       }
@@ -120,7 +120,7 @@
   $('#photo-close').addEventListener('click', () => $('#dlg-photo').close());
   $('#dlg-photo').addEventListener('click', (e) => { if (e.target.id === 'dlg-photo' || e.target.id === 'photo-big') $('#dlg-photo').close(); });
   $('#photo-del').addEventListener('click', async () => {
-    if (!viewing || !confirm('この写真を削除しますか？')) return;
+    if (!viewing || !await ask('この写真を削除しますか？')) return;
     await del(viewing).catch(() => {});
     Pages.notes.setPhotos((Pages.notes.current()?.photos || []).filter((x) => x !== viewing));
     $('#dlg-photo').close();

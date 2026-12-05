@@ -485,13 +485,13 @@
       if (Array.isArray(json)) {
         // 旧「サブスク帳」の書き出し（支払いの配列）
         const valid = json.filter((s) => s && s.name && s.start && CYCLE_LABEL[s.cycle]);
-        if (!confirm(`旧形式のファイルです。支払い ${valid.length}件を読み込み、今の「支払い」データと置き換えます。よろしいですか？`)) return;
+        if (!await ask(`旧形式のファイルです。支払い ${valid.length}件を読み込み、今の「支払い」データと置き換えます。よろしいですか？`)) return;
         writeStore('subscan-v1', valid.map((s) => ({ ...s, id: s.id || uid(), active: s.active !== false })));
       } else if (json && json.app === 'kurashi' && json.data) {
         const keys = Object.keys(json.data).filter((k) => DATA_KEYS.includes(k));
         if (!keys.length) throw new Error('データが入っていません');
         if ((json.schema || 1) > SCHEMA_VERSION) throw new Error('新しい版のアプリで作られたバックアップです。画面を読み込み直してアプリを最新にしてから、もう一度復元してください');
-        if (!confirm(`${json.exportedAt ? json.exportedAt.slice(0, 10) + ' の' : ''}バックアップから復元します。今のデータはすべて置き換えられます。よろしいですか？`)) return;
+        if (!await ask(`${json.exportedAt ? json.exportedAt.slice(0, 10) + ' の' : ''}バックアップから復元します。今のデータはすべて置き換えられます。よろしいですか？`)) return;
         for (const k of DATA_KEYS) {
           if (k in json.data) writeStore(k, json.data[k]); else localStorage.removeItem(k);
         }
@@ -501,7 +501,7 @@
       }
       location.reload();
     } catch (err) {
-      alert('復元に失敗しました: ' + err.message);
+      await notice('復元に失敗しました: ' + err.message);
     }
   });
 

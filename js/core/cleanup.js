@@ -55,14 +55,14 @@
     if (kind === 'photos') {
       const s = await Pages.photos.stats().catch(() => null);
       if (!s || !s.orphans.length) { toast('使われていない写真はありません'); return; }
-      if (!confirm(`どのメモにも使われていない写真 ${s.orphans.length}枚（${fmt(s.orphans.reduce((a, p) => a + p.size, 0))}）を削除します。元に戻せません。よろしいですか？`)) return;
+      if (!await ask(`どのメモにも使われていない写真 ${s.orphans.length}枚（${fmt(s.orphans.reduce((a, p) => a + p.size, 0))}）を削除します。元に戻せません。よろしいですか？`)) return;
       toast(`📷 ${await Pages.photos.cleanOrphans()}枚の写真を削除しました`);
     } else {
       const job = JOBS[kind];
       const what = typeof job.what === 'function' ? job.what() : job.what;
       const n = job.run(true);
       if (!n) { toast(`${what}はありません`); return; }
-      if (!confirm(`${what} ${n}件を削除します。元に戻せません。よろしいですか？`)) return;
+      if (!await ask(`${what} ${n}件を削除します。元に戻せません。よろしいですか？`)) return;
       job.run(false);
       toast(`${n}件を削除しました`);
     }

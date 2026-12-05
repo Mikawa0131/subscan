@@ -84,26 +84,26 @@
     render();
   });
   $('#ex-cancel').addEventListener('click', () => { resetForm(); render(); });
-  $('#ex-delete').addEventListener('click', () => {
+  $('#ex-delete').addEventListener('click', async () => {
     const x = items.find((i) => i.id === editingId);
-    if (!x || !confirm(`「${x.name}」を削除しますか？`)) return;
+    if (!x || !await ask(`「${x.name}」を削除しますか？`)) return;
     items = items.filter((i) => i.id !== x.id);
     save();
     resetForm();
     render();
   });
-  $('#ex-list').addEventListener('click', (e) => {
+  $('#ex-list').addEventListener('click', async (e) => {
     const li = e.target.closest('li[data-id]');
     if (!li) return;
     const x = items.find((i) => i.id === li.dataset.id);
     if (!x) return;
     if (e.target.closest('[data-renew]')) {
       // 更新したら新しい期限を入れる。空欄なら「済み」にする
-      const v = prompt(`「${x.name}」を更新した場合は、新しい期限日を入れてください（例：2031-12-01）。\n空欄のままOKで「済み」にします。`, '');
+      const v = await askText(`「${x.name}」を更新した場合は、新しい期限日を入れてください（例：2031-12-01）。\n空欄のままOKで「済み」にします。`, '');
       if (v === null) return;
       if (v.trim()) {
         const m = v.trim().replace(/\//g, '-').match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-        if (!m) { alert('日付は 2031-12-01 のように入れてください'); return; }
+        if (!m) { await notice('日付は 2031-12-01 のように入れてください'); return; }
         x.date = toISO(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
         x.done = false;
         toast(`「${x.name}」の期限を ${fmtDate(parseDate(x.date))} にしました`);

@@ -86,9 +86,9 @@
     render();
   });
   $('#ch-cancel').addEventListener('click', () => { resetForm(); render(); });
-  $('#ch-delete').addEventListener('click', () => {
+  $('#ch-delete').addEventListener('click', async () => {
     const x = items.find((i) => i.id === editingId);
-    if (!x || !confirm(`「${x.name}」を削除しますか？`)) return;
+    if (!x || !await ask(`「${x.name}」を削除しますか？`)) return;
     items = items.filter((i) => i.id !== x.id);
     save();
     resetForm();

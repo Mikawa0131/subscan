@@ -56,14 +56,14 @@
     render();
   });
 
-  $('#ws-list').addEventListener('click', (e) => {
+  $('#ws-list').addEventListener('click', async (e) => {
     const li = e.target.closest('li[data-id]');
     const btn = e.target.closest('[data-act]');
     if (!li || !btn) return;
     const x = items.find((i) => i.id === li.dataset.id);
     if (!x) return;
     if (btn.dataset.act === 'buy') {
-      const v = prompt(`「${x.name}」の実際の金額（家計簿に記録します。空欄なら記録しません）`, x.price || '');
+      const v = await askText(`「${x.name}」の実際の金額（家計簿に記録します。空欄なら記録しません）`, x.price || '');
       if (v === null) return;
       const amount = Math.round(Number(v));
       if (amount > 0) {

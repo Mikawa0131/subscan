@@ -109,11 +109,11 @@
     $('#md-delete').hidden = true;
   }
 
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = form.elements;
     const times = parseTimes(f.times.value);
-    if (!times.length) { alert('飲む時刻は「08:00, 20:00」のように入れてください'); return; }
+    if (!times.length) { await notice('飲む時刻は「08:00, 20:00」のように入れてください'); return; }
     const prev = state.meds.find((m) => m.id === editingId);
     const data = {
       ...(prev || { created: Date.now(), active: true }),
@@ -130,9 +130,9 @@
     render();
   });
   $('#md-cancel').addEventListener('click', () => { resetForm(); render(); });
-  $('#md-delete').addEventListener('click', () => {
+  $('#md-delete').addEventListener('click', async () => {
     const m = state.meds.find((x) => x.id === editingId);
-    if (!m || !confirm(`「${m.name}」を削除しますか？`)) return;
+    if (!m || !await ask(`「${m.name}」を削除しますか？`)) return;
     state.meds = state.meds.filter((x) => x.id !== m.id);
     save();
     resetForm();

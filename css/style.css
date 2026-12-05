@@ -1324,3 +1324,12 @@ kbd { display: inline-block; padding: 2px 7px; border-radius: 6px; border: 1px s
 .start-steps li.ok button { opacity: .65; cursor: default; }
 .start-steps li.ok .st-check { background: var(--accent); color: #fff; font-weight: 800; }
 .start-steps li.ok .st-text b { text-decoration: line-through; text-decoration-color: var(--muted); }
+
+/* ===================== アプリ内の確認・お知らせ・入力（lib.js の ask / notice / askText） ===================== */
+.ask-dialog { width: min(420px, calc(100vw - 32px)); }
+.ask-form { gap: 16px; }
+.ask-msg { margin: 0; white-space: pre-line; line-height: 1.7; }
+#ask-input { width: 100%; }
+#ask-input[hidden] { display: none; }
+.ask-form .dlg-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.danger-fill { background: var(--danger); border-color: transparent; color: #fff; }
