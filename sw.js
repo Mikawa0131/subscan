@@ -1,9 +1,12 @@
 'use strict';
 
-// アプリ本体をキャッシュしてオフラインでも開けるようにする。
-// 方針：ネット優先（更新がすぐ反映される）→ つながらなければキャッシュ。
-// ファイルを追加したら APP_FILES に足し、VERSION を上げてください（パスは js/<タブ>/ファイル名）。
-const VERSION = 'v41';
+// アプリ本体を保存して、すぐ・オフラインでも開けるようにする。
+// 方針：保存してある版を使う（電波が弱くても待たない）。新しい版は VERSION が変わったときに
+//       全ファイルをまとめて受け取り、入れ替わったら画面に「新しい版が届きました」を出す（js/core/app.js）。
+// アプリのファイルを変えたら、必ず VERSION を上げてください（上げ忘れると、使っている人に届きません。
+// 自動テストが上げ忘れを見つけます：tests/check-version.sh）。ファイルを足したら APP_FILES にも足す。
+// 開発用の localhost だけはネット優先（書き換えがすぐ見えるように）。
+const VERSION = 'v42';
 const CACHE = `subscan-${VERSION}`;
 const APP_FILES = [
   './',
@@ -76,8 +79,13 @@ const APP_FILES = [
   'icons/icon.svg',
 ];
 
+const DEV = location.hostname === 'localhost';
+
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(APP_FILES)).then(() => self.skipWaiting()));
+  // ブラウザの一時保存（GitHub Pages は10分）を通さず、必ずサーバーから最新を取る
+  e.waitUntil(caches.open(CACHE)
+    .then((c) => c.addAll(APP_FILES.map((u) => new Request(u, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -88,23 +96,28 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+// ネットから取って保存する。つながらなければ保存してあるものを使う
+const fromNetwork = (req) => fetch(req, { cache: 'no-cache' })
+  .then((res) => {
+    if (res.ok) {
+      const copy = res.clone();
+      caches.open(CACHE).then((c) => c.put(req, copy));
+    }
+    return res;
+  })
+  .catch(() => caches.match(req, { ignoreSearch: true })
+    .then((hit) => hit || (req.mode === 'navigate' ? caches.match('index.html') : Response.error())));
+
+// 保存してある版を使う。なければ（APP_FILES にないファイルなど）ネットから
+const fromCache = (req) => caches.open(CACHE)
+  .then((c) => c.match(req, { ignoreSearch: true, ignoreVary: true }).then((hit) => hit || (req.mode === 'navigate' ? c.match('index.html') : undefined)))
+  .then((hit) => hit || fromNetwork(req));
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   // GitHub API（同期）など、ほかのサイトへの通信には手を出さない
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   // 自動テスト（隔離環境）のページはキャッシュを通さない
   if (new URL(req.url).searchParams.has('test') || req.url.includes('tests.')) return;
-  e.respondWith(
-    // ブラウザのHTTPキャッシュに古い版が残っていても、必ずサーバーに最新か確認する
-    fetch(req, { cache: 'no-cache' })
-      .then((res) => {
-        if (res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match(req, { ignoreSearch: true })
-        .then((hit) => hit || (req.mode === 'navigate' ? caches.match('index.html') : Response.error()))),
-  );
+  e.respondWith(DEV ? fromNetwork(req) : fromCache(req));
 });

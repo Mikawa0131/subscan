@@ -43,7 +43,7 @@
 ```
 .
 ├── index.html            画面の構成（アプリの入口）
-├── sw.js                 オフライン用（アプリの範囲を決めるため、ルートに置く必要がある）
+├── sw.js                 すぐ・オフラインでも開けるようにする（アプリの範囲を決めるため、ルートに置く必要がある）
 ├── manifest.webmanifest  ホーム画面に追加したときの名前・アイコン・ショートカット
 ├── serve.py              開発用サーバー
 ├── css/style.css         見た目
@@ -98,6 +98,7 @@
 | | `learn.js` | 今日の学び・名言・やりたいこと・1日1フレーズ・練習ログ |
 | `tests/` | `tests.html` `tests.js` | 自動テスト |
 | | `run-headless.sh` | 自動テストを画面のない Chrome で実行（GitHub Actions でも使う） |
+| | `check-version.sh` | アプリのファイルを変えたのに `sw.js` の `VERSION` を上げ忘れていないか確かめる（GitHub Actions で使う） |
 | `.github/workflows/` | `test.yml` | プッシュのたびに自動テストを実行する設定 |
 
 ## 名前について（`subscan` が残っている理由）
@@ -136,7 +137,11 @@ PYTHON=py CHROME="/c/Program Files/Google/Chrome/Application/chrome.exe" bash te
 
 ## 更新するとき
 
-アプリのファイルを追加・変更したら、`sw.js` の `VERSION` を上げてください。
+アプリのファイルを追加・変更したら、**必ず `sw.js` の `VERSION` を上げてください。**
+アプリは起動を速くするため、保存してある版のファイルを使います（電波が弱くても待たない）。`VERSION` が変わると、使っている人の端末が新しい版をまとめて受け取り、画面に「新しい版が届きました」と出ます。
+上げ忘れると新しいファイルが届かないので、GitHub Actions が上げ忘れを見つけて失敗にします（`tests/check-version.sh`）。
+なお、開発用の http://localhost:5173 だけは、書き換えがすぐ見えるよう毎回サーバーから読み込みます。
+
 新しい機能のファイルを作るときは、`js/` の中の合うフォルダに置き、次の2か所に追記します。
 
 1. `index.html` の末尾の `<script src="js/…">`（**上から順に読み込まれる**ので、`js/core/app.js` と `js/core/lib.js` より後、`js/core/shell.js` より前に入れる）

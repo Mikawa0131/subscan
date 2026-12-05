@@ -13,6 +13,11 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # VERSION の上げ忘れを確かめるのに、前のコミットが要る
+      # アプリのファイルを変えたのに sw.js の VERSION を上げ忘れると、使っている人に届かない
+      - name: VERSION の上げ忘れがないか
+        run: bash tests/check-version.sh "${{ github.event.pull_request.base.sha || github.event.before }}"
       # ubuntu-latest には Chrome と Python が最初から入っている
       - name: テストを実行
         run: bash tests/run-headless.sh
