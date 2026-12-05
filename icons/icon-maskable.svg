@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Android などで丸や角丸に切り抜かれる用：背景は全面、絵は中央 80% の安全な範囲に収める -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5f8bff"/>
+      <stop offset="1" stop-color="#2c57e4"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <g transform="translate(256 256) scale(.86) translate(-256 -252)">
+    <rect x="146" y="114" width="232" height="300" rx="30" fill="#0b1f6b" opacity=".22"/>
+    <rect x="136" y="100" width="240" height="304" rx="30" fill="#fff"/>
+    <path d="M166 100h22v304h-22a30 30 0 0 1-30-30V130a30 30 0 0 1 30-30z" fill="#dce6ff"/>
+    <path d="M318 100h36v92l-18-14-18 14z" fill="#ffb02e"/>
+    <g fill="none" stroke="#3163f0" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M214 270l68-58 68 58"/>
+      <path d="M232 256v72a12 12 0 0 0 12 12h76a12 12 0 0 0 12-12v-72"/>
+    </g>
+    <rect x="268" y="296" width="28" height="44" rx="6" fill="#3163f0"/>
+  </g>
+</svg>

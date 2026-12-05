@@ -3,7 +3,7 @@
 // アプリ本体をキャッシュしてオフラインでも開けるようにする。
 // 方針：ネット優先（更新がすぐ反映される）→ つながらなければキャッシュ。
 // ファイルを追加したら APP_FILES に足し、VERSION を上げてください（パスは js/<タブ>/ファイル名）。
-const VERSION = 'v31';
+const VERSION = 'v32';
 const CACHE = `subscan-${VERSION}`;
 const APP_FILES = [
   './',
@@ -71,6 +71,7 @@ const APP_FILES = [
   'icons/icon-maskable-512.png',
   'icons/apple-touch-icon.png',
   'icons/favicon-32.png',
+  'icons/icon.svg',
 ];
 
 self.addEventListener('install', (e) => {
