@@ -356,6 +356,21 @@
     ok(!$('#tabbar [data-page="budget"]').hidden, '元に戻りません');
   });
 
+  await t('機能選択', '目的別のおすすめセットで、チェックがまとめて切り替わる（設定では保存される）', () => {
+    Pages.features.renderSettings();
+    const box = $('#settings-features');
+    const checked = () => [...box.querySelectorAll('input:checked')].map((c) => c.value);
+    box.querySelector('[data-preset="health"]').click();
+    eq(checked(), ['events', 'habits']);
+    eq([Pages.features.enabled('budget'), Pages.features.enabled('habits')], [false, true], '保存：');
+    eq(box.querySelector('[data-preset="health"]').getAttribute('aria-pressed'), 'true');
+    const shop = box.querySelector('input[value="shop"]');
+    shop.checked = true;
+    shop.dispatchEvent(new Event('change', { bubbles: true }));
+    eq(box.querySelector('[aria-pressed="true"]'), null, '1つ変えたらセットの選択は外れる：');
+    box.querySelector('[data-preset="all"]').click();
+    eq(checked().length, 5, 'ぜんぶ：');
+  });
   await t('今日のまとめ', '予定・ToDoが1画面に時刻順で並び、チェックで完了できる', async () => {
     Pages.events.add({ title: 'テスト：朝の会議', date: T(), time: '09:00' });
     Pages.events.add({ title: 'テスト：夜の約束', date: T(), time: '20:30' });

@@ -1333,3 +1333,8 @@ kbd { display: inline-block; padding: 2px 7px; border-radius: 6px; border: 1px s
 #ask-input[hidden] { display: none; }
 .ask-form .dlg-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .danger-fill { background: var(--danger); border-color: transparent; color: #fff; }
+
+/* ===================== 目的別のおすすめセット（はじめての案内・設定） ===================== */
+.preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.preset-btn { border-radius: 999px; padding: 6px 12px; font-size: .82rem; background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+.preset-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
