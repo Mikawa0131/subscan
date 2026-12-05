@@ -356,6 +356,15 @@
     ok(!$('#tabbar [data-page="budget"]').hidden, '元に戻りません');
   });
 
+  await t('新しい版', '「新しい版があります」の帯は1つだけ出て、「あとで」で消える', () => {
+    showUpdateBar();
+    showUpdateBar();
+    eq(document.querySelectorAll('#update-bar').length, 1);
+    eq($('#update-reload').textContent, '読み込み直す');
+    $('#update-later').click();
+    eq($('#update-bar'), null);
+  });
+
   await t('見た目', 'サブページの切り替えは線画アイコンで、使うアイコンがすべて用意されている', async () => {
     const missing = [];
     for (const tab of ['home', 'events', 'todo', 'habits', 'budget', 'shop', 'notes']) {

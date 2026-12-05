@@ -822,9 +822,29 @@ $('#btn-ics').addEventListener('click', async () => {
 try {
   // テスト用の隔離環境（保存できない環境）では使えないので、失敗しても気にしない
   if ('serviceWorker' in navigator && location.protocol !== 'file:' && window.KURASHI_TEST == null) {
-    navigator.serviceWorker.register('sw.js').catch(() => { /* 登録できなくても通常どおり使える */ });
+    // 前から入っていた版が新しい版に入れ替わったら（初めて入ったときは除く）、読み込み直しを勧める
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) showUpdateBar(); });
+    navigator.serviceWorker.register('sw.js').then((reg) => {
+      // 開きっぱなしの人にも届くよう、アプリに戻ってきたときと1時間ごとに新しい版を確かめる
+      const check = () => reg.update().catch(() => { /* オフラインなど：次の機会に */ });
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+      setInterval(check, 60 * 60 * 1000);
+    }).catch(() => { /* 登録できなくても通常どおり使える */ });
   }
 } catch { /* 無視 */ }
+
+// 「新しい版があります」の帯。お知らせ（トースト）と違い、ほかのお知らせで消えず、閉じるまで残る
+function showUpdateBar() {
+  if ($('#update-bar')) return;
+  const bar = document.createElement('div');
+  bar.id = 'update-bar';
+  bar.setAttribute('role', 'status');
+  bar.innerHTML = '<span>✨ 新しい版が届きました</span><button type="button" class="primary mini" id="update-reload">読み込み直す</button><button type="button" class="ghost mini" id="update-later" aria-label="あとで">あとで</button>';
+  document.body.append(bar);
+  $('#update-reload').addEventListener('click', () => location.reload());
+  $('#update-later').addEventListener('click', () => bar.remove());
+}
 let installPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();

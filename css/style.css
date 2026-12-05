@@ -1341,3 +1341,14 @@ kbd { display: inline-block; padding: 2px 7px; border-radius: 6px; border: 1px s
 .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
 .preset-btn { border-radius: 999px; padding: 6px 12px; font-size: .82rem; background: var(--surface); border: 1px solid var(--border); color: var(--text); }
 .preset-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+
+/* ===================== 新しい版のお知らせ ===================== */
+#update-bar {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(136px + env(safe-area-inset-bottom)); z-index: 19; /* お知らせ（トースト）と重ならない高さ */
+  display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; width: max-content; max-width: calc(100vw - 24px);
+  background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 999px; box-shadow: var(--shadow-sm), 0 8px 24px rgba(0,0,0,.12);
+  font-size: .85rem;
+}
+#update-bar span { flex: 1; }
+@media (min-width: 761px) { #update-bar { bottom: 80px; } }
+@media print { #update-bar { display: none; } }
