@@ -40,7 +40,6 @@
     },
     addLabel: '記録',
     listTitle: '学んだこと',
-    emptyText: 'まだありません。',
   });
   Object.assign(Pages.til, { streak: () => streakOf(til.all().map((x) => x.date)) });
 
@@ -70,7 +69,6 @@
     },
     addLabel: '追加',
     listTitle: '集めたことば',
-    emptyText: 'まだありません。',
   });
   // お気に入りは2回分の重みで選ぶ
   function todayQuote(items = quotes.all()) {
@@ -115,7 +113,6 @@
     },
     addLabel: '追加',
     listTitle: 'リスト',
-    emptyText: 'まだありません。',
     defaults: () => ({ cat: '旅行' }),
   });
   Object.assign(Pages.bucket, { doneCount: () => bucket.all().filter((x) => x.done).length });
@@ -149,7 +146,6 @@
     },
     addLabel: '追加',
     listTitle: 'フレーズ',
-    emptyText: 'まだありません。',
     defaults: () => ({ lang: '英語' }),
   });
   const LANGS = { 英語: 'en-US', 中国語: 'zh-CN', 韓国語: 'ko-KR', スペイン語: 'es-ES', フランス語: 'fr-FR' };
@@ -201,7 +197,6 @@
     },
     addLabel: '記録',
     listTitle: '記録',
-    emptyText: 'まだありません。',
     defaults: () => { const last = (readStore('kurashi-practice-v1', []) || []).at?.(-1); return { date: toISO(today()), skill: last?.skill || '', minutes: last?.minutes || 30 }; },
   });
   Object.assign(Pages.practice, { total: (skill) => sum(practice.all().filter((x) => !skill || x.skill === skill), (x) => x.minutes) });

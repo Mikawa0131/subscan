@@ -79,7 +79,6 @@
     },
     addLabel: '記録',
     listTitle: '記録',
-    emptyText: 'まだありません。',
     defaults: () => {
       const h = new Date().getHours();
       return { date: toISO(today()), meal: h < 10 ? '朝' : h < 15 ? '昼' : h < 17 ? '間食' : '夜' };
@@ -131,7 +130,6 @@
     },
     addLabel: '追加',
     listTitle: '植物',
-    emptyText: 'まだありません。',
   });
   document.querySelector('.page[data-page="plants"]').addEventListener('click', (e) => {
     if (!e.target.closest('[data-water-all]')) return;
@@ -187,7 +185,6 @@
       </ul></details>${items.length ? `<p class="note">${items.length}件 登録</p>` : ''}`,
     addLabel: '追加',
     listTitle: 'お手入れメモ',
-    emptyText: 'まだありません。',
     defaults: () => ({ kind: '服' }),
   });
   Object.assign(Pages.care, { CARE });

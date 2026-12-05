@@ -374,6 +374,22 @@
     eq($('#home-edit').textContent, 'ホームを編集');
   });
 
+  await t('空のとき', '記録がないページは、案内と「最初の1件を入れる」ボタンを出し、押すと入力欄へ移る', async () => {
+    location.hash = '#quotes';
+    await wait(20);
+    const list = $('#quotes-list');
+    const saved = Pages.quotes.all().map((x) => x.id);
+    saved.forEach((xid) => Pages.quotes.remove(xid));
+    Pages.quotes.render();
+    eq(/上の入力欄に書いて「追加」/.test(list.textContent), true, '案内：');
+    const b = list.querySelector('[data-crud-first]');
+    eq(!!b, true, 'ボタン：');
+    b.click();
+    eq(list.querySelector('.empty') !== null, true);
+    location.hash = '#home';
+    await wait(20);
+  });
+
   await t('新しい版', '「新しい版があります」の帯は1つだけ出て、「あとで」で消える', () => {
     showUpdateBar();
     showUpdateBar();

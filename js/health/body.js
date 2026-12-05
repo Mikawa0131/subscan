@@ -56,7 +56,6 @@
     },
     addLabel: '記録',
     listTitle: '記録',
-    emptyText: 'まだありません。',
   });
   Object.assign(Pages.cycle, {
     info: () => cycleInfo(cycle.all()),
@@ -113,7 +112,6 @@
     onSave: (x) => { lastCheckDate = x.date; },
     addLabel: '記録',
     listTitle: '記録（新しい順）',
-    emptyText: 'まだありません。',
     defaults: () => ({ date: lastCheckDate || toISO(today()) }),
   });
   Object.assign(Pages.checkup, { judge, ITEMS });
@@ -155,7 +153,6 @@
     },
     addLabel: '記録',
     listTitle: '記録',
-    emptyText: 'まだありません。',
     defaults: () => ({ date: toISO(today()), kind: (readStore('kurashi-workout-v1', []).at?.(-1) || {}).kind || 'ウォーキング', minutes: 30 }),
   });
   Object.assign(Pages.workout, {
@@ -208,7 +205,6 @@
     },
     addLabel: '記録',
     listTitle: '記録',
-    emptyText: 'まだありません。',
     defaults: () => { const last = [...(readStore('kurashi-sleep-v1', []) || [])].sort((p, q) => q.date.localeCompare(p.date))[0]; return { date: toISO(today()), bed: last?.bed || '23:30', wake: last?.wake || '07:00', quality: '3' }; },
   });
   Object.assign(Pages.sleep, { duration, avg7: () => avg(sleep.all().filter((x) => x.date >= toISO(addDays(today(), -6))).map(duration).filter((v) => v != null)) });

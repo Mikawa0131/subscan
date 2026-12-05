@@ -1357,3 +1357,6 @@ kbd { display: inline-block; padding: 2px 7px; border-radius: 6px; border: 1px s
 button > .ic:first-child, .btn-like > .ic:first-child { width: 1.15em; height: 1.15em; margin-right: .35em; vertical-align: -.22em; }
 .dlg-form label.btn-like { display: inline-flex; align-items: center; justify-content: center; color: var(--text); font-size: .9rem; }
 button.icon-btn > .ic:first-child { margin-right: 0; }
+
+/* ===================== 空のときの案内（crud のページ） ===================== */
+.empty-guide { display: grid !important; justify-items: start; gap: 10px; padding: 14px 4px !important; line-height: 1.6; }

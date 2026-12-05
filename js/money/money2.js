@@ -63,7 +63,6 @@
       return stats([['毎月の定期収入', yen(monthly)], ['今月の入金予定', yen(sum(thisMonth, (x) => x.amount)), `${thisMonth.length}件`], ['1年の合計（目安）', yen(yearly)]]);
     },
     listTitle: '入金予定',
-    emptyText: 'まだありません。',
   });
   Object.assign(Pages.income, { next: nextIncome, onMonth: incomeOn });
 
@@ -116,7 +115,6 @@
     },
     addLabel: '保存',
     listTitle: '口座・資産',
-    emptyText: 'まだありません。',
     defaults: () => ({ kind: '銀行' }),
   });
   Object.assign(Pages.assets, {
@@ -172,7 +170,6 @@
     },
     onSave: (x, api) => { if (x && x.stage === 'もらった' && !x.payday) { x.payday = toISO(today()); api.save(); } },
     listTitle: 'キャンペーン',
-    emptyText: 'まだありません。',
     defaults: () => ({ stage: 'エントリー前' }),
   });
   const poiSoon = (within = 3) => poi.all().filter((x) => x.stage !== 'もらった' && x.stage !== '条件達成').map((x) => ({ x, days: poiLeft(x) })).filter(({ days }) => days != null && days <= within && days >= -1);
@@ -212,7 +209,6 @@
     onSave: (x) => { allowanceLastWho = x.who; },
     addLabel: '記録',
     listTitle: '記録',
-    emptyText: 'まだありません。',
     defaults: () => ({ who: allowanceLastWho, kind: 'out', date: toISO(today()) }),
   });
   allowanceLastWho = (allowance.all().at(-1) || {}).who || '';
@@ -304,7 +300,6 @@
     afterRender: () => calcEx(),
     addLabel: '記録',
     listTitle: 'レートの記録',
-    emptyText: 'まだありません。',
   });
   const exState = { val: 100, code: '', dir: 'to' };
   function convertEx(val, code, dir) {

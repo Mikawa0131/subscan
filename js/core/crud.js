@@ -14,7 +14,8 @@
 //   sort: (a, b) => …,           // 並べ方（任意）
 //   summary: (items, api) => HTML, // 一覧の上のまとめ（任意）
 //   actions: [{ id, label, run: (x, api) => {...}, show: (x) => bool }], // 行ごとのボタン（任意）
-//   addLabel: '追加', emptyText: '…', listTitle: '一覧',
+//   addLabel: '追加', listTitle: '一覧',
+//   emptyText: '…',              // 空のときの案内（任意。省くと「上の入力欄に書いて…」）。どちらでも、入力欄へ移るボタンを出す
 //   defaults: () => ({…}),       // 新しく作るときの初期値（任意）
 //   afterRender: (api) => {},    // 描画のあとに追加でしたいこと（任意）
 //   onSave: (item, api) => {},   // 追加・更新したあと（任意）
@@ -113,7 +114,9 @@ function crudPage(cfg) {
             <span class="dl-when">${r.right || ''}${acts.length ? `<span class="actions">${acts.map((a) => `<button class="mini" data-act="${a.id}">${a.label}</button>`).join('')}</span>` : ''}</span>
           </li>`;
         }).join('')
-      : `<li class="empty">${cfg.emptyText || 'まだありません'}</li>`;
+      : `<li class="empty empty-guide">${cfg.emptyText ? `<span>${cfg.emptyText}</span>`
+          : `<span>まだありません。上の入力欄に書いて「${esc(cfg.addLabel || '追加')}」を押すと、ここに並びます。</span>`}
+          <button type="button" class="ghost mini" data-crud-first>${lineIcon('pencil')}最初の1件を入れる</button></li>`;
     cfg.afterRender?.(api);
   }
 
@@ -137,6 +140,13 @@ function crudPage(cfg) {
     }
   });
   root.querySelector(`#${id('list')}`).addEventListener('click', (e) => {
+    // 空のときの「最初の1件を入れる」：入力欄へ移る
+    if (e.target.closest('[data-crud-first]')) {
+      const first = form.querySelector('input:not([type=checkbox]):not([type=hidden]), select, textarea');
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      first?.focus({ preventScroll: true });
+      return;
+    }
     const li = e.target.closest('li[data-id]');
     if (!li) return;
     const x = api.find(li.dataset.id);
