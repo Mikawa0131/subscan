@@ -3,7 +3,7 @@
 // アプリ本体をキャッシュしてオフラインでも開けるようにする。
 // 方針：ネット優先（更新がすぐ反映される）→ つながらなければキャッシュ。
 // ファイルを追加したら APP_FILES に足し、VERSION を上げてください（パスは js/<タブ>/ファイル名）。
-const VERSION = 'v32';
+const VERSION = 'v33';
 const CACHE = `subscan-${VERSION}`;
 const APP_FILES = [
   './',
@@ -64,6 +64,7 @@ const APP_FILES = [
   'js/core/photos.js',
   'js/core/lock.js',
   'js/home/smart.js',
+  'js/home/start.js',
   'js/core/shell.js',
   'manifest.webmanifest',
   'icons/icon-192.png',

@@ -795,6 +795,30 @@
     if (Pages.workout.all().length) return; // ほかのテストの記録が残っているときは確かめられない
     ok(!Pages.smart.suggestions().some((x) => x.go === '#workout' || x.go === '#meals'), '使っていないのに催促が出ています');
   });
+  await t('はじめかた', '使う機能の手順だけが並び、済んだものにチェックが付く', () => {
+    const ids = () => Pages.start.steps().map((s) => s.id);
+    eq(ids(), ['todo', 'event', 'money', 'habit']);
+    const box = (Pages.features.renderSettings(), $('#settings-features'));
+    const money = box.querySelector('input[value="budget"]');
+    money.checked = false;
+    money.dispatchEvent(new Event('change', { bubbles: true }));
+    try { eq(ids(), ['todo', 'event', 'habit'], '「お金」を外したとき：'); } finally {
+      money.checked = true;
+      money.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    Pages.todo.add('テストはじめかた');
+    ok(Pages.start.steps().find((s) => s.id === 'todo').ok, 'ToDo を足しても済みになりません');
+    const list = Pages.todo.all();
+    list.splice(list.findIndex((x) => x.title === 'テストはじめかた'), 1);
+  });
+  await t('はじめかた', '「閉じる」で消え、すべて済んでも消える', () => {
+    Pages.start.show();
+    const anyLeft = Pages.start.steps().some((s) => !s.ok);
+    eq($('#start-card').hidden, !anyLeft, '表示：');
+    $('#start-close').click();
+    eq($('#start-card').hidden, true, '閉じたあと：');
+    Pages.start.show();
+  });
   await t('季節の飾り', '日付ごとの飾り', () => {
     const S = (m, d) => Pages.smart.season(new Date(2026, m - 1, d)).emoji;
     eq([S(1, 1), S(3, 3), S(4, 1), S(7, 7), S(10, 31), S(12, 24), S(12, 31), S(2, 20)], ['🎍', '🎎', '🌸', '🎋', '🎃', '🎄', '🔔', '⛄']);

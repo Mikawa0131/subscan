@@ -185,6 +185,7 @@
       ...Pages.loans.unpaid().map((x) => ({ days: 0, html: `<li data-go="#loans" class="soon"><span class="dl-main">🏦 ${esc(x.name)} の支払い</span><span class="dl-when">${yen(x.monthly || 0)}<small>${x.day}日払い・未記録</small></span></li>` })),
     ].sort((a, b) => a.days - b.days);
     Pages.smart.renderHome();
+    Pages.start.render();
     $('#home-soon').innerHTML = soon.length ? soon.slice(0, 6).map((s) => s.html).join('') : '<li class="empty">近い記念日・期限はありません</li>';
 
     // 貯金目標・目標・単語帳
