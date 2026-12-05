@@ -979,7 +979,7 @@
 
   await t('読み上げ', 'すべてのページで、ボタンと入力欄に読み上げられる名前がある', async () => {
     // 絵文字や記号（×・＋・‹）だけの名前は、読み上げで意味が伝わらないので不合格にする
-    const symbolOnly = (s) => !/[\p{L}\p{N}]/u.test(s.replace(/[\p{Extended_Pictographic}️‍]/gu, ''));
+    const symbolOnly = (s) => !/[\p{L}\p{N}]/u.test(s.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, ''));
     const nameOf = (el) => {
       if (el.getAttribute('aria-label')) return el.getAttribute('aria-label');
       const lb = el.getAttribute('aria-labelledby');
