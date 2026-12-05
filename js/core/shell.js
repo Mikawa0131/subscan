@@ -456,7 +456,7 @@
   if (window.KURASHI_TEST != null) parent.postMessage({ type: 'kurashi-test-progress', name: 'アプリの読み込み完了' }, '*');
   if (window.KURASHI_TEST != null && !window.__KURASHI_TEST_INLINE__) {
     const s = document.createElement('script');
-    s.src = 'tests.js';
+    s.src = 'tests/tests.js';
     document.body.append(s);
   }
 

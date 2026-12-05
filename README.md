@@ -39,33 +39,60 @@
 
 ## ファイル構成
 
-| ファイル | 内容 |
-|---|---|
-| `index.html` / `style.css` | 画面の構成・見た目 |
-| `lib.js` | 共通の小道具（保存、通知、CSV など） |
-| `app.js` / `presets.js` | 支払い（サブスク・固定費）と入力候補 |
-| `budget.js` `savings.js` `wish.js` `split.js` | お金 |
-| `events.js` `anniv.js` `expiry.js` | 予定・記念日・期限 |
-| `todo.js` `focus.js` `chores.js` | ToDo・集中タイマー・家事 |
-| `features.js` `cleanup.js` `today.js` | はじめての案内・使う機能の選択、データの整理、今日のまとめ |
-| `points.js` `trips.js` `family.js` | ふるさと納税・ポイント、旅行、家族・ペット |
-| `tests.html` `tests.js` `serve.py` | 自動テスト・開発用サーバー |
-| `habits.js` `health.js` `meds.js` | 習慣・体調・お薬 |
-| `shopping.js` `stock.js` `recipes.js` | 買い物・在庫・レシピ |
-| `notes.js` `photos.js` `media.js` `cards.js` `goals.js` | メモ・写真・読書映画・単語帳・目標 |
-| `report.js` `game.js` `weather.js` | 振り返り・レベル・天気 |
-| `nlp.js` `search.js` | ことばの読み取り・全体検索 |
-| `sync.js` `lock.js` | 同期（暗号化）・ロック |
-| `crud.js` | 共通部品（記録して一覧にする画面をつくる） |
-| `garbage.js` `fridge.js` `bousai.js` `loans.js` | ゴミ出し・冷蔵庫・防災備蓄・ローン |
-| `tools.js` | 道具箱 |
-| `money2.js` | 定期収入・資産・ポイ活・お小遣い帳・医療費控除・両替メモ |
-| `food.js` | 作り置き・食事と水分・植物・洗濯表示 |
-| `body.js` | 周期・検診結果・運動・睡眠・呼吸と瞑想・目の休憩 |
-| `learn.js` | 今日の学び・名言・やりたいこと・1日1フレーズ・練習ログ |
-| `smart.js` | おすすめ・ミニ表示・去年とくらべる・季節の飾り・ショートカット |
-| `shell.js` | タブの切り替え・ホーム・設定・バックアップ |
-| `sw.js` / `manifest.webmanifest` / `icons/` | PWA（オフライン・アイコン・ショートカット） |
+```
+.
+├── index.html            画面の構成（アプリの入口）
+├── sw.js                 オフライン用（アプリの範囲を決めるため、ルートに置く必要がある）
+├── manifest.webmanifest  ホーム画面に追加したときの名前・アイコン・ショートカット
+├── serve.py              開発用サーバー
+├── css/style.css         見た目
+├── icons/                アイコン画像
+├── js/                   機能ごとのプログラム（下の表）
+│   ├── core/             アプリの土台（どの画面でも使う仕組み）
+│   ├── home/             🏠 ホーム
+│   ├── calendar/         📅 予定
+│   ├── todo/             ✅ ToDo
+│   ├── health/           🔥 習慣・からだ
+│   ├── money/            💰 お金
+│   ├── shopping/         🛒 買い物・食
+│   └── notes/            📝 メモ・学び
+└── tests/                自動テスト
+```
+
+はじめて読むなら `index.html` → `js/core/app.js`（共通の関数）→ `js/core/lib.js`（保存・通知などの小道具）→ `js/core/shell.js`（タブの切り替え）の順がおすすめです。
+各機能は `js/<タブ>/` の中の1ファイルにまとまっているので、直したい画面のフォルダから探してください。
+
+| フォルダ | ファイル | 内容 |
+|---|---|---|
+| `js/core/` | `app.js` | 共通の関数（`$`・`yen`・日付の計算など）と 💳 支払い（サブスク・固定費） |
+| | `lib.js` | 共通の小道具（保存、通知、CSV など）。保存キーの一覧 `DATA_KEYS` もここ |
+| | `crud.js` | 共通部品（「記録して一覧にする」画面をつくる） |
+| | `shell.js` | タブの切り替え・ホーム・設定・バックアップ |
+| | `features.js` `cleanup.js` | はじめての案内・使う機能の選択、データの整理 |
+| | `nlp.js` `search.js` | ことばの読み取り、全体検索・音声入力（`Ctrl+K`） |
+| | `sync.js` `lock.js` `photos.js` | 同期（暗号化）、ロック、メモの写真の保存 |
+| `js/home/` | `today.js` `yearly.js` | 今日のまとめ、1年のまとめ |
+| | `report.js` `game.js` `weather.js` | 振り返り、レベル・バッジ、天気 |
+| | `smart.js` | おすすめ・ミニ表示・去年とくらべる・季節の飾り・ショートカット |
+| | `tools.js` | 道具箱 |
+| `js/calendar/` | `events.js` `anniv.js` `expiry.js` | 予定（カレンダー）、記念日、期限 |
+| | `trips.js` `icsimport.js` | 旅行、予定（.ics）の取り込み |
+| `js/todo/` | `todo.js` `templates.js` | ToDo、引っ越しなどのやることひな形 |
+| | `focus.js` `chores.js` `garbage.js` | 集中タイマー、家事、ゴミ出し |
+| `js/health/` | `habits.js` `health.js` `meds.js` | 習慣、体調・気分、お薬 |
+| | `body.js` | 周期・検診結果・運動・睡眠・呼吸と瞑想・目の休憩 |
+| `js/money/` | `budget.js` `receipt.js` `import.js` | 家計簿、レシートの読み取り、明細（CSV）の取り込み |
+| | `presets.js` | 支払いのサービス名の入力候補 |
+| | `savings.js` `wish.js` `split.js` `loans.js` | 貯金、欲しいもの、割り勘、ローン |
+| | `points.js` | ふるさと納税・ポイント |
+| | `money2.js` | 定期収入・資産・ポイ活・お小遣い帳・医療費控除・両替メモ |
+| `js/shopping/` | `shopping.js` `stock.js` `barcode.js` | 買い物リスト、在庫、バーコード読み取り |
+| | `fridge.js` `recipes.js` `bousai.js` | 冷蔵庫、レシピ・献立、防災備蓄 |
+| | `food.js` | 作り置き・食事と水分・植物・洗濯表示（ほかのタブにも出る） |
+| `js/notes/` | `notes.js` `media.js` `cards.js` | メモ・日記、読書・映画、単語帳 |
+| | `goals.js` `family.js` `emergency.js` | 目標、家族・ペット、もしものとき |
+| | `learn.js` | 今日の学び・名言・やりたいこと・1日1フレーズ・練習ログ |
+| `tests/` | `tests.html` `tests.js` | 自動テスト |
 
 ## ローカルで動かす
 
@@ -77,10 +104,15 @@ py serve.py
 
 ## 自動テスト
 
-http://localhost:5173/tests.html （公開サイトでは `/subscan/tests.html`）を開くと、アプリを**保存できない隔離環境**で動かして約40項目を確認します。あなたのデータには触れません。
-`tests.html?perf` は1年分のデータを作って、各画面の表示時間とデータ量を測ります。
+http://localhost:5173/tests/tests.html （公開サイトでは `/subscan/tests/tests.html`）を開くと、アプリを**保存できない隔離環境**で動かして約40項目を確認します。あなたのデータには触れません。
+`tests/tests.html?perf` は1年分のデータを作って、各画面の表示時間とデータ量を測ります。
 
 ## 更新するとき
 
-アプリのファイルを追加・変更したら、`sw.js` の `VERSION` を上げてください。ファイルを追加した場合は `sw.js` の `APP_FILES` にも追記します。
-新しいデータを保存する機能を作ったら、`lib.js` の `DATA_KEYS` に保存キーを追加します（同期・バックアップの対象になります）。
+アプリのファイルを追加・変更したら、`sw.js` の `VERSION` を上げてください。
+新しい機能のファイルを作るときは、`js/` の中の合うフォルダに置き、次の2か所に追記します。
+
+1. `index.html` の末尾の `<script src="js/…">`（**上から順に読み込まれる**ので、`js/core/app.js` と `js/core/lib.js` より後、`js/core/shell.js` より前に入れる）
+2. `sw.js` の `APP_FILES`（オフラインでも開けるようにする一覧）
+
+新しいデータを保存する機能を作ったら、`js/core/lib.js` の `DATA_KEYS` に保存キーを追加します（同期・バックアップの対象になります）。

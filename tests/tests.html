@@ -30,7 +30,7 @@
   <main>
     <h1>🧪 くらし帳 自動テスト</h1>
     <p>アプリを<b>保存できない隔離環境</b>で開いて動作を確認します。あなたのデータには一切触れません。
-      <a href="?perf">1年分のデータで負荷テスト</a>／<a href="?">ふつうのテスト</a>／<a href="./">アプリに戻る</a></p>
+      <a href="?perf">1年分のデータで負荷テスト</a>／<a href="?">ふつうのテスト</a>／<a href="../">アプリに戻る</a></p>
     <div class="box"><div id="summary">実行中…</div><div id="errors"></div></div>
     <div class="box" id="perf-box" hidden><b>負荷テスト（1年分のデータ：家計簿2,190件・ToDo 400件・予定150件・メモ300件）</b><table id="perf"></table></div>
     <div class="box"><ul id="results"></ul></div>
@@ -46,13 +46,13 @@
     (async () => {
       const get = async (u) => (await fetch(u, { cache: 'no-store' })).text();
       const safe = (js) => js.replace(/<\/script/gi, '<\\/script');
-      let html = await get('index.html');
-      const css = await get('style.css');
+      let html = await get('../index.html');
+      const css = await get('../css/style.css');
       html = html
         .replace(/<link rel="(manifest|icon|apple-touch-icon)"[^>]*>/g, '')
-        .replace('<link rel="stylesheet" href="style.css" />', () => `<style>${css}</style>`);
+        .replace('<link rel="stylesheet" href="css/style.css" />', () => `<style>${css}</style>`);
       const srcs = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]);
-      const codes = await Promise.all(srcs.map(get));
+      const codes = await Promise.all(srcs.map((s) => get(`../${s}`)));
       srcs.forEach((s, i) => { html = html.replace(`<script src="${s}"><\/script>`, () => `<script>/* ${s} */\n${safe(codes[i])}\n<\/script>`); });
       const tests = await get('tests.js');
       html = html
