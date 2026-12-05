@@ -5,6 +5,10 @@
 // ただし最初に、読み取りの仕組みと日本語のデータ（合わせて約10MB）をインターネットから読み込む。
 (() => {
   const LIB = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+  // 改ざん検知（SRI）：中身がこの指紋と違えば、ブラウザは実行しない。版を上げたら指紋も作り直す：
+  //   curl -sL <URL> | openssl dgst -sha384 -binary | openssl base64 -A
+  // ※この部品が後から読み込む読み取り用の部品と日本語データには、仕組み上 SRI を付けられない
+  const LIB_SRI = 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F';
   let loading = null;
 
   function loadLib() {
@@ -13,6 +17,8 @@
       loading = new Promise((resolve, reject) => {
         const s = document.createElement('script');
         s.src = LIB;
+        s.integrity = LIB_SRI;
+        s.crossOrigin = 'anonymous';
         s.onload = resolve;
         s.onerror = () => { loading = null; reject(new Error('読み取りの仕組みを読み込めませんでした（通信できるときに試してください）')); };
         document.head.append(s);

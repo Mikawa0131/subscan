@@ -404,6 +404,8 @@
     qrLib = new Promise((res, rej) => {
       const s = document.createElement('script');
       s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
+      // 改ざん検知（SRI）：cdnjs が公開している指紋。中身が違えばブラウザは実行しない
+      s.integrity = 'sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw==';
       s.crossOrigin = 'anonymous';
       s.onload = () => res(window.qrcode);
       s.onerror = () => { qrLib = null; rej(new Error('QRコードの部品を読み込めませんでした（インターネット接続を確認してください）')); };

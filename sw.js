@@ -3,7 +3,7 @@
 // アプリ本体をキャッシュしてオフラインでも開けるようにする。
 // 方針：ネット優先（更新がすぐ反映される）→ つながらなければキャッシュ。
 // ファイルを追加したら APP_FILES に足し、VERSION を上げてください（パスは js/<タブ>/ファイル名）。
-const VERSION = 'v33';
+const VERSION = 'v34';
 const CACHE = `subscan-${VERSION}`;
 const APP_FILES = [
   './',
