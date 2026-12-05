@@ -4,13 +4,13 @@
 (() => {
   // 下のタブ（グループ）と、その中のサブページ。まだ無いページは自動的に除く
   const GROUPS = {
-    home: [['home', '🏠 ホーム'], ['today', '📋 今日のまとめ'], ['yearly', '📖 1年のまとめ'], ['tools', '🧰 道具箱'], ['lastyear', '📊 去年とくらべる'], ['mini', '📱 ミニ表示']],
-    events: [['events', '📅 カレンダー'], ['anniv', '🎂 記念日'], ['expiry', '⏳ 期限'], ['trips', '🧳 旅行']],
-    todo: [['todo', '✅ ToDo'], ['chores', '🧹 家事・お手入れ'], ['garbage', '🗑️ ゴミ出し'], ['plants', '🪴 植物'], ['care', '👕 洗濯表示']],
-    habits: [['habits', '🔥 習慣'], ['health', '🩺 体調・気分'], ['meds', '💊 お薬'], ['meals', '🥗 食事・水分'], ['cycle', '🌸 周期'], ['checkup', '🩺 検診結果'], ['workout', '🏃 運動'], ['sleep', '😴 睡眠'], ['mind', '🧘 呼吸・休憩']],
-    budget: [['budget', '📒 家計簿'], ['subs', '💳 支払い'], ['income', '💴 定期収入'], ['assets', '📈 資産'], ['savings', '🎯 貯金'], ['loans', '🏦 ローン'], ['wish', '🛍️ 欲しいもの'], ['split', '🧮 割り勘'], ['points', '🎁 ふるさと納税・ポイント'], ['poikatsu', '🪙 ポイ活'], ['allowance', '👛 お小遣い帳'], ['medical', '🏥 医療費控除'], ['exchange', '💱 両替メモ']],
-    shop: [['shop', '🛒 買い物リスト'], ['stock', '📦 在庫'], ['fridge', '🧊 冷蔵庫'], ['mealprep', '🍱 作り置き'], ['recipes', '🍳 レシピ・献立'], ['bousai', '⛑️ 防災備蓄']],
-    notes: [['notes', '📝 メモ'], ['media', '📚 読書・映画'], ['cards', '🃏 単語帳'], ['til', '💡 今日の学び'], ['quotes', '💬 名言'], ['bucket', '🌈 やりたいこと'], ['phrase', '🗣️ 1日1フレーズ'], ['practice', '🎸 練習ログ'], ['goals', '🏁 目標'], ['family', '👪 家族・ペット'], ['emergency', '🆘 もしものとき']],
+    home: [['home', 'ホーム', 'home'], ['today', '今日のまとめ', 'today'], ['yearly', '1年のまとめ', 'book'], ['tools', '道具箱', 'toolbox'], ['lastyear', '去年とくらべる', 'compare'], ['mini', 'ミニ表示', 'phone']],
+    events: [['events', 'カレンダー', 'calendar'], ['anniv', '記念日', 'cake'], ['expiry', '期限', 'hourglass'], ['trips', '旅行', 'suitcase']],
+    todo: [['todo', 'ToDo', 'check'], ['chores', '家事・お手入れ', 'sparkle'], ['garbage', 'ゴミ出し', 'trash'], ['plants', '植物', 'sprout'], ['care', '洗濯表示', 'shirt']],
+    habits: [['habits', '習慣', 'flame'], ['health', '体調・気分', 'heartpulse'], ['meds', 'お薬', 'pill'], ['meals', '食事・水分', 'bowl'], ['cycle', '周期', 'flower'], ['checkup', '検診結果', 'clipplus'], ['workout', '運動', 'dumbbell'], ['sleep', '睡眠', 'moon'], ['mind', '呼吸・休憩', 'wind']],
+    budget: [['budget', '家計簿', 'receipt'], ['subs', '支払い', 'card'], ['income', '定期収入', 'banknote'], ['assets', '資産', 'trend'], ['savings', '貯金', 'target'], ['loans', 'ローン', 'bank'], ['wish', '欲しいもの', 'bag'], ['split', '割り勘', 'calc'], ['points', 'ふるさと納税・ポイント', 'gift'], ['poikatsu', 'ポイ活', 'coins'], ['allowance', 'お小遣い帳', 'yen'], ['medical', '医療費控除', 'medical'], ['exchange', '両替メモ', 'exchange']],
+    shop: [['shop', '買い物リスト', 'cart'], ['stock', '在庫', 'box'], ['fridge', '冷蔵庫', 'fridge'], ['mealprep', '作り置き', 'bento'], ['recipes', 'レシピ・献立', 'pot'], ['bousai', '防災備蓄', 'shield']],
+    notes: [['notes', 'メモ', 'note'], ['media', '読書・映画', 'film'], ['cards', '単語帳', 'cards'], ['til', '今日の学び', 'bulb'], ['quotes', '名言', 'quote'], ['bucket', 'やりたいこと', 'star'], ['phrase', '1日1フレーズ', 'chat'], ['practice', '練習ログ', 'music'], ['goals', '目標', 'flag'], ['family', '家族・ペット', 'users'], ['emergency', 'もしものとき', 'alert']],
   };
   const exists = (p) => !!document.querySelector(`.page[data-page="${p}"]`);
   for (const g of Object.keys(GROUPS)) GROUPS[g] = GROUPS[g].filter(([p]) => exists(p));
@@ -33,7 +33,7 @@
     const subs = GROUPS[tab];
     const nav = $('#subnav');
     nav.hidden = subs.length < 2;
-    nav.innerHTML = subs.map(([p, label]) => `<a href="#${p}" ${p === name ? 'aria-current="page"' : ''}>${label}</a>`).join('');
+    nav.innerHTML = subs.map(([p, label, icon]) => `<a href="#${p}" ${p === name ? 'aria-current="page"' : ''}><svg class="ic" aria-hidden="true"><use href="#i-${icon}"/></svg>${label}</a>`).join('');
     // はみ出すとき（スマホ）は、いま開いているページが見える位置までバーを動かす
     const cur = nav.querySelector('[aria-current="page"]');
     if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;

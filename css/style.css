@@ -1296,6 +1296,9 @@ kbd { display: inline-block; padding: 2px 7px; border-radius: 6px; border: 1px s
 .search-btn .ic { width: 18px; height: 18px; }
 .tabbar a .ic { width: 18px; height: 18px; }
 .tabbar a[aria-current="page"] .ic { stroke-width: 2.2; }
+.subnav a { display: inline-flex; align-items: center; gap: 5px; }
+.subnav a .ic { width: 16px; height: 16px; stroke-width: 1.7; opacity: .85; }
+.subnav a[aria-current="page"] .ic { stroke-width: 2.1; opacity: 1; }
 @media (max-width: 760px) {
   .tabbar a { gap: 3px; }
   .tabbar a .ic { width: 23px; height: 23px; }

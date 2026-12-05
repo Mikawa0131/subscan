@@ -356,6 +356,22 @@
     ok(!$('#tabbar [data-page="budget"]').hidden, '元に戻りません');
   });
 
+  await t('見た目', 'サブページの切り替えは線画アイコンで、使うアイコンがすべて用意されている', async () => {
+    const missing = [];
+    for (const tab of ['home', 'events', 'todo', 'habits', 'budget', 'shop', 'notes']) {
+      location.hash = `#${tab}`;
+      await wait(20);
+      document.querySelectorAll('#subnav a').forEach((a) => {
+        const id = a.querySelector('use')?.getAttribute('href');
+        if (!id || !document.querySelector(`symbol${id}`)) missing.push(a.textContent);
+        if (/\p{Extended_Pictographic}/u.test(a.textContent)) missing.push(`絵文字が残っている：${a.textContent}`);
+      });
+    }
+    location.hash = '#home';
+    await wait(20);
+    eq(missing, []);
+  });
+
   await t('機能選択', '目的別のおすすめセットで、チェックがまとめて切り替わる（設定では保存される）', () => {
     Pages.features.renderSettings();
     const box = $('#settings-features');
