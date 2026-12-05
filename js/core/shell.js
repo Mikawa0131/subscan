@@ -406,7 +406,7 @@
       const v = readStore(k, undefined);
       if (v !== undefined) data[k] = v;
     }
-    const blob = new Blob([JSON.stringify({ app: 'kurashi', version: 2, exportedAt: new Date().toISOString(), data }, null, 2)],
+    const blob = new Blob([JSON.stringify({ app: 'kurashi', version: 2, schema: SCHEMA_VERSION, exportedAt: new Date().toISOString(), data }, null, 2)],
       { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -490,10 +490,12 @@
       } else if (json && json.app === 'kurashi' && json.data) {
         const keys = Object.keys(json.data).filter((k) => DATA_KEYS.includes(k));
         if (!keys.length) throw new Error('データが入っていません');
+        if ((json.schema || 1) > SCHEMA_VERSION) throw new Error('新しい版のアプリで作られたバックアップです。画面を読み込み直してアプリを最新にしてから、もう一度復元してください');
         if (!confirm(`${json.exportedAt ? json.exportedAt.slice(0, 10) + ' の' : ''}バックアップから復元します。今のデータはすべて置き換えられます。よろしいですか？`)) return;
         for (const k of DATA_KEYS) {
           if (k in json.data) writeStore(k, json.data[k]); else localStorage.removeItem(k);
         }
+        Schema.setStored(json.schema || 1); // 古い形のデータなら、読み直したときに新しい形に直る
       } else {
         throw new Error('くらし帳のバックアップファイルではありません');
       }
@@ -521,6 +523,9 @@
   notifyDaily();
   Pages.features.maybeWelcome();
   maybeRemindBackup();
+  // データの版の確認（migrate.js が起動時に実行した結果）
+  if (Schema.result.status === 'newer') toast('⚠️ このデータは新しい版のアプリで保存されています。画面を読み込み直して、アプリを最新にしてください', null, 10000);
+  if (Schema.result.status === 'error') toast(`⚠️ データを新しい形に直す途中で失敗しました（版${Schema.result.at}）。バックアップを保存してから、画面を読み込み直してください`, { label: '保存', run: () => $('#btn-export').click() }, 15000);
 
   // 自動テスト（tests.html から ?test で開かれたときだけ読み込む）
   if (window.KURASHI_TEST != null) parent.postMessage({ type: 'kurashi-test-progress', name: 'アプリの読み込み完了' }, '*');

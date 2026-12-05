@@ -120,7 +120,7 @@
   }
   // 送る中身（合言葉があれば data を暗号化して enc に入れる）
   async function payload(data) {
-    const head = { app: 'kurashi', updatedAt: new Date().toISOString(), device: deviceName() };
+    const head = { app: 'kurashi', schema: SCHEMA_VERSION, updatedAt: new Date().toISOString(), device: deviceName() };
     return cfg.pass ? { ...head, version: 3, enc: await encrypt(data, cfg.pass) } : { ...head, version: 2, data };
   }
 
@@ -150,6 +150,7 @@
     cfg.lastRemoteAt = remote.updatedAt;
     cfg.lastSyncAt = new Date().toISOString();
     saveCfg();
+    Schema.setStored(remote.schema || 1); // 古い形のデータなら、読み直したときに新しい形に直る
     location.reload();
   }
 
@@ -180,6 +181,8 @@
       const localChanged = hash(JSON.stringify(local)) !== cfg.lastHash;
       if (!cfg.gistId) cfg.gistId = await findGist();
       const remote = cfg.gistId ? await readRemote() : null;
+      // ほかの端末のアプリが新しい版：古い形で上書きしないよう、ここで止める
+      if (remote && (remote.schema || 1) > SCHEMA_VERSION) throw new Error('ほかの端末のアプリが新しい版です。画面を読み込み直して、アプリを最新にしてください');
 
       if (!remote || !remote.data) {
         await push(local);

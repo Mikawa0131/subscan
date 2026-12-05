@@ -866,6 +866,42 @@
     eq(pages.length >= 20, true, 'ページ数：');
   });
 
+  // ---------- データの版と移行 ----------
+  const fakeStore = (init = {}) => {
+    const m = new Map(Object.entries(init));
+    return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), map: m };
+  };
+  await t('データの版', '番号のない今のデータは版1として記録し、何も変えない', () => {
+    const st = fakeStore({ 'kurashi-budget-v1': '{"tx":[]}' });
+    eq(Schema.run(st, {}, 1).status, 'ok');
+    eq([st.getItem('kurashi-schema-v1'), st.getItem('kurashi-budget-v1')], ['1', '{"tx":[]}']);
+  });
+  await t('データの版', '古い版のデータは、移行を順に実行して新しい形に直す', () => {
+    const st = fakeStore({ 'kurashi-budget-v1': JSON.stringify({ tx: [{ memo: 'ランチ' }] }) });
+    const order = [];
+    const migs = {
+      2: ({ edit }) => { order.push(2); edit('kurashi-budget-v1', (s) => { s.tx.forEach((x) => { x.note = x.memo; delete x.memo; }); return s; }); },
+      3: ({ edit }) => { order.push(3); edit('kurashi-todos-v1', () => []); }, // 使っていない機能は飛ばされる
+    };
+    eq(Schema.run(st, migs, 3).status, 'migrated');
+    eq(order, [2, 3]);
+    eq(JSON.parse(st.getItem('kurashi-budget-v1')).tx[0], { note: 'ランチ' });
+    eq(st.getItem('kurashi-todos-v1'), null);
+    eq(st.getItem('kurashi-schema-v1'), '3');
+    eq(Schema.run(st, migs, 3).status, 'ok', '2回目：'); // もう直っているので何もしない
+    eq(order, [2, 3]);
+  });
+  await t('データの版', '移行に失敗したら、そこで止めて次はその版からやり直す', () => {
+    const st = fakeStore({ 'kurashi-schema-v1': '1' });
+    const r = Schema.run(st, { 2: () => {}, 3: () => { throw new Error('壊れた'); } }, 3);
+    eq([r.status, r.at, st.getItem('kurashi-schema-v1')], ['error', 3, '2']);
+  });
+  await t('データの版', '新しい版のアプリで保存されたデータには触らない', () => {
+    const st = fakeStore({ 'kurashi-schema-v1': '5', 'kurashi-budget-v1': '{"x":1}' });
+    eq(Schema.run(st, { 5: () => { throw new Error('呼ばれてはいけない'); } }, 2).status, 'newer');
+    eq(st.getItem('kurashi-budget-v1'), '{"x":1}');
+  });
+
   // ---------- 保存・バックアップ ----------
   await t('保存', '容量いっぱいで保存できないと、整理への案内を出す', () => {
     reportSaveError.at = 0;
