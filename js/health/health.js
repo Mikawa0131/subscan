@@ -4,6 +4,8 @@
 (() => {
   const KEY = 'kurashi-health-v1';
   const MOOD = { 5: '😄', 4: '🙂', 3: '😐', 2: '😟', 1: '😢' };
+  // 読み上げ用の名前（絵文字だけだと「笑顔」「悲しい顔」などとしか読まれず、点数が伝わらない）
+  const MOOD_NAME = { 5: 'とても良い', 4: '良い', 3: 'ふつう', 2: 'いまいち', 1: 'つらい' };
   const FIELDS = ['mood', 'weight', 'sleep', 'steps', 'water'];
   const META = {
     mood: { label: '気分', unit: '', kind: 'line', min: 1, max: 5 },
@@ -153,6 +155,7 @@
   Pages.health = {
     render,
     MOOD,
+    MOOD_NAME,
     day: (iso) => state.days[iso] || {},
     setMood: (mood) => setDay(toISO(today()), { mood }),
     addWater: (n) => { const d = state.days[toISO(today())] || {}; setDay(toISO(today()), { water: Math.max(0, (d.water || 0) + n) }); },

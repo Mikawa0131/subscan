@@ -589,7 +589,7 @@
             <label>体重（kg）<input name="weight" type="number" min="0" step="0.1" inputmode="decimal" /></label>
             <label>睡眠（時間）<input name="sleep" type="number" min="0" max="24" step="0.5" inputmode="decimal" /></label>
             <label>歩数<input name="steps" type="number" min="0" step="1" inputmode="numeric" /></label>
-            <label>水（杯）<span class="water"><button type="button" class="mini" data-water="-1">−</button><input name="water" type="number" min="0" step="1" value="0" /><button type="button" class="mini" data-water="1">＋</button></span></label>
+            <label>水（杯）<span class="water"><button type="button" class="mini" data-water="-1" aria-label="水を1杯減らす">−</button><input name="water" type="number" min="0" step="1" value="0" /><button type="button" class="mini" data-water="1" aria-label="水を1杯増やす">＋</button></span></label>
           </div>
           <label>ひとこと（体調・気になったこと）<input name="memo" maxlength="120" /></label>
           <div class="dlg-actions"><span class="note" id="hl-saved"></span><span class="spacer"></span><button class="primary">保存</button></div>
@@ -1189,7 +1189,7 @@
         <aside class="panel notes-side">
           <div class="notes-tools">
             <input id="nt-search" type="search" aria-label="メモを検索" placeholder="検索（#タグ も可）" />
-            <button id="nt-new" class="primary" title="新しいメモ">＋</button>
+            <button id="nt-new" class="primary" title="新しいメモ" aria-label="新しいメモ">＋</button>
           </div>
           <button id="nt-diary" class="ghost wide">📔 今日の日記</button>
           <div id="nt-memories" class="memories"></div>

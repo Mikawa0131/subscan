@@ -977,6 +977,32 @@
   await t('バックアップ', '同期していなければ「最後のバックアップ」はなし', () => eq(Pages.backup.last({}), null));
   await t('バックアップ', 'ファイルに保存した日を覚えている', () => eq(Pages.backup.last({ lastAt: '2026-11-01T00:00:00.000Z' }).how, 'ファイルに保存'));
 
+  await t('読み上げ', 'すべてのページで、ボタンと入力欄に読み上げられる名前がある', async () => {
+    // 絵文字や記号（×・＋・‹）だけの名前は、読み上げで意味が伝わらないので不合格にする
+    const symbolOnly = (s) => !/[\p{L}\p{N}]/u.test(s.replace(/[\p{Extended_Pictographic}️‍]/gu, ''));
+    const nameOf = (el) => {
+      if (el.getAttribute('aria-label')) return el.getAttribute('aria-label');
+      const lb = el.getAttribute('aria-labelledby');
+      if (lb) return lb.split(' ').map((id) => document.getElementById(id)?.textContent || '').join(' ');
+      if (el.id && document.querySelector(`label[for="${el.id}"]`)) return document.querySelector(`label[for="${el.id}"]`).textContent;
+      if (/INPUT|SELECT|TEXTAREA/.test(el.tagName)) return el.closest('label')?.textContent || '';
+      return (el.textContent || '').trim() || el.title || '';
+    };
+    const bad = new Set();
+    for (const p of [...document.querySelectorAll('.page')].map((x) => x.dataset.page)) {
+      location.hash = `#${p}`;
+      await wait(20);
+      document.querySelectorAll('button, a[href], input:not([type=hidden]):not([type=radio]):not([type=checkbox]), select, textarea').forEach((el) => {
+        if (!el.getClientRects().length || el.closest('[hidden], dialog:not([open])')) return;
+        const n = nameOf(el).trim();
+        if (!n || symbolOnly(n)) bad.add(`${p}：${el.outerHTML.slice(0, 70)}`);
+      });
+    }
+    location.hash = '#home';
+    await wait(20);
+    eq([...bad], [], '名前のない部品：');
+  });
+
   // ---------- 負荷テスト（?test=perf のとき）：1年分のデータで各画面の表示時間を測る ----------
   if (window.KURASHI_TEST === 'perf') {
     const t0 = today();

@@ -197,7 +197,7 @@
 
     // きょうの気分（1タップ）・水・お薬
     const hd = Pages.health.day(toISO(t));
-    $('#home-mood').innerHTML = [5, 4, 3, 2, 1].map((v) => `<button class="mood-btn ${hd.mood === v ? 'on' : ''}" data-mood="${v}" aria-pressed="${hd.mood === v}">${Pages.health.MOOD[v]}</button>`).join('')
+    $('#home-mood').innerHTML = [5, 4, 3, 2, 1].map((v) => `<button class="mood-btn ${hd.mood === v ? 'on' : ''}" data-mood="${v}" aria-pressed="${hd.mood === v}" aria-label="気分：${Pages.health.MOOD_NAME[v]}" title="${Pages.health.MOOD_NAME[v]}">${Pages.health.MOOD[v]}</button>`).join('')
       + `<button class="chip water-btn" data-water title="水を1杯飲んだ">💧 ${hd.water || 0}杯 ＋</button>`;
     const meds = Pages.meds.todayList();
     $('#home-meds').innerHTML = meds.map(({ m, time, done }) => `<li class="${done ? 'done' : ''}" data-id="${m.id}" data-time="${time}">
