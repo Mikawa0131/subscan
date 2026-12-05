@@ -7,7 +7,7 @@
 // cfg = {
 //   key: 'kurashi-xxx-v1',      // 保存のキー（DATA_KEYS にも足す）
 //   page: 'xxx',                 // ページ名
-//   title: '🌱 植物の水やり',      // 見出し
+//   title: '植物の水やり',          // 見出し（文字だけ。絵文字は付けない）
 //   intro: '説明（任意）',
 //   fields: [{ name, label, type: 'text'|'number'|'date'|'select'|'checks'|'textarea'|'checkbox', options, required, placeholder, value, step, min, wide }],
 //   row: (x, api) => ({ main, sub, right, cls }),   // 一覧の1行（HTML）

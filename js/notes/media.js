@@ -47,7 +47,7 @@
     .sort((a, b) => (b.prio || 0) - (a.prio || 0) || a.created - b.created);
   function renderQueue(type) {
     const q = queue(type);
-    $('#mi-queue').innerHTML = q.length ? `<div class="list-head"><h3>📋 観たい・読みたい ${q.length}件</h3><button type="button" class="ghost" data-q="pick">🎲 今日なに観る？</button></div>
+    $('#mi-queue').innerHTML = q.length ? `<div class="list-head"><h3>観たい・読みたい ${q.length}件</h3><button type="button" class="ghost" data-q="pick">${lineIcon('dice')}今日なに観る？</button></div>
       <p class="tool-big" id="mi-pick" aria-live="polite"></p>
       <ol class="date-list compact">${q.slice(0, 8).map((x, i) => `<li data-qid="${x.id}"><span class="dl-main">${TYPES[x.type][0]} ${esc(x.title)}${x.where ? ` <span class="note">📍${esc(x.where)}</span>` : ''}</span>
         <span class="dl-when"><span class="actions">${i ? '<button class="mini" data-q="top">↑ いちばん上へ</button>' : ''}<button class="mini" data-q="start">▶ はじめる</button></span></span></li>`).join('')}</ol>

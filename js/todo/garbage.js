@@ -27,7 +27,7 @@
   const api = crudPage({
     key: 'kurashi-garbage-v1',
     page: 'garbage',
-    title: '🗑️ ゴミ出しカレンダー',
+    title: 'ゴミ出しカレンダー',
     intro: '曜日と「第◯週」を選ぶだけ。「第◯週」を選ばなければ毎週です。前の晩と当日の朝にお知らせします（通知をオンにしている場合）。',
     fields: [
       { name: 'name', label: '種類', required: true, placeholder: '例：燃えるゴミ' },

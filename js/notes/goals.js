@@ -17,7 +17,7 @@
     const days = g.deadline ? daysBetween(today(), parseDate(g.deadline)) : null;
     return `<section class="panel gl-card ${g.done ? 'done' : ''}" data-id="${g.id}">
       <div class="list-head">
-        <h2>🏁 ${esc(g.title)}</h2>
+        <h2>${esc(g.title)}</h2>
         <span class="note">${g.done ? '✔ 達成' : days == null ? '' : days < 0 ? `<b class="up">期限を${-days}日過ぎ</b>` : `あと${days}日（${fmtDate(parseDate(g.deadline))}）`}</span>
       </div>
       ${g.why ? `<p class="note">💭 ${esc(g.why)}</p>` : ''}

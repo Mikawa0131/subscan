@@ -23,7 +23,7 @@
 
   const grid = document.querySelector('.home-grid');
   grid?.insertAdjacentHTML('afterbegin', `<section class="panel start-card" id="start-card" hidden aria-labelledby="start-title">
-      <div class="list-head"><h2 id="start-title">👋 はじめかた</h2><button type="button" class="ghost mini" id="start-close">閉じる</button></div>
+      <div class="list-head"><h2 id="start-title">はじめかた</h2><button type="button" class="ghost mini" id="start-close">閉じる</button></div>
       <p class="note" id="start-progress"></p>
       <ol class="start-steps" id="start-steps"></ol>
     </section>`);

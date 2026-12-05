@@ -128,12 +128,12 @@
   ];
   root.innerHTML = `
     <section class="panel">
-      <h2>🧰 道具箱</h2>
+      <h2>道具箱</h2>
       <div class="tool-pick" role="tablist" aria-label="道具を選ぶ">${TOOLS.map(([k, l]) => `<button type="button" class="chip" role="tab" data-tool="${k}">${l}</button>`).join('')}</div>
     </section>
 
     <section class="panel tool" data-tool-panel="calc" hidden>
-      <h2>🧮 電卓</h2>
+      <h2>電卓</h2>
       <label class="tool-row">式<input id="tl-expr" inputmode="decimal" autocomplete="off" placeholder="例：1980*3-500　（％・かっこも使えます）" aria-label="計算式" /></label>
       <p class="tool-result" id="tl-expr-out" aria-live="polite"></p>
       <h3>税・割引・割り勘</h3>
@@ -147,7 +147,7 @@
     </section>
 
     <section class="panel tool" data-tool-panel="unit" hidden>
-      <h2>📏 単位換算</h2>
+      <h2>単位換算</h2>
       <div class="crud-fields">
         <label>種類<select id="tl-ucat">${Object.keys(UNITS).map((c) => `<option>${c}</option>`).join('')}</select></label>
         <label>数値<input id="tl-uval" type="number" inputmode="decimal" step="any" value="1" /></label>
@@ -158,7 +158,7 @@
     </section>
 
     <section class="panel tool" data-tool-panel="timer" hidden>
-      <h2>⏱️ タイマー（いくつでも同時に）</h2>
+      <h2>タイマー（いくつでも同時に）</h2>
       <div class="inline-add">
         <input id="tl-tlabel" placeholder="名前（例：パスタ）" aria-label="タイマーの名前" maxlength="30" />
         <input id="tl-tmin" type="number" min="0" step="1" value="3" aria-label="分" inputmode="numeric" class="emoji-input" style="width:5em" />分
@@ -174,7 +174,7 @@
     </section>
 
     <section class="panel tool" data-tool-panel="lotto" hidden>
-      <h2>🎲 くじ・ルーレット</h2>
+      <h2>くじ・ルーレット</h2>
       <label class="tool-row">候補（1行に1つ、または「、」区切り）<textarea id="tl-litems" rows="4" placeholder="例：カレー&#10;ラーメン&#10;パスタ"></textarea></label>
       <div class="dlg-actions wrap">
         <button type="button" class="primary" id="tl-lpick">🎯 1つ選ぶ</button>
@@ -187,13 +187,13 @@
     </section>
 
     <section class="panel tool" data-tool-panel="counter" hidden>
-      <h2>🔢 カウンター</h2>
+      <h2>カウンター</h2>
       <form class="inline-add" id="tl-cform"><input id="tl-cname" placeholder="数えるもの（例：腕立て・来客）" aria-label="カウンターの名前" maxlength="30" /><button class="primary">追加</button></form>
       <ul class="date-list" id="tl-counters"></ul>
     </section>
 
     <section class="panel tool" data-tool-panel="qr" hidden>
-      <h2>🔳 QRコードを作る</h2>
+      <h2>QRコードを作る</h2>
       <label class="tool-row">文字・URL・Wi-Fi など<textarea id="tl-qtext" rows="2" placeholder="例：https://example.com"></textarea></label>
       <details><summary>Wi-Fi のQRコードを作る</summary>
         <div class="crud-fields"><label>ネットワーク名（SSID）<input id="tl-wssid" autocomplete="off" /></label><label>パスワード<input id="tl-wpass" type="text" autocomplete="off" /></label><button type="button" class="ghost" id="tl-wifi">Wi-Fi用の文字を入れる</button></div>
@@ -204,7 +204,7 @@
     </section>
 
     <section class="panel tool" data-tool-panel="pass" hidden>
-      <h2>🔑 パスワードを作る</h2>
+      <h2>パスワードを作る</h2>
       <div class="crud-fields">
         <label>長さ<input id="tl-plen" type="number" min="6" max="64" value="16" inputmode="numeric" /></label>
         <fieldset class="checks-field wide-field"><legend>使う文字</legend>
@@ -222,7 +222,7 @@
     </section>
 
     <section class="panel tool" data-tool-panel="date" hidden>
-      <h2>📆 日付・年齢・和暦</h2>
+      <h2>日付・年齢・和暦</h2>
       <h3>年齢・和暦</h3>
       <label class="tool-row">生年月日・日付<input id="tl-birth" type="date" /></label>
       <p id="tl-birth-out" aria-live="polite"></p>

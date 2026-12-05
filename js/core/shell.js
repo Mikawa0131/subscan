@@ -119,7 +119,7 @@
       }
     });
     grid.classList.toggle('editing', homeEditing);
-    $('#home-edit').textContent = homeEditing ? '✔ 完了' : '✏️ ホームを編集';
+    $('#home-edit').innerHTML = homeEditing ? `${lineIcon('check')}完了` : `${lineIcon('pencil')}ホームを編集`;
     $('#home-edit-note').hidden = !homeEditing;
   }
   $('#home-edit').addEventListener('click', () => { homeEditing = !homeEditing; applyHomeLayout(); });

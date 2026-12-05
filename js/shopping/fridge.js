@@ -21,7 +21,7 @@
   const api = crudPage({
     key: 'kurashi-fridge-v1',
     page: 'fridge',
-    title: '🧊 冷蔵庫の中身',
+    title: '冷蔵庫の中身',
     intro: '賞味・消費期限を入れておくと、近いものから並び、期限が近い食材を使うレシピを提案します。',
     fields: [
       { name: 'name', label: '食材', required: true, placeholder: '例：豚こま肉' },

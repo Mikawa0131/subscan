@@ -29,7 +29,7 @@
   const api = crudPage({
     key: 'kurashi-loans-v1',
     page: 'loans',
-    title: '🏦 ローン・分割払い',
+    title: 'ローン・分割払い',
     intro: '毎月の支払額と回数を入れると、残りの回数・金額・完済の時期が分かります。毎月「今月分を払った」を押すだけ。',
     fields: [
       { name: 'name', label: '名前', required: true, placeholder: '例：スマホ本体・車のローン' },

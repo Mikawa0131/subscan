@@ -26,7 +26,7 @@
   const income = crudPage({
     key: 'kurashi-income-v1',
     page: 'income',
-    title: '💴 定期収入',
+    title: '定期収入',
     intro: '給料・年金・児童手当・家賃収入など、決まって入るお金。入金日になったら「入金を記録」で家計簿に入ります。',
     fields: [
       { name: 'name', label: '名前', required: true, placeholder: '例：給料・児童手当' },
@@ -75,7 +75,7 @@
   const assets = crudPage({
     key: 'kurashi-assets-v1',
     page: 'assets',
-    title: '📈 資産の記録',
+    title: '資産の記録',
     intro: '口座や証券などの残高を、月に1回くらい更新するだけで、合計と推移が分かります（残高をそのまま入れるだけ。口座とはつながりません）。',
     fields: [
       { name: 'name', label: '名前', required: true, placeholder: '例：〇〇銀行・つみたてNISA' },
@@ -141,7 +141,7 @@
   const poi = crudPage({
     key: 'kurashi-poikatsu-v1',
     page: 'poikatsu',
-    title: '🪙 ポイ活・キャンペーン',
+    title: 'ポイ活・キャンペーン',
     intro: 'エントリーや条件達成を忘れがちなキャンペーンを管理。期限が近いものはホームにも出ます。',
     fields: [
       { name: 'name', label: 'キャンペーン', required: true, placeholder: '例：〇〇Payで20%還元' },
@@ -183,7 +183,7 @@
   const allowance = crudPage({
     key: 'kurashi-allowance-v1',
     page: 'allowance',
-    title: '👛 お小遣い帳',
+    title: 'お小遣い帳',
     intro: '子どものお小遣いや、自分のお小遣いを、人ごとに記録して残高を出します。',
     fields: [
       { name: 'who', label: 'だれの', required: true, placeholder: '例：たろう' },
@@ -233,7 +233,7 @@
   const medical = crudPage({
     key: 'kurashi-medical-v1',
     page: 'medical',
-    title: '🏥 医療費控除の記録',
+    title: '医療費控除の記録',
     intro: '家族の医療費をまとめておくと、確定申告のときに「医療費控除の明細書」へ写すだけになります。',
     fields: [
       { name: 'date', label: '支払った日', type: 'date', value: () => toISO(today()), required: true },
@@ -278,7 +278,7 @@
   const ex = crudPage({
     key: 'kurashi-exchange-v1',
     page: 'exchange',
-    title: '💱 両替・レートのメモ',
+    title: '両替・レートのメモ',
     intro: '旅行や買い物のときの両替レートをメモしておくと、下の換算にすぐ使えます（レートは自動では取りに行きません）。',
     fields: [
       { name: 'code', label: '通貨', required: true, placeholder: '例：USD・ドル', maxlength: 12 },

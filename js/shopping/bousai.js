@@ -19,7 +19,7 @@
   const api = crudPage({
     key: 'kurashi-bousai-v1',
     page: 'bousai',
-    title: '⛑️ 防災備蓄',
+    title: '防災備蓄',
     intro: '家族の人数と日数から必要な量を計算し、足りないもの・期限が近いもの（ローリングストックの入れ替え）を知らせます。',
     fields: [
       { name: 'name', label: '品目', required: true, placeholder: '例：飲料水' },

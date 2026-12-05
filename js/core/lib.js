@@ -150,6 +150,10 @@ function toast(msg, action, ms) {
   toastTimer = setTimeout(() => { el.hidden = true; }, ms || (action ? 5000 : 2600));
 }
 
+// 線画アイコン（index.html の先頭の部品集 <symbol id="i-…"> を使う）。ボタンの文字の前に置く
+//   `<button>${lineIcon('share')}送る</button>`
+function lineIcon(name) { return `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`; }
+
 // ---------- アプリ内の確認・お知らせ・入力（ブラウザ標準の confirm / alert / prompt の代わり） ----------
 // 見た目がアプリ（テーマ・ダーク・文字の大きさ）とそろう。どれも Promise を返すので await して使う。
 //   if (!(await ask('削除しますか？'))) return;     … OK なら true

@@ -41,7 +41,7 @@
     if (!tr) return;
     const st = status(tr);
     const nights = daysBetween(parseDate(tr.start), parseDate(tr.end));
-    $('#tr-title').textContent = `🧳 ${tr.title}`;
+    $('#tr-title').textContent = tr.title;
     $('#tr-when').textContent = st.label;
     $('#tr-when').className = `tag ${st.cls}`;
     $('#tr-info').textContent = `${tr.place ? `📍${tr.place}・` : ''}${fmtDate(parseDate(tr.start))}〜${fmtDate(parseDate(tr.end))}（${nights ? `${nights}泊${nights + 1}日` : '日帰り'}）`;

@@ -1352,3 +1352,8 @@ kbd { display: inline-block; padding: 2px 7px; border-radius: 6px; border: 1px s
 #update-bar span { flex: 1; }
 @media (min-width: 761px) { #update-bar { bottom: 80px; } }
 @media print { #update-bar { display: none; } }
+
+/* ===================== ボタンの中の線画アイコン ===================== */
+button > .ic:first-child, .btn-like > .ic:first-child { width: 1.15em; height: 1.15em; margin-right: .35em; vertical-align: -.22em; }
+.dlg-form label.btn-like { display: inline-flex; align-items: center; justify-content: center; color: var(--text); font-size: .9rem; }
+button.icon-btn > .ic:first-child { margin-right: 0; }

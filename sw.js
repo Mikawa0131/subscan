@@ -6,7 +6,7 @@
 // アプリのファイルを変えたら、必ず VERSION を上げてください（上げ忘れると、使っている人に届きません。
 // 自動テストが上げ忘れを見つけます：tests/check-version.sh）。ファイルを足したら APP_FILES にも足す。
 // 開発用の localhost だけはネット優先（書き換えがすぐ見えるように）。
-const VERSION = 'v42';
+const VERSION = 'v43';
 const CACHE = `subscan-${VERSION}`;
 const APP_FILES = [
   './',

@@ -67,7 +67,7 @@
   // ホームに「おすすめ」カードを足す（ホームの編集で並べ替え・非表示ができる）
   const grid = document.querySelector('.home-grid');
   grid?.insertAdjacentHTML('afterbegin', `<section class="panel tips-card" data-card="tips" data-name="おすすめ">
-      <div class="list-head"><h2>💡 おすすめ</h2><span class="note" id="tips-season"></span></div>
+      <div class="list-head"><h2>おすすめ</h2><span class="note" id="tips-season"></span></div>
       <ul class="date-list compact" id="home-tips"></ul>
       <p class="quote-mini note" id="home-quote" hidden></p>
     </section>`);
@@ -117,12 +117,12 @@
       <div class="list-head"><h2>${t.getMonth() + 1}月${t.getDate()}日(${WEEKDAY[t.getDay()]})${seasonOn() ? ` ${s.emoji}` : ''}</h2>
         <button type="button" class="ghost" id="mini-full">${document.documentElement.classList.contains('mini-mode') ? 'ふつうの表示に戻す' : '📱 この画面だけ表示'}</button></div>
       ${gb.length ? `<p>🗑️ 今日のゴミ：<b>${gb.map((x) => esc(x.name)).join('・')}</b></p>` : ''}
-      <h3>📅 予定</h3>
+      <h3>予定</h3>
       <ul class="event-list">${evs.length ? evs.map((e) => `<li><span class="ev-time">${Pages.events.timeText(e)}</span><span class="ev-title">${esc(Pages.events.titleOf(e, toISO(t)))}</span></li>`).join('') : '<li class="empty">なし</li>'}</ul>
-      <h3>✅ ToDo</h3>
+      <h3>ToDo</h3>
       <ul class="check-list" id="mini-todo">${todos.length ? todos.slice(0, 10).map((x) => `<li data-id="${x.id}"><input type="checkbox" class="tick" aria-label="「${esc(x.title)}」を完了" /><span class="td-title">${esc(x.title)}</span></li>`).join('') : '<li class="empty">なし</li>'}</ul>
-      ${habits.length ? `<h3>🔥 習慣</h3><p>${habits.map((x) => `${x.doneToday ? '✅' : '⬜'} ${esc(x.emoji || '')}${esc(x.name)}`).join('　')}</p>` : ''}
-      ${tips.length ? `<h3>💡 おすすめ</h3><ul class="date-list compact">${tips.map(tipHTML).join('')}</ul>` : ''}
+      ${habits.length ? `<h3>習慣</h3><p>${habits.map((x) => `${x.doneToday ? '✅' : '⬜'} ${esc(x.emoji || '')}${esc(x.name)}`).join('　')}</p>` : ''}
+      ${tips.length ? `<h3>おすすめ</h3><ul class="date-list compact">${tips.map(tipHTML).join('')}</ul>` : ''}
     </section>`;
   }
   miniRoot?.addEventListener('change', (e) => {
@@ -191,7 +191,7 @@
     const c = compare(lyKind);
     const t = today();
     lyRoot.innerHTML = `<section class="panel">
-      <div class="list-head"><h2>📊 去年とくらべる</h2>
+      <div class="list-head"><h2>去年とくらべる</h2>
         <select id="ly-kind" aria-label="くらべる期間"><option value="month" ${lyKind === 'month' ? 'selected' : ''}>今月（${t.getMonth() + 1}月1日〜今日）</option><option value="year" ${lyKind === 'year' ? 'selected' : ''}>今年（1月1日〜今日）</option></select></div>
       <p class="note">去年の同じ期間（${fmtDate(parseDate(c.lastRange[0]))}〜${fmtDate(parseDate(c.lastRange[1]))}）とくらべます。</p>
       <table class="ck-table ly-table"><thead><tr><th>項目</th><th>${t.getFullYear() - 1}年</th><th>${t.getFullYear()}年</th><th>変化</th></tr></thead><tbody>

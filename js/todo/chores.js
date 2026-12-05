@@ -41,7 +41,7 @@
             <span class="dl-main"><b>${esc(x.name)}</b>
               <span class="note dl-memo">${x.every}日ごと${x.last ? `・前回 ${fmtDate(parseDate(x.last))}` : ''}</span>
               <span class="meter thin ${d < 0 ? 'over' : ''}"><span style="width:${pct}%"></span></span></span>
-            <span class="dl-when"><small>${label(x)}</small><button class="mini ${d <= 0 ? 'primary' : ''}" data-done>✔ やった</button></span>
+            <span class="dl-when"><small>${label(x)}</small><button class="mini ${d <= 0 ? 'primary' : ''}" data-done>${lineIcon('check')}やった</button></span>
           </li>`;
         }).join('')
       : '<li class="empty">まだありません。下の「よくある家事」から追加してみましょう。</li>';

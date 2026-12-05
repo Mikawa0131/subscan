@@ -13,7 +13,7 @@
   const prep = crudPage({
     key: 'kurashi-mealprep-v1',
     page: 'mealprep',
-    title: '🍱 作り置き',
+    title: '作り置き',
     intro: '作った日と日持ちを入れておくと、食べきる順番が分かります。1食ずつ減らせます。',
     fields: [
       { name: 'name', label: '料理', required: true, placeholder: '例：きんぴらごぼう' },
@@ -52,7 +52,7 @@
   const meals = crudPage({
     key: 'kurashi-meals-v1',
     page: 'meals',
-    title: '🥗 食事と水分',
+    title: '食事と水分',
     intro: '食べたものを、ざっくり記録。主食・主菜・副菜などがそろっているか、水分が足りているかが一目で分かります。',
     fields: [
       { name: 'date', label: '日付', type: 'date', value: () => toISO(today()) },
@@ -100,7 +100,7 @@
   const plants = crudPage({
     key: 'kurashi-plants-v1',
     page: 'plants',
-    title: '🪴 植物の水やり',
+    title: '植物の水やり',
     intro: '水やりの間かくを入れておくと、そろそろの植物を教えてくれます。肥料の間かくも入れられます。',
     fields: [
       { name: 'name', label: '植物', required: true, placeholder: '例：パキラ' },
@@ -162,7 +162,7 @@
   const care = crudPage({
     key: 'kurashi-care-v1',
     page: 'care',
-    title: '👕 洗濯表示・お手入れ',
+    title: '洗濯表示・お手入れ',
     intro: 'タグを切ってしまっても大丈夫。服・靴・バッグ・家電などの洗い方やお手入れ方法をメモしておけます。',
     fields: [
       { name: 'name', label: 'もの', required: true, placeholder: '例：白いニット' },

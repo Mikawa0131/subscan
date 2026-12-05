@@ -356,6 +356,24 @@
     ok(!$('#tabbar [data-page="budget"]').hidden, '元に戻りません');
   });
 
+  await t('見た目', '見出しは文字だけ（「1年のまとめ」とようこそ画面を除く）、操作ボタンは線画アイコン', async () => {
+    const lead = /^\s*(\p{Extended_Pictographic}|✔)/u;
+    const bad = [];
+    for (const p of [...document.querySelectorAll('.page')].map((x) => x.dataset.page).filter((p) => p !== 'yearly')) {
+      location.hash = `#${p}`;
+      await wait(20);
+      document.querySelectorAll(`.page[data-page="${p}"] h2, .page[data-page="${p}"] h3, #dlg-settings h2, #dlg-settings h3`).forEach((h) => { if (lead.test(h.textContent)) bad.push(`${p}：${h.textContent.trim().slice(0, 20)}`); });
+    }
+    location.hash = '#home';
+    await wait(20);
+    eq([...new Set(bad)], [], '絵文字で始まる見出し：');
+    eq(!!$('#btn-export .ic'), true, '保存ボタンのアイコン：');
+    $('#home-edit').click();
+    eq([$('#home-edit').textContent, !!$('#home-edit .ic')], ['完了', true], '編集中：');
+    $('#home-edit').click();
+    eq($('#home-edit').textContent, 'ホームを編集');
+  });
+
   await t('新しい版', '「新しい版があります」の帯は1つだけ出て、「あとで」で消える', () => {
     showUpdateBar();
     showUpdateBar();

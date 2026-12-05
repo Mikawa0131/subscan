@@ -104,6 +104,18 @@
     <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4.5h12l-2.5 4 2.5 4H5"/></symbol>
     <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19.5c.5-3 2.7-5 5.5-5s5 2 5.5 5"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M16 14.5c2.5 0 4.2 1.7 4.5 4.5"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 15.5H3z"/><path d="M12 10v4.5M12 17.2v.1"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><rect x="7" y="14" width="10" height="6.5" rx="1"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 14.5V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12"/></symbol>
+    <symbol id="i-barcode" viewBox="0 0 24 24"><path d="M3.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2M17 3.5h2A1.5 1.5 0 0 1 20.5 5v2M20.5 17v2a1.5 1.5 0 0 1-1.5 1.5h-2M7 20.5H5A1.5 1.5 0 0 1 3.5 19v-2M7.5 8v8M10.5 8v8M13.5 8v8M16.5 8v8"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="8.6" cy="8.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.4" cy="8.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="8.6" cy="15.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.4" cy="15.4" r="1.1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol>
+    <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+    <symbol id="i-file-in" viewBox="0 0 24 24"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5M12 10.5v6M9.5 14l2.5 2.5 2.5-2.5"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.3l1.5-2.5h5.4L16.2 7h2.3A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.8" r="3.3"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7A1.5 1.5 0 0 1 5 5.5h4.5l2 2H19A1.5 1.5 0 0 1 20.5 9v9a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18z"/></symbol>
   </svg>
   <a href="#main" class="skip-link">本文へ移動</a>
   <header class="topbar">
@@ -136,7 +148,7 @@
     <section class="page" data-page="home" hidden>
       <div class="page-head">
         <h2 class="page-title" id="home-greet">今日</h2>
-        <button id="home-edit" class="ghost mini">✏️ ホームを編集</button>
+        <button id="home-edit" class="ghost mini"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>ホームを編集</button>
       </div>
       <p class="note edit-note" id="home-edit-note" hidden>↑↓ で並べ替え、👁 で表示・非表示を切り替えます。終わったら「完了」を押してください。</p>
       <div class="home-grid">
@@ -149,12 +161,12 @@
               <input name="city" aria-label="天気を表示する市区町村" placeholder="市区町村名（例：横浜、札幌）" maxlength="40" autocomplete="off" />
               <button class="primary">検索</button>
             </div>
-            <button type="button" id="wx-geo" class="ghost wide">📍 現在地を使う</button>
+            <button type="button" id="wx-geo" class="ghost wide"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>現在地を使う</button>
             <ul id="wx-results" class="wx-results"></ul>
           </form>
         </section>
         <section class="panel level" id="level-panel" data-card="level" data-name="レベル・バッジ">
-          <div class="list-head"><h2>🏆 レベル</h2><span class="note" id="lv-title"></span></div>
+          <div class="list-head"><h2>レベル</h2><span class="note" id="lv-title"></span></div>
           <div id="lv-body"></div>
           <details class="badges-wrap">
             <summary id="lv-badges-sum">バッジ</summary>
@@ -194,7 +206,7 @@
           <div class="list-head"><h2>最近のメモ</h2><a href="#notes" class="link">メモへ →</a></div>
           <div id="home-memories" class="memories"></div>
           <ul id="home-notes" class="home-notes"></ul>
-          <button id="home-diary" class="ghost wide">📔 今日の日記を書く</button>
+          <button id="home-diary" class="ghost wide"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>今日の日記を書く</button>
         </section>
       <section class="panel" data-card="health" data-name="きょうの気分・お薬">
         <div class="list-head"><h2>きょうの気分</h2><a href="#health" class="link">体調へ →</a></div>
@@ -202,7 +214,7 @@
         <ul id="home-meds" class="check-list"></ul>
       </section>
       <section class="panel" data-card="goals" data-name="目標・学び">
-        <div class="list-head"><h2>🏁 目標・学び</h2><a href="#goals" class="link">目標へ →</a></div>
+        <div class="list-head"><h2>目標・学び</h2><a href="#goals" class="link">目標へ →</a></div>
         <div id="home-goals"></div>
         <a href="#cards" class="chip home-cards" id="home-cards" hidden></a>
       </section>
@@ -211,12 +223,12 @@
         <ul id="home-soon" class="date-list compact"></ul>
       </section>
       <section class="panel" data-card="savings" data-name="貯金目標">
-        <div class="list-head"><h2>🎯 貯金目標</h2><a href="#savings" class="link">貯金へ →</a></div>
+        <div class="list-head"><h2>貯金目標</h2><a href="#savings" class="link">貯金へ →</a></div>
         <div id="home-savings"></div>
       </section>
       <section class="panel wide-card" data-card="report" data-name="振り返り">
         <div class="list-head">
-          <h2>📊 振り返り</h2>
+          <h2>振り返り</h2>
           <div class="view-tabs small" id="rp-tabs" role="tablist" aria-label="振り返りの期間">
             <button role="tab" data-p="week">今週</button>
             <button role="tab" data-p="month">今月</button>
@@ -238,16 +250,16 @@
         <div class="today-progress" id="td-progress"></div>
       </section>
       <section class="panel">
-        <h2>⏰ 時間の決まっていること</h2>
+        <h2>時間の決まっていること</h2>
         <ul id="td-timeline" class="timeline"></ul>
       </section>
       <section class="panel">
-        <h2>✅ 今日やること</h2>
+        <h2>今日やること</h2>
         <ul id="td-tasks" class="check-list big"></ul>
         <div id="td-habits" class="habit-chips"></div>
       </section>
       <section class="panel">
-        <h2>📌 今日のお知らせ</h2>
+        <h2>今日のお知らせ</h2>
         <ul id="td-info" class="date-list compact"></ul>
       </section>
     </section>
@@ -260,7 +272,7 @@
           <h2 class="page-title" id="yr-title">—</h2>
           <button id="yr-next" class="ghost" aria-label="次の年">›</button>
         </div>
-        <button id="yr-print" class="ghost">🖨️ 印刷・PDFに保存</button>
+        <button id="yr-print" class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg>印刷・PDFに保存</button>
       </div>
       <div id="yr-body" class="yr-body"></div>
     </section>
@@ -274,7 +286,7 @@
           <button id="ev-next" class="ghost" aria-label="次の月">›</button>
         </div>
         <div class="actions">
-          <label class="ghost btn-like" title="Googleカレンダーなどから書き出した .ics ファイルを読み込む">📥 予定を取り込む<input id="ics-file" type="file" accept=".ics,text/calendar" hidden /></label>
+          <label class="ghost btn-like" title="Googleカレンダーなどから書き出した .ics ファイルを読み込む"><svg class="ic" aria-hidden="true"><use href="#i-file-in"/></svg>予定を取り込む<input id="ics-file" type="file" accept=".ics,text/calendar" hidden /></label>
           <button id="ev-today" class="ghost">今日</button>
         </div>
       </div>
@@ -336,7 +348,7 @@
           <button role="tab" data-kind="fixed">固定費</button>
         </div>
         <div class="actions">
-          <button id="btn-remind" class="ghost" title="支払い前のお知らせ設定">🔔 リマインダー</button>
+          <button id="btn-remind" class="ghost" title="支払い前のお知らせ設定"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>リマインダー</button>
           <button id="btn-add" class="primary">＋ 追加</button>
         </div>
       </div>
@@ -488,7 +500,7 @@
             <label>メモ<input name="memo" maxlength="80" placeholder="スーパー、ランチ など" /></label>
             <div class="dlg-actions">
               <button type="button" id="bd-cancel" class="ghost" hidden>編集をやめる</button>
-              <button type="button" id="bd-to-quick" class="ghost" title="今の入力内容を、かんたん記録のボタンにする">ボタンに登録</button><label class="ghost btn-like" title="レシートの写真から金額・日付・お店を読み取る（試験版）">📷 レシート<input id="rc-photo" type="file" accept="image/*" capture="environment" hidden /></label>
+              <button type="button" id="bd-to-quick" class="ghost" title="今の入力内容を、かんたん記録のボタンにする">ボタンに登録</button><label class="ghost btn-like" title="レシートの写真から金額・日付・お店を読み取る（試験版）"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>レシート<input id="rc-photo" type="file" accept="image/*" capture="environment" hidden /></label>
               <span class="spacer"></span>
               <button class="primary" id="bd-submit">追加</button>
             </div>
@@ -518,8 +530,8 @@
         <div class="list-head">
           <h2>明細</h2>
           <div class="actions">
-            <label class="ghost btn-like mini" title="カード会社・銀行のサイトからダウンロードした明細（CSV）を読み込む">📥 明細を取り込む<input id="im-file" type="file" accept=".csv,text/csv" hidden /></label>
-            <button id="bd-csv" class="ghost mini" title="Excelやスプレッドシートで開けるファイルに保存">📄 この月をCSVで保存</button>
+            <label class="ghost btn-like mini" title="カード会社・銀行のサイトからダウンロードした明細（CSV）を読み込む"><svg class="ic" aria-hidden="true"><use href="#i-file-in"/></svg>明細を取り込む<input id="im-file" type="file" accept=".csv,text/csv" hidden /></label>
+            <button id="bd-csv" class="ghost mini" title="Excelやスプレッドシートで開けるファイルに保存"><svg class="ic" aria-hidden="true"><use href="#i-install"/></svg>この月をCSVで保存</button>
           </div>
         </div>
         <div id="bd-list" class="tx-list"></div>
@@ -757,7 +769,7 @@
           <div class="list-head">
             <h2>精算</h2>
             <div class="actions">
-              <button id="sp-copy" class="ghost">📤 結果を送る</button>
+              <button id="sp-copy" class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>結果を送る</button>
               <button id="sp-done" class="ghost">精算済みにする</button>
               <button id="sp-delete" class="danger">削除</button>
             </div>
@@ -895,7 +907,7 @@
     <section class="page" data-page="points" hidden>
       <section class="panel">
         <div class="list-head">
-          <h2>🎁 ふるさと納税</h2>
+          <h2>ふるさと納税</h2>
           <select id="fz-year" aria-label="年"></select>
         </div>
         <div class="fz-limit">
@@ -920,7 +932,7 @@
         <p class="note">ワンストップ特例は、寄付先が5自治体以内で確定申告をしない人が使えます。申請書は寄付した翌年の1月10日までに各自治体へ届くよう送ります（12月から通知します）。</p>
       </section>
       <section class="panel">
-        <h2>💳 ポイント・商品券</h2>
+        <h2>ポイント・商品券</h2>
         <form id="pt-form" class="stack-form">
           <div class="row four">
             <label>名前<input name="name" required maxlength="30" placeholder="〇〇ポイント、ギフト券" autocomplete="off" /></label>
@@ -943,7 +955,7 @@
     <section class="page" data-page="trips" hidden>
       <section class="panel">
         <div class="list-head">
-          <h2>🧳 旅行・お出かけ</h2>
+          <h2>旅行・お出かけ</h2>
           <div class="actions">
             <select id="tr-select" aria-label="旅行を選ぶ"></select>
             <button id="tr-new" class="primary">＋ 新しく作る</button>
@@ -977,7 +989,7 @@
           <p class="note">ここで記録した支出は、家計簿にも「🧳旅行名」つきで入ります。</p>
         </section>
         <section class="panel">
-          <div class="list-head"><h2 id="tr-check-title">持ち物チェック</h2><div class="actions"><button id="tr-share" class="ghost mini">📤 送る</button><button id="tr-template" class="ghost mini">よく使う持ち物を追加</button></div></div>
+          <div class="list-head"><h2 id="tr-check-title">持ち物チェック</h2><div class="actions"><button id="tr-share" class="ghost mini"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>送る</button><button id="tr-template" class="ghost mini">よく使う持ち物を追加</button></div></div>
           <ul id="tr-checklist" class="check-list"></ul>
           <form id="tr-check-form" class="inline-add">
             <input name="text" aria-label="持ち物" placeholder="持ち物・やること（例：カメラ）" maxlength="40" required />
@@ -987,7 +999,7 @@
         <section class="panel">
           <label>メモ（宿・交通・行きたい場所など）<textarea id="tr-memo" rows="4"></textarea></label>
           <div class="actions" style="margin-top:10px">
-            <button id="tr-split" class="ghost">🧮 割り勘を作る</button>
+            <button id="tr-split" class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-calc"/></svg>割り勘を作る</button>
             <button id="tr-delete" class="danger">この旅行を削除</button>
           </div>
         </section>
@@ -997,7 +1009,7 @@
     <!-- ===================== 家族・ペット ===================== -->
     <section class="page" data-page="family" hidden>
       <section class="panel">
-        <div class="list-head"><h2>👪 家族・ペット</h2><button id="fm-new" class="primary">＋ 追加</button></div>
+        <div class="list-head"><h2>家族・ペット</h2><button id="fm-new" class="primary">＋ 追加</button></div>
         <div id="fm-list" class="fm-list"></div>
       </section>
       <section class="panel" id="fm-editor" hidden>
@@ -1039,7 +1051,7 @@
     <!-- ===================== もしものとき ===================== -->
     <section class="page" data-page="emergency" hidden>
       <section class="panel">
-        <div class="list-head"><h2>🆘 もしものときのカード</h2><button id="em-edit" class="ghost">編集する</button></div>
+        <div class="list-head"><h2>もしものときのカード</h2><button id="em-edit" class="ghost">編集する</button></div>
         <div id="em-card" class="em-card"></div>
       </section>
       <section class="panel" id="em-form-panel" hidden>
@@ -1075,7 +1087,7 @@
             <div class="focus-phase" id="fc-phase">集中</div>
           </div>
           <div class="focus-side">
-            <h2>⏱ 集中タイマー</h2>
+            <h2>集中タイマー</h2>
             <label class="focus-task">取り組むこと
               <input id="fc-task" list="fc-task-list" maxlength="60" placeholder="作業名（ToDoから選べます）" autocomplete="off" />
             </label>
@@ -1125,7 +1137,7 @@
         </div>
         <div class="actions">
           <select id="td-project-filter" aria-label="プロジェクトで絞り込み" hidden></select>
-          <button id="td-template" class="ghost">📋 ひな形から作る</button>
+          <button id="td-template" class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-today"/></svg>ひな形から作る</button>
           <button id="td-clear" class="ghost" hidden>完了したものを削除</button>
         </div>
       </div>
@@ -1149,7 +1161,7 @@
         <div class="list-head">
           <h2 id="sh-title">買うもの</h2>
           <div class="actions">
-            <button id="sh-scan" class="ghost" title="バーコードで買い物リストに追加">📷 バーコード</button><button id="sh-share" class="ghost" title="LINEなどで送る">📤 送る</button>
+            <button id="sh-scan" class="ghost" title="バーコードで買い物リストに追加"><svg class="ic" aria-hidden="true"><use href="#i-barcode"/></svg>バーコード</button><button id="sh-share" class="ghost" title="LINEなどで送る"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>送る</button>
             <button id="sh-record" class="ghost" hidden>チェック済みを家計簿に記録</button>
             <button id="sh-clear" class="ghost" hidden>チェック済みを消す</button>
           </div>
@@ -1185,7 +1197,7 @@
       <section class="panel">
         <div class="list-head">
           <h2 id="st-title">在庫</h2>
-          <div class="actions"><button id="st-scan" class="ghost" title="バーコードで在庫を1つ増やす・登録する">📷 バーコード</button><button id="st-to-shop" class="ghost" hidden>少ないものを買い物リストへ</button></div>
+          <div class="actions"><button id="st-scan" class="ghost" title="バーコードで在庫を1つ増やす・登録する"><svg class="ic" aria-hidden="true"><use href="#i-barcode"/></svg>バーコード</button><button id="st-to-shop" class="ghost" hidden>少ないものを買い物リストへ</button></div>
         </div>
         <div id="st-list" class="st-list"></div>
       </section>
@@ -1197,7 +1209,7 @@
         <div class="list-head">
           <h2>今週の献立</h2>
           <div class="actions">
-            <button id="rc-random" class="ghost" title="空いている夕食をレシピからランダムに決める">🎲 おまかせ</button>
+            <button id="rc-random" class="ghost" title="空いている夕食をレシピからランダムに決める"><svg class="ic" aria-hidden="true"><use href="#i-dice"/></svg>おまかせ</button>
             <button id="rc-to-shop" class="primary">材料を買い物リストへ</button>
           </div>
         </div>
@@ -1240,7 +1252,7 @@
             <input id="nt-search" type="search" aria-label="メモを検索" placeholder="検索（#タグ も可）" />
             <button id="nt-new" class="primary" title="新しいメモ" aria-label="新しいメモ">＋</button>
           </div>
-          <button id="nt-diary" class="ghost wide">📔 今日の日記</button>
+          <button id="nt-diary" class="ghost wide"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>今日の日記</button>
           <div id="nt-memories" class="memories"></div>
           <ul id="nt-list" class="notes-list"></ul>
         </aside>
@@ -1251,7 +1263,7 @@
             <input id="nt-tags" aria-label="タグ" placeholder="タグ（スペース区切り。例：買い物 旅行）" maxlength="100" />
             <textarea id="nt-body" aria-label="メモの本文" placeholder="ここに書く…"></textarea>
             <div class="nt-photo-bar">
-              <label class="ghost btn-like mini">📷 写真を追加<input id="nt-photo-input" type="file" accept="image/*" multiple hidden /></label>
+              <label class="ghost btn-like mini"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>写真を追加<input id="nt-photo-input" type="file" accept="image/*" multiple hidden /></label>
               <span class="note">写真はこの端末だけに保存されます（同期・バックアップには含まれません）</span>
             </div>
             <div id="nt-photos" class="nt-photos"></div>
@@ -1401,7 +1413,7 @@
       <p class="note">ブラウザ通知は、このページを開いている間（タブがバックグラウンドでも可）にだけ届きます。
         ページを閉じていても通知してほしい場合は、下のカレンダー用ファイルをGoogleカレンダーやOutlookに読み込んでください。
         カレンダーのお知らせは上のタイミングの朝9時に届きます。</p>
-      <button type="button" id="btn-ics">📅 カレンダー用ファイル（.ics）を書き出し</button>
+      <button type="button" id="btn-ics"><svg class="ic" aria-hidden="true"><use href="#i-install"/></svg>カレンダー用ファイル（.ics）を書き出し</button>
       <div class="dlg-actions">
         <span class="spacer"></span>
         <button type="button" id="btn-remind-cancel" class="ghost">キャンセル</button>
@@ -1489,7 +1501,7 @@
     <div class="pal-head">
       <span aria-hidden="true">🔍</span>
       <input id="pal-input" aria-label="検索・追加" placeholder="検索・追加（例：明日10時 歯医者 / ランチ 1200円 / 牛乳買う）" autocomplete="off" enterkeyhint="go" />
-      <button type="button" id="pal-mic" class="ghost icon-btn" title="音声で入力" aria-label="音声で入力">🎤</button>
+      <button type="button" id="pal-mic" class="ghost icon-btn" title="音声で入力" aria-label="音声で入力"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></button>
     </div>
     <ul id="pal-list" class="pal-list" role="listbox"></ul>
     <div class="pal-foot">↑↓ 選ぶ・Enter 実行・Esc 閉じる</div>
@@ -1548,7 +1560,7 @@
         <div class="hist-title">使う機能</div>
         <p class="note">チェックを外した機能は、下のタブとホームから隠れます（データは消えません）。</p>
         <div class="feature-picks" id="settings-features"></div>
-        <button type="button" class="ghost mini" id="start-reopen">👋 「はじめかた」をホームに出す</button>
+        <button type="button" class="ghost mini" id="start-reopen"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>「はじめかた」をホームに出す</button>
       </div>
 
       <div class="set-section">
@@ -1622,13 +1634,13 @@
         <div class="hist-title">バックアップ</div>
         <p id="bk-status" class="note bk-status"></p>
         <div class="actions">
-          <button type="button" id="btn-export" class="ghost">💾 全データを保存</button>
-          <label class="ghost btn-like">📂 ファイルから復元<input id="file-import" type="file" accept="application/json" hidden /></label>
+          <button type="button" id="btn-export" class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-install"/></svg>全データを保存</button>
+          <label class="ghost btn-like"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>ファイルから復元<input id="file-import" type="file" accept="application/json" hidden /></label>
         </div>
-        <button type="button" id="bk-persist" class="ghost mini" hidden>🔒 この端末のデータを消されにくくする</button>
+        <button type="button" id="bk-persist" class="ghost mini" hidden><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>この端末のデータを消されにくくする</button>
         <div class="actions">
-          <button type="button" id="csv-budget-all" class="ghost">📄 家計簿をすべてCSVで保存</button>
-          <button type="button" id="csv-subs" class="ghost">📄 支払い一覧をCSVで保存</button>
+          <button type="button" id="csv-budget-all" class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-install"/></svg>家計簿をすべてCSVで保存</button>
+          <button type="button" id="csv-subs" class="ghost"><svg class="ic" aria-hidden="true"><use href="#i-install"/></svg>支払い一覧をCSVで保存</button>
         </div>
         <p class="note">CSVは Excel・Googleスプレッドシート・Numbers で開けます（文字化けしない形式で保存します）。</p>
       </div>

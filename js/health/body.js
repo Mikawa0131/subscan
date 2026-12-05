@@ -29,7 +29,7 @@
   const cycle = crudPage({
     key: 'kurashi-cycle-v1',
     page: 'cycle',
-    title: '🌸 周期の記録',
+    title: '周期の記録',
     intro: '始まった日を記録すると、平均の周期から次の予定日の目安を出します。※ 目安です。避妊や診断には使わないでください。',
     fields: [
       { name: 'start', label: '始まった日', type: 'date', value: () => toISO(today()), required: true },
@@ -81,7 +81,7 @@
   const checkup = crudPage({
     key: 'kurashi-checkup-v1',
     page: 'checkup',
-    title: '🩺 健康診断の結果',
+    title: '健康診断の結果',
     intro: '毎年の結果を入れておくと、項目ごとに前回とくらべられます。基準値はおおまかな目安です（施設によって違います）。',
     fields: [
       { name: 'date', label: '受けた日', type: 'date', value: () => toISO(today()), required: true },
@@ -126,7 +126,7 @@
   const workout = crudPage({
     key: 'kurashi-workout-v1',
     page: 'workout',
-    title: '🏃 運動ログ',
+    title: '運動ログ',
     intro: '1週間に150分（早歩き以上の運動）が、からだを動かす目安と言われています。',
     fields: [
       { name: 'date', label: '日付', type: 'date', value: () => toISO(today()) },
@@ -174,7 +174,7 @@
   const sleep = crudPage({
     key: 'kurashi-sleep-v1',
     page: 'sleep',
-    title: '😴 睡眠リズム',
+    title: '睡眠リズム',
     intro: '寝た時刻と起きた時刻を記録すると、睡眠時間の平均や、寝る時刻のばらつきが分かります。',
     fields: [
       { name: 'date', label: '起きた日', type: 'date', value: () => toISO(today()) },
@@ -226,7 +226,7 @@
   const root = document.querySelector('.page[data-page="mind"]');
   root.innerHTML = `
     <section class="panel">
-      <h2>🧘 呼吸・瞑想</h2>
+      <h2>呼吸・瞑想</h2>
       <div class="inline-add">
         <select id="mi-pattern" aria-label="呼吸のしかた">${Object.entries(PATTERNS).map(([k, [l]]) => `<option value="${k}">${l}</option>`).join('')}<option value="sit">🔔 瞑想タイマー（ベルだけ）</option></select>
         <select id="mi-min" aria-label="時間">${[1, 2, 3, 5, 10, 15, 20].map((m) => `<option value="${m}" ${m === 3 ? 'selected' : ''}>${m}分</option>`).join('')}</select>
@@ -236,7 +236,7 @@
       <p class="note" id="mi-stats"></p>
     </section>
     <section class="panel">
-      <h2>👀 目の休憩（20-20-20）</h2>
+      <h2>目の休憩（20-20-20）</h2>
       <p class="note">20分ごとに、20フィート（約6m）先を20秒ながめると、目の疲れがやわらぐと言われます。この画面を開いている間（またはアプリが動いている間）お知らせします。</p>
       <div class="inline-add"><button type="button" class="primary" id="ey-toggle">開始する</button><span id="ey-status" class="note"></span></div>
       <p class="tool-big" id="ey-big"></p>

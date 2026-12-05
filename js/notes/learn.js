@@ -17,7 +17,7 @@
   const til = crudPage({
     key: 'kurashi-til-v1',
     page: 'til',
-    title: '💡 今日の学び（TIL）',
+    title: '今日の学び（TIL）',
     intro: '「今日知ったこと」を1行で。続けると、自分だけの小さな百科事典になります。',
     fields: [
       { name: 'text', label: '今日知ったこと', type: 'textarea', rows: 2, required: true, placeholder: '例：ジャガイモは水から茹でると煮崩れしにくい' },
@@ -52,7 +52,7 @@
   const quotes = crudPage({
     key: 'kurashi-quotes-v1',
     page: 'quotes',
-    title: '💬 名言・好きな言葉',
+    title: '名言・好きな言葉',
     intro: '心に残った言葉を集めておくと、毎日ひとつずつ「今日のことば」として表示します。',
     fields: [
       { name: 'text', label: 'ことば', type: 'textarea', rows: 2, required: true },
@@ -90,7 +90,7 @@
   const bucket = crudPage({
     key: 'kurashi-bucket-v1',
     page: 'bucket',
-    title: '🌈 いつかやりたいこと',
+    title: 'いつかやりたいこと',
     intro: '「いつか行きたい・やってみたい」体験のリスト。かなえたら、思い出として残ります。',
     fields: [
       { name: 'title', label: 'やりたいこと', required: true, placeholder: '例：オーロラを見る' },
@@ -124,7 +124,7 @@
   const phrase = crudPage({
     key: 'kurashi-phrase-v1',
     page: 'phrase',
-    title: '🗣️ 1日1フレーズ',
+    title: '1日1フレーズ',
     intro: '覚えたい外国語のフレーズを登録すると、毎日ひとつ出題します。「覚えた」にしたものは出なくなります。',
     fields: [
       { name: 'phrase', label: 'フレーズ', required: true, placeholder: "例：It's up to you." },
@@ -144,7 +144,7 @@
       if (!p) return items.length ? '<p>🎉 登録したフレーズはすべて覚えました</p>' : '';
       return `<div class="phrase-card"><small>今日のフレーズ</small><b>${esc(p.phrase)}</b>
         <details><summary>意味を見る</summary><p>${esc(p.meaning)}${p.example ? `<br><span class="note">${esc(p.example)}</span>` : ''}</p></details>
-        <div class="dlg-actions">${'speechSynthesis' in window ? `<button type="button" class="ghost" data-say="${p.id}">🔊 聞く</button>` : ''}<button type="button" class="ghost" data-learned="${p.id}">✔ 覚えた</button></div></div>
+        <div class="dlg-actions">${'speechSynthesis' in window ? `<button type="button" class="ghost" data-say="${p.id}">${lineIcon('speaker')}聞く</button>` : ''}<button type="button" class="ghost" data-learned="${p.id}">${lineIcon('check')}覚えた</button></div></div>
         <p class="note">覚えた ${items.filter((x) => x.learned).length} / ${items.length}</p>`;
     },
     addLabel: '追加',
@@ -178,7 +178,7 @@
   const practice = crudPage({
     key: 'kurashi-practice-v1',
     page: 'practice',
-    title: '🎸 練習ログ',
+    title: '練習ログ',
     intro: '楽器・スポーツ・語学・資格など、練習した時間を記録。積み上がった時間が自信になります。',
     fields: [
       { name: 'skill', label: 'なにを', required: true, placeholder: '例：ギター・英会話・簿記' },
