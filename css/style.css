@@ -1360,3 +1360,30 @@ button.icon-btn > .ic:first-child { margin-right: 0; }
 
 /* ===================== 空のときの案内（crud のページ） ===================== */
 .empty-guide { display: grid !important; justify-items: start; gap: 10px; padding: 14px 4px !important; line-height: 1.6; }
+
+/* ===================== すべての機能（一覧・ピン留め） ===================== */
+#dir-list { display: grid; gap: 20px; }
+.dir-group { scroll-margin-top: calc(var(--topbar-h, 60px) + 64px); }
+.dir-group h3 { margin: 0 0 8px; font-size: .9rem; color: var(--muted); }
+.dir-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.dir-items li { display: flex; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); min-width: 0; }
+.dir-items a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 11px 4px 11px 14px; color: var(--text); text-decoration: none; }
+.dir-items a > .ic { width: 22px; height: 22px; color: var(--accent); }
+.dir-items a span { min-width: 0; }
+.dir-items a b { display: block; font-size: .92rem; }
+.dir-items a small { display: block; color: var(--muted); font-size: .76rem; line-height: 1.45; }
+.dir-items li:hover { border-color: var(--accent); }
+.dir-pin { flex: none; width: 44px; height: 44px; padding: 0; margin-right: 4px; display: grid; place-items: center; border: none; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer; }
+.dir-pin .ic { width: 20px; height: 20px; }
+.dir-pin[aria-pressed="true"] { color: var(--accent); }
+.dir-pin[aria-pressed="true"] .ic { fill: currentColor; }
+.dir-fixed { flex: none; padding-right: 12px; font-size: .7rem; color: var(--muted); }
+/* せまい画面：「すべて」は右端に固定して、バーが長くてもいつも押せるように（右側の「続きがある」ぼかしは、この左の影で示す） */
+@media (max-width: 699px) {
+  .subnav.fade-r { -webkit-mask-image: none; mask-image: none; }
+  .subnav.fade-l, .subnav.fade-l.fade-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 36px); mask-image: linear-gradient(to right, transparent, #000 36px); }
+  .subnav a[data-all] { position: sticky; right: 0; min-width: 42px; justify-content: center; background: var(--sunken); }
+  .subnav a[data-all]:not([aria-current]) span { display: none; }
+  .subnav.fade-r a[data-all] { box-shadow: -10px 0 12px var(--sunken), 4px 0 0 var(--sunken); }
+  .subnav a[data-all][aria-current="page"] { background: var(--surface); }
+}

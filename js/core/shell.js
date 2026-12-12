@@ -4,7 +4,7 @@
 (() => {
   // 下のタブ（グループ）と、その中のサブページ。まだ無いページは自動的に除く
   const GROUPS = {
-    home: [['home', 'ホーム', 'home'], ['today', '今日のまとめ', 'today'], ['yearly', '1年のまとめ', 'book'], ['tools', '道具箱', 'toolbox'], ['lastyear', '去年とくらべる', 'compare'], ['mini', 'ミニ表示', 'phone']],
+    home: [['home', 'ホーム', 'home'], ['today', '今日のまとめ', 'today'], ['yearly', '1年のまとめ', 'book'], ['tools', '道具箱', 'toolbox'], ['lastyear', '去年とくらべる', 'compare'], ['mini', 'ミニ表示', 'phone'], ['all', 'すべての機能', 'grid']],
     events: [['events', 'カレンダー', 'calendar'], ['anniv', '記念日', 'cake'], ['expiry', '期限', 'hourglass'], ['trips', '旅行', 'suitcase']],
     todo: [['todo', 'ToDo', 'check'], ['chores', '家事・お手入れ', 'sparkle'], ['garbage', 'ゴミ出し', 'trash'], ['plants', '植物', 'sprout'], ['care', '洗濯表示', 'shirt']],
     habits: [['habits', '習慣', 'flame'], ['health', '体調・気分', 'heartpulse'], ['meds', 'お薬', 'pill'], ['meals', '食事・水分', 'bowl'], ['cycle', '周期', 'flower'], ['checkup', '検診結果', 'clipplus'], ['workout', '運動', 'dumbbell'], ['sleep', '睡眠', 'moon'], ['mind', '呼吸・休憩', 'wind']],
@@ -19,27 +19,20 @@
   Pages.groupOf = (page) => GROUP_OF[page]; // ページ → 下のタブ（おすすめで「使う機能」かどうかを見るのに使う）
   const PAGE_KEY = 'kurashi-page-v1';
   let currentPage = 'home';
+  let currentTab = 'home'; // 「すべての機能」は、来る前にいたタブのまま開く
 
   // ---------- 画面の切り替え（URLの #home などで管理） ----------
   function show(name) {
     if (!PAGE_NAMES.includes(name) || !Pages.features.enabled(GROUP_OF[name])) name = 'home';
     currentPage = name;
     document.querySelectorAll('.page').forEach((p) => { p.hidden = p.dataset.page !== name; });
-    const tab = GROUP_OF[name];
+    const tab = currentTab = name === 'all' && Pages.features.enabled(currentTab) ? currentTab : GROUP_OF[name];
     document.querySelectorAll('#tabbar [data-page]').forEach((a) => {
       if (a.dataset.page === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    // サブページの切り替えバー
-    const subs = GROUPS[tab];
-    const nav = $('#subnav');
-    nav.hidden = subs.length < 2;
-    nav.innerHTML = subs.map(([p, label, icon]) => `<a href="#${p}" ${p === name ? 'aria-current="page"' : ''}><svg class="ic" aria-hidden="true"><use href="#i-${icon}"/></svg>${label}</a>`).join('');
-    // はみ出すとき（スマホ）は、いま開いているページが見える位置までバーを動かす
-    const cur = nav.querySelector('[aria-current="page"]');
-    if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
-    syncSubnavFade();
+    renderBar();
     // 下のタブを押したら、そのグループで前回見ていたサブページを開く
-    if (subs.length > 1) {
+    if (name !== 'all' && GROUPS[tab].length > 1) {
       try { localStorage.setItem(`kurashi-sub-${tab}`, name); } catch { /* 無視 */ }
       document.querySelector(`#tabbar [data-page="${tab}"]`).setAttribute('href', `#${name}`);
     }
@@ -49,6 +42,19 @@
     Pages.game.check();
     try { localStorage.setItem(PAGE_KEY, name); } catch { /* 無視 */ }
   }
+  // サブページの切り替えバー：ピン留めしたものと、いま開いているものだけを出す。残りは「すべて」から
+  function renderBar() {
+    const nav = $('#subnav');
+    const link = (p, label, icon, attr = '') => `<a href="#${p}" ${attr} ${p === currentPage ? 'aria-current="page"' : ''}>${lineIcon(icon)}${label}</a>`;
+    nav.hidden = false;
+    nav.innerHTML = GROUPS[currentTab].filter(([p]) => p !== 'all' && (p === currentPage || Pages.all.isPinned(p))).map(([p, label, icon]) => link(p, label, icon)).join('')
+      + link('all', '<span>すべて</span>', 'grid', 'data-all aria-label="すべての機能"');
+    // はみ出すとき（スマホ）は、いま開いているページが見える位置までバーを動かす
+    const cur = nav.querySelector('[aria-current="page"]');
+    if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
+    syncSubnavFade();
+  }
+  Pages.nav = { GROUPS, renderBar };
   function refresh() {
     if (currentPage === 'home') renderHome();
     else if (currentPage === 'subs') render(); // app.js の描画
@@ -81,7 +87,7 @@
   syncTopbar();
   window.addEventListener('resize', syncTopbar);
   new ResizeObserver(syncTopbar).observe($('.topbar'));
-  window.addEventListener('hashchange', () => { show(location.hash.slice(1)); window.scrollTo(0, 0); });
+  window.addEventListener('hashchange', () => { show(location.hash.slice(1)); if (currentPage === 'all') Pages.all.enter(currentTab); else window.scrollTo(0, 0); });
   // ToDoの期限・今日の予定を1日1回通知（支払いの通知と同じ設定）
   const notifyDaily = () => { Pages.todo.notify(); Pages.events.notify(); Pages.anniv.notify(); Pages.expiry.notify(); Pages.meds.notify(); Pages.chores.notify(); Pages.points.notify(); Pages.garbage.notify(); Pages.fridge.notify(); Pages.bousai.notify(); Pages.plants.notify(); };
   // 日付が変わったときなどに最新にする

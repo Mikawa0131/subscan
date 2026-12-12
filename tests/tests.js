@@ -415,6 +415,40 @@
     eq(missing, []);
   });
 
+  await t('すべての機能', '全ページが説明つきで並び、言葉でさがせる', async () => {
+    location.hash = '#all';
+    await wait(20);
+    const pages = Object.values(Pages.nav.GROUPS).flat().map(([p]) => p).filter((p) => p !== 'all');
+    eq([...document.querySelectorAll('#dir-list a')].map((a) => a.getAttribute('href').slice(1)), pages);
+    eq(pages.filter((p) => !Pages.all.DESC[p]), [], '説明のないページ：');
+    const find = (w) => { $('#dir-q').value = w; Pages.all.render(); return [...document.querySelectorAll('#dir-list a')].map((a) => a.getAttribute('href').slice(1)); };
+    eq(find('電卓'), ['tools']);
+    eq(find('れしぴ'), ['recipes']);
+    eq(find('ありえない言葉'), []);
+    location.hash = '#home';
+    await wait(20);
+  });
+  await t('すべての機能', 'バーにはピン留めと今のページだけが出て、ピンの付け外しがすぐ反映される', async () => {
+    Pages.all.resetPins();
+    const bar = () => [...document.querySelectorAll('#subnav a')].map((a) => a.getAttribute('href').slice(1));
+    location.hash = '#budget';
+    await wait(20);
+    eq(bar(), ['budget', 'subs', 'savings', 'wish', 'all']);
+    location.hash = '#loans'; // ピン留めしていなくても、開いている間は出る
+    await wait(20);
+    eq(bar(), ['budget', 'subs', 'savings', 'loans', 'wish', 'all']);
+    location.hash = '#all'; // お金タブのまま一覧が開く
+    await wait(20);
+    eq(document.querySelector('#tabbar [aria-current]').dataset.page, 'budget');
+    document.querySelector('[data-pin="loans"]').click();
+    document.querySelector('[data-pin="wish"]').click();
+    eq(bar(), ['budget', 'subs', 'savings', 'loans', 'all']);
+    eq(document.querySelector('[data-pin="budget"]'), null, 'タブの最初のページは外せない：');
+    Pages.all.resetPins();
+    location.hash = '#home';
+    await wait(20);
+  });
+
   await t('機能選択', '目的別のおすすめセットで、チェックがまとめて切り替わる（設定では保存される）', () => {
     Pages.features.renderSettings();
     const box = $('#settings-features');

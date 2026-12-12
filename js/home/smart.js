@@ -208,7 +208,7 @@
   lyRoot?.addEventListener('change', (e) => { if (e.target.id === 'ly-kind') { lyKind = e.target.value; renderLastYear(); } });
 
   // ---------------- ⌨️ キーボードショートカット ----------------
-  const GO = { h: ['#home', 'ホーム'], e: ['#events', '予定'], t: ['#todo', 'ToDo'], b: ['#budget', '家計簿'], s: ['#shop', '買い物'], n: ['#notes', 'メモ'], m: ['#habits', '習慣'], k: ['#tools', '道具箱'], y: ['#lastyear', '去年とくらべる'], i: ['#mini', 'ミニ表示'] };
+  const GO = { h: ['#home', 'ホーム'], e: ['#events', '予定'], t: ['#todo', 'ToDo'], b: ['#budget', '家計簿'], s: ['#shop', '買い物'], n: ['#notes', 'メモ'], m: ['#habits', '習慣'], k: ['#tools', '道具箱'], y: ['#lastyear', '去年とくらべる'], i: ['#mini', 'ミニ表示'], a: ['#all', 'すべての機能'] };
   const KEYS = [
     ['Ctrl＋K ／ /', '検索・追加を開く'], ['?', 'この一覧を開く'], ['Esc', '開いている画面（ダイアログ）を閉じる'],
     ...Object.entries(GO).map(([k, [, l]]) => [`G → ${k.toUpperCase()}`, `${l}へ移動`]),
@@ -233,7 +233,7 @@
     if (gPressed && Date.now() - gPressed < 1500 && GO[e.key.toLowerCase()]) { e.preventDefault(); gPressed = 0; location.hash = GO[e.key.toLowerCase()][0]; return; }
     gPressed = 0;
     if (e.key === '[' || e.key === ']') {
-      const links = [...document.querySelectorAll('#subnav a')];
+      const links = [...document.querySelectorAll('#subnav a:not([data-all])')];
       const i = links.findIndex((l) => l.getAttribute('aria-current') === 'page');
       const next = links[i + (e.key === ']' ? 1 : -1)];
       if (next) location.hash = next.getAttribute('href');
