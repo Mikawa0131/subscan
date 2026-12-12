@@ -1,6 +1,6 @@
 'use strict';
 
-// ===================== メモの写真（IndexedDB に保存。この端末だけ） =====================
+// ===================== メモなどの写真（IndexedDB に保存。この端末だけ） =====================
 // localStorage は容量が小さい（数MB）ので、写真はブラウザの大きな保存領域（IndexedDB）に置く。
 // メモには写真の番号だけを書き、同期・バックアップには写真そのものは含めない。
 (() => {
@@ -65,6 +65,43 @@
     }).join('');
   }
 
+  // ---------- ほかの機能（crudPage の写真の欄）から使う ----------
+  const cache = new Map(); // 番号 → 表示用のURL
+  async function urlOf(id) {
+    if (cache.has(id)) return cache.get(id);
+    const blob = await get(id).catch(() => null);
+    if (!blob) return null;
+    if (!cache.has(id)) cache.set(id, URL.createObjectURL(blob));
+    return cache.get(id);
+  }
+  // [data-photo="番号"] の中に写真を入れる
+  function fill(box) {
+    box.querySelectorAll('[data-photo]').forEach(async (el) => {
+      const u = await urlOf(el.dataset.photo);
+      if (u) el.innerHTML = `<img src="${u}" alt="" />`;
+      else { el.classList.add('missing'); el.title = 'この端末には写真がありません（ほかの端末で追加した写真）'; el.innerHTML = lineIcon('camera'); }
+    });
+  }
+  // 写真を縮めて保存し、番号を返す
+  async function store(files) {
+    try { await navigator.storage?.persist?.(); } catch { /* 無視 */ }
+    const ids = [];
+    for (const f of files) {
+      if (!f.type.startsWith('image/')) continue;
+      try { const id = uid(); await put(id, await shrink(f)); ids.push(id); } catch { toast('写真を保存できませんでした（容量がいっぱいの可能性があります）'); }
+    }
+    if (ids.length) warnIfFull();
+    return ids;
+  }
+  async function view(id) {
+    const u = await urlOf(id);
+    if (!u) { toast('この写真は、追加した端末にだけあります'); return; }
+    viewing = null;
+    $('#photo-big').src = u;
+    $('#photo-del').hidden = true; // 外すのは編集の画面から
+    $('#dlg-photo').showModal();
+  }
+
   async function addFiles(files) {
     const n = Pages.notes.current();
     if (!n || !files.length) return;
@@ -115,6 +152,7 @@
     }
     viewing = b.dataset.id;
     $('#photo-big').src = b.querySelector('img').src;
+    $('#photo-del').hidden = false;
     $('#dlg-photo').showModal();
   });
   $('#photo-close').addEventListener('click', () => $('#dlg-photo').close());
@@ -132,7 +170,7 @@
     if (files.length) { e.preventDefault(); addFiles(files); }
   });
 
-  // この端末の写真の枚数と大きさ、どのメモからも使われていない写真
+  // この端末の写真の枚数と大きさ、どこからも使われていない写真
   async function stats() {
     const d = await db();
     const all = await new Promise((resolve, reject) => {
@@ -141,16 +179,17 @@
       req.onsuccess = () => { const c = req.result; if (!c) return resolve(out); out.push({ id: c.key, size: c.value?.size || 0 }); c.continue(); };
       req.onerror = () => reject(req.error);
     });
-    const used = new Set(Pages.notes.all().flatMap((n) => n.photos || []));
+    // メモのほかに、写真の欄があるすべての機能も見る（見落とすと、使っている写真を消してしまう）
+    const used = new Set([...Pages.notes.all().flatMap((n) => n.photos || []), ...crudPage.photoIds.flatMap((f) => f())]);
     const orphans = all.filter((p) => !used.has(p.id));
     return { count: all.length, bytes: all.reduce((a, p) => a + p.size, 0), orphans };
   }
 
   Pages.photos = {
-    show,
+    show, fill, store, view,
     stats,
     cleanOrphans: async () => { const s = await stats(); await Promise.all(s.orphans.map((p) => del(p.id).catch(() => {}))); return s.orphans.length; },
-    removeAll: (ids) => ids.forEach((id) => del(id).catch(() => {})),
+    removeAll: (ids) => ids.forEach((id) => { if (cache.has(id)) { URL.revokeObjectURL(cache.get(id)); cache.delete(id); } del(id).catch(() => {}); }),
     _put: put, _get: get,
   };
 })();

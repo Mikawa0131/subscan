@@ -41,6 +41,13 @@
     ['🧊', '冷蔵庫の中身・賞味期限', () => go('#fridge')],
     ['⛑️', '防災備蓄', () => go('#bousai')],
     ['🏦', 'ローン・分割払い', () => go('#loans')],
+    ['🔎', 'あれどこ？（しまった場所）', () => go('#where')],
+    ['🚗', '車・バイク（給油・燃費・車検）', () => go('#car')],
+    ['🔧', '修理・工事の履歴', () => go('#repairs')],
+    ['🏷️', '底値メモ（最安値・単価の比較）', () => go('#prices')],
+    ['🚚', '届く荷物（到着予定・追跡）', () => go('#parcels')],
+    ['📺', '持ち物台帳（型番・保証）', () => go('#belongings')],
+    ['⚡', '光熱費（電気・ガス・水道）', () => go('#utility')],
     ['💴', '定期収入（給料・年金・手当）', () => go('#income')],
     ['📈', '資産の記録（口座・証券の残高と推移）', () => go('#assets')],
     ['🪙', 'ポイ活・キャンペーン管理', () => go('#poikatsu')],
@@ -207,6 +214,14 @@
       icon: '🍳', title: r.name, sub: `レシピ・${short(r.ingredients.join('、'))}`,
       run: () => { go('#recipes'); setTimeout(() => Pages.recipes.open(r.id), 50); },
     })), 5);
+    // crudPage で find を書いた機能（あれどこ？・持ち物台帳など）
+    const fw = foldText(q).split(/\s+/).filter(Boolean);
+    for (const s of crudPage.searchables) {
+      push(s.all().filter((x) => { const h = foldText(s.text(x)); return fw.every((w) => h.includes(w)); }).map((x) => ({
+        icon: s.icon, title: s.title(x), sub: `${s.label}${s.sub(x) ? `・${short(s.sub(x))}` : ''}`,
+        run: () => { go(`#${s.page}`); setTimeout(() => s.edit(x.id), 50); },
+      })), 4);
+    }
     return out;
   }
 

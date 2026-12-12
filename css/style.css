@@ -1387,3 +1387,17 @@ button.icon-btn > .ic:first-child { margin-right: 0; }
   .subnav.fade-r a[data-all] { box-shadow: -10px 0 12px var(--sunken), 4px 0 0 var(--sunken); }
   .subnav a[data-all][aria-current="page"] { background: var(--surface); }
 }
+
+/* ===================== 共通部品：写真の欄・一覧のしぼり込み ===================== */
+.photo-field { display: grid; gap: 8px; }
+.photo-field .nt-photos { grid-template-columns: repeat(auto-fill, 84px); }
+.pf-item { position: relative; display: grid; }
+.pf-del { position: absolute; top: 2px; right: 2px; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: none; background: rgba(0, 0, 0, .65); color: #fff; font-size: 1rem; line-height: 1; cursor: pointer; }
+.crud-thumb { flex: none; width: 52px; height: 52px; aspect-ratio: auto; }
+.crud-thumb + .dl-main { flex: 1; }
+.nt-photo.missing .ic { color: var(--muted); }
+.crud-filter { width: 100%; margin-bottom: 10px; }
+.crud-fields [hidden] { display: none !important; }
+.crud-summary h3 { margin: 4px 0 0; font-size: .9rem; }
+.good-text { color: var(--good); }
+.crud-form .photo-field .btn-like { display: inline-flex; align-items: center; gap: 6px; margin: 0; }

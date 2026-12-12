@@ -597,6 +597,111 @@
     ok(!$(`#loans-list li[data-id="${x.id}"] [data-act="pay"]`), '同じ月に2回押せてしまう');
     Pages.loans.remove(x.id);
   });
+  await t('あれどこ？', 'ひらがな・カタカナの違いを気にせず、一覧と全体検索で探せる', async () => {
+    const x = Pages.where.add({ name: 'テストパスポート', place: 'クローゼット上段', memo: '', photos: [] });
+    location.hash = '#where';
+    await wait(20);
+    const f = $('#where-filter');
+    f.value = 'くろーぜっと'; f.dispatchEvent(new Event('input'));
+    ok($(`#where-list li[data-id="${x.id}"]`), 'しぼり込みで見つからない');
+    f.value = 'ありえない言葉'; f.dispatchEvent(new Event('input'));
+    ok(!$(`#where-list li[data-id="${x.id}"]`), 'しぼり込めていない');
+    f.value = ''; f.dispatchEvent(new Event('input'));
+    Pages.search.open('ぱすぽーと');
+    ok($('#pal-list').textContent.includes('テストパスポート'), '全体検索に出ない');
+    $('#dlg-search').close();
+    Pages.where.remove(x.id);
+    location.hash = '#home';
+    await wait(20);
+  });
+  await t('写真', 'ほかの機能で使っている写真は「使われていない写真」に数えない', () => {
+    const x = Pages.where.add({ name: 'テスト写真', place: '棚', photos: ['photo-test-1'] });
+    ok(crudPage.photoIds.flatMap((f) => f()).includes('photo-test-1'), '使用中と見なされず、整理で消えてしまう');
+    Pages.where.remove(x.id);
+    ok(!crudPage.photoIds.flatMap((f) => f()).includes('photo-test-1'));
+  });
+  await t('車・バイク', '満タンどうしで燃費を計算し、記録が抜けたところでは区切る', () => {
+    const base = { vehicle: 'テスト車', kind: '給油', memo: '' };
+    const xs = [
+      Pages.car.add({ ...base, date: plus(-50), odo: 1000, liters: 30, full: true }),
+      Pages.car.add({ ...base, date: plus(-40), odo: 1200, liters: 10, full: false }),
+      Pages.car.add({ ...base, date: plus(-30), odo: 1600, liters: 30, full: true }), // 600km ÷ 40L = 15
+      Pages.car.add({ ...base, date: plus(-20), odo: null, liters: 20, full: true }),
+      Pages.car.add({ ...base, date: plus(-10), odo: 2400, liters: 30, full: true }), // 前が抜けているので計算しない
+    ];
+    const e = Pages.car.economy('テスト車');
+    eq([e.avg, e.byId], [15, { [xs[2].id]: 15 }]);
+    xs.push(Pages.car.add({ ...base, kind: 'オイル交換', date: plus(-5), odo: 2400, nextOdo: 2700 }));
+    ok(Pages.car.soon().some((s) => s.id === xs[5].id && /あと300km/.test(s.text)), '距離が近いオイル交換が出ない');
+    xs.push(Pages.car.add({ ...base, kind: 'オイル交換', date: plus(-1), odo: 2500, nextOdo: 7500 }));
+    ok(!Pages.car.soon().some((s) => s.id === xs[5].id), '交換したあとも古い予定が残る');
+    xs.forEach((x) => Pages.car.remove(x.id));
+  });
+  await t('修理・工事', '次の目安が近いと知らせ、同じ内容を新しく記録すると消える', () => {
+    const a = Pages.repairs.add({ name: 'テスト給湯器', date: plus(-900), next: plus(10) });
+    ok(Pages.things.soon().some((s) => s.id === a.id && s.days === 10));
+    const b = Pages.repairs.add({ name: 'テスト給湯器', date: plus(-1) });
+    ok(!Pages.things.soon().some((s) => s.id === a.id));
+    Pages.repairs.remove(a.id); Pages.repairs.remove(b.id);
+  });
+  await t('底値メモ', 'kgとgをそろえた単価で、いちばん安いものと比べる', () => {
+    const a = Pages.prices.add({ name: 'テスト小麦粉', price: 200, qty: 1, unit: 'kg', shop: 'A' });   // 20円/100g
+    const b = Pages.prices.add({ name: 'てすと小麦粉', price: 150, qty: 500, unit: 'g', shop: 'B' });  // 30円/100g
+    const c = Pages.prices.add({ name: 'テスト小麦粉', price: 10, qty: 1, unit: '袋', shop: 'C' });    // 単位の種類が違うので比べない
+    eq([Pages.prices.unitPrice(a), Pages.prices.unitPrice(b)], [20, 30]);
+    eq(Pages.prices.bestOf('テスト小麦粉', 'g').id, a.id);
+    eq(Pages.prices.judge('テスト小麦粉', 250, 1, 'kg').diff, 5);
+    [a, b, c].forEach((x) => Pages.prices.remove(x.id));
+  });
+  await t('届く荷物', '今日届くものを知らせ、受け取ったら消えて台帳に移せる', async () => {
+    const x = Pages.parcels.add({ name: 'テスト掃除機', date: T(), price: 9800, shop: 'テスト店', carrier: 'ヤマト運輸', no: '1234-5678-９０１２' });
+    ok(Pages.parcels.trackURL(x).endsWith('id=123456789012'), '追跡番号の整え方');
+    eq(Pages.parcels.trackURL({ ...x, carrier: 'その他' }), '');
+    ok(Pages.things.soon().some((s) => s.id === x.id && s.days === 0));
+    location.hash = '#parcels';
+    await wait(20);
+    $(`#parcels-list li[data-id="${x.id}"] [data-act="got"]`).click();
+    ok(x.done && !Pages.things.soon().some((s) => s.id === x.id), '受け取っても知らせが残る');
+    $(`#parcels-list li[data-id="${x.id}"] [data-act="own"]`).click();
+    const own = Pages.belongings.all().find((y) => y.name === 'テスト掃除機');
+    eq([own.price, own.bought, own.shop], [9800, T(), 'テスト店']);
+    Pages.belongings.remove(own.id); Pages.parcels.remove(x.id);
+    location.hash = '#home';
+    await wait(20);
+  });
+  await t('持ち物台帳', '保証が切れる前だけ知らせ、手放したものは知らせない', () => {
+    const a = Pages.belongings.add({ name: 'テスト冷蔵庫', cat: '家電', until: plus(20) });
+    const b = Pages.belongings.add({ name: 'テスト洗濯機', cat: '家電', until: plus(-1) });
+    const has = (x) => Pages.belongings.soon().some((s) => s.id === x.id);
+    eq([has(a), has(b)], [true, false]);
+    a.gone = true;
+    eq(has(a), false);
+    Pages.belongings.remove(a.id); Pages.belongings.remove(b.id);
+  });
+  await t('光熱費', '去年の同じ月と比べ、片方の年にしかない種類は比べない', () => {
+    const xs = [['電気', '2001-04', 5000], ['電気', '2002-04', 6200], ['ガス', '2002-04', 4000]].map(([kind, month, amount]) => Pages.utility.add({ kind, month, amount }));
+    eq([Pages.utility.yoy('2002-04', '電気'), Pages.utility.yoy('2002-04', ''), Pages.utility.yoy('2002-04', 'ガス')], [1200, 1200, null]);
+    xs.forEach((x) => Pages.utility.remove(x.id));
+  });
+  await t('光熱費', '「家計簿にも記録する」は、あとで編集しても1回だけ', async () => {
+    location.hash = '#utility';
+    await wait(20);
+    const n = Pages.budget.all().length;
+    const f = $('#utility-form');
+    const submit = () => f.dispatchEvent(new Event('submit', { cancelable: true }));
+    f.elements.month.value = '2001-05'; f.elements.amount.value = 4321; f.elements.toBudget.checked = true;
+    submit();
+    const x = Pages.utility.all().at(-1);
+    eq([x.amount, Pages.budget.all().length - n], [4321, 1]);
+    Pages.utility.edit(x.id);
+    submit();
+    eq(Pages.budget.all().length - n, 1, '編集したら二重に記録された：');
+    Pages.utility.remove(x.id);
+    const tx = Pages.budget.all().findIndex((y) => y.amount === 4321);
+    Pages.budget.all().splice(tx, 1);
+    location.hash = '#home';
+    await wait(20);
+  });
   await t('ことば', '「毎週火曜に燃えるゴミ」→ 毎週くり返し・次の火曜', () => {
     const p = NLP.parse('毎週火曜に燃えるゴミ');
     eq([p.repeat, parseDate(p.date).getDay(), p.title], ['weekly', 2, '燃えるゴミ']);

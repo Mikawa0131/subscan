@@ -6,10 +6,10 @@
   const GROUPS = {
     home: [['home', 'ホーム', 'home'], ['today', '今日のまとめ', 'today'], ['yearly', '1年のまとめ', 'book'], ['tools', '道具箱', 'toolbox'], ['lastyear', '去年とくらべる', 'compare'], ['mini', 'ミニ表示', 'phone'], ['all', 'すべての機能', 'grid']],
     events: [['events', 'カレンダー', 'calendar'], ['anniv', '記念日', 'cake'], ['expiry', '期限', 'hourglass'], ['trips', '旅行', 'suitcase']],
-    todo: [['todo', 'ToDo', 'check'], ['chores', '家事・お手入れ', 'sparkle'], ['garbage', 'ゴミ出し', 'trash'], ['plants', '植物', 'sprout'], ['care', '洗濯表示', 'shirt']],
+    todo: [['todo', 'ToDo', 'check'], ['chores', '家事・お手入れ', 'sparkle'], ['garbage', 'ゴミ出し', 'trash'], ['plants', '植物', 'sprout'], ['care', '洗濯表示', 'shirt'], ['where', 'あれどこ？', 'pin'], ['car', '車・バイク', 'car'], ['repairs', '修理・工事', 'wrench']],
     habits: [['habits', '習慣', 'flame'], ['health', '体調・気分', 'heartpulse'], ['meds', 'お薬', 'pill'], ['meals', '食事・水分', 'bowl'], ['cycle', '周期', 'flower'], ['checkup', '検診結果', 'clipplus'], ['workout', '運動', 'dumbbell'], ['sleep', '睡眠', 'moon'], ['mind', '呼吸・休憩', 'wind']],
-    budget: [['budget', '家計簿', 'receipt'], ['subs', '支払い', 'card'], ['income', '定期収入', 'banknote'], ['assets', '資産', 'trend'], ['savings', '貯金', 'target'], ['loans', 'ローン', 'bank'], ['wish', '欲しいもの', 'bag'], ['split', '割り勘', 'calc'], ['points', 'ふるさと納税・ポイント', 'gift'], ['poikatsu', 'ポイ活', 'coins'], ['allowance', 'お小遣い帳', 'yen'], ['medical', '医療費控除', 'medical'], ['exchange', '両替メモ', 'exchange']],
-    shop: [['shop', '買い物リスト', 'cart'], ['stock', '在庫', 'box'], ['fridge', '冷蔵庫', 'fridge'], ['mealprep', '作り置き', 'bento'], ['recipes', 'レシピ・献立', 'pot'], ['bousai', '防災備蓄', 'helmet']],
+    budget: [['budget', '家計簿', 'receipt'], ['subs', '支払い', 'card'], ['income', '定期収入', 'banknote'], ['assets', '資産', 'trend'], ['savings', '貯金', 'target'], ['loans', 'ローン', 'bank'], ['wish', '欲しいもの', 'bag'], ['split', '割り勘', 'calc'], ['points', 'ふるさと納税・ポイント', 'gift'], ['poikatsu', 'ポイ活', 'coins'], ['allowance', 'お小遣い帳', 'yen'], ['medical', '医療費控除', 'medical'], ['exchange', '両替メモ', 'exchange'], ['utility', '光熱費', 'bolt']],
+    shop: [['shop', '買い物リスト', 'cart'], ['stock', '在庫', 'box'], ['fridge', '冷蔵庫', 'fridge'], ['mealprep', '作り置き', 'bento'], ['recipes', 'レシピ・献立', 'pot'], ['bousai', '防災備蓄', 'helmet'], ['prices', '底値メモ', 'tag'], ['parcels', '届く荷物', 'truck'], ['belongings', '持ち物台帳', 'tv']],
     notes: [['notes', 'メモ', 'note'], ['media', '読書・映画', 'film'], ['cards', '単語帳', 'cards'], ['til', '今日の学び', 'bulb'], ['quotes', '名言', 'quote'], ['bucket', 'やりたいこと', 'star'], ['phrase', '1日1フレーズ', 'chat'], ['practice', '練習ログ', 'music'], ['goals', '目標', 'flag'], ['family', '家族・ペット', 'users'], ['emergency', 'もしものとき', 'alert']],
   };
   const exists = (p) => !!document.querySelector(`.page[data-page="${p}"]`);
@@ -89,7 +89,7 @@
   new ResizeObserver(syncTopbar).observe($('.topbar'));
   window.addEventListener('hashchange', () => { show(location.hash.slice(1)); if (currentPage === 'all') Pages.all.enter(currentTab); else window.scrollTo(0, 0); });
   // ToDoの期限・今日の予定を1日1回通知（支払いの通知と同じ設定）
-  const notifyDaily = () => { Pages.todo.notify(); Pages.events.notify(); Pages.anniv.notify(); Pages.expiry.notify(); Pages.meds.notify(); Pages.chores.notify(); Pages.points.notify(); Pages.garbage.notify(); Pages.fridge.notify(); Pages.bousai.notify(); Pages.plants.notify(); };
+  const notifyDaily = () => { Pages.todo.notify(); Pages.events.notify(); Pages.anniv.notify(); Pages.expiry.notify(); Pages.meds.notify(); Pages.chores.notify(); Pages.points.notify(); Pages.garbage.notify(); Pages.fridge.notify(); Pages.bousai.notify(); Pages.plants.notify(); Pages.things.notify(); };
   // 日付が変わったときなどに最新にする
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh(); notifyDaily(); } });
   setInterval(notifyDaily, 30 * 60 * 1000);
@@ -189,6 +189,7 @@
       ...Pages.plants.due().map((x) => ({ days: Math.min(0, Pages.plants.left(x)), html: `<li data-go="#plants" class="soon"><span class="dl-main">🪴 ${esc(x.name)} に水やり</span><span class="dl-when"><small>${Pages.plants.left(x) < 0 ? `${-Pages.plants.left(x)}日遅れ` : '今日'}</small></span></li>` })),
       ...(Pages.cycle.soon(3) ? [{ days: Pages.cycle.soon(3).daysToNext, html: `<li data-go="#cycle" class="soon"><span class="dl-main">🌸 次の予定日（目安）</span><span class="dl-when">${fmtDate(Pages.cycle.soon(3).next)}<small>${Pages.cycle.soon(3).daysToNext === 0 ? '今日ごろ' : `あと${Pages.cycle.soon(3).daysToNext}日`}</small></span></li>` }] : []),
       ...Pages.loans.unpaid().map((x) => ({ days: 0, html: `<li data-go="#loans" class="soon"><span class="dl-main">🏦 ${esc(x.name)} の支払い</span><span class="dl-when">${yen(x.monthly || 0)}<small>${x.day}日払い・未記録</small></span></li>` })),
+      ...Pages.things.soon().map((s) => ({ days: s.days, html: `<li data-go="${s.go}" class="${s.days < 0 ? 'over' : 'soon'}"><span class="dl-main">${s.icon} ${esc(s.text)}</span><span class="dl-when">${fmtDate(parseDate(s.date))}<small>${s.days < 0 ? `${-s.days}日過ぎ` : s.days === 0 ? '今日' : `あと${s.days}日`}</small></span></li>` })),
     ].sort((a, b) => a.days - b.days);
     Pages.smart.renderHome();
     Pages.start.render();

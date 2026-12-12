@@ -57,6 +57,13 @@ const DATA_KEYS = [
   'kurashi-bucket-v1', // いつかやりたいこと（体験リスト）
   'kurashi-phrase-v1', // 1日1フレーズ（語学）
   'kurashi-practice-v1', // 練習ログ（楽器・語学・資格）
+  'kurashi-where-v1',    // あれどこ？（しまった場所）
+  'kurashi-car-v1',      // 車・バイク（給油・整備）
+  'kurashi-repairs-v1',  // 修理・工事の履歴
+  'kurashi-prices-v1',   // 底値メモ
+  'kurashi-belongings-v1', // 持ち物台帳
+  'kurashi-parcels-v1',  // 届く荷物
+  'kurashi-utility-v1',  // 光熱費
 ];
 
 // CSV ファイルとして保存（Excel で文字化けしないよう BOM つき UTF-8）

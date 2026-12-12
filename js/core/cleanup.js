@@ -15,6 +15,7 @@
     'kurashi-mealprep-v1': '🍱 作り置き', 'kurashi-meals-v1': '🥗 食事・水分', 'kurashi-plants-v1': '🪴 植物', 'kurashi-care-v1': '👕 洗濯表示',
     'kurashi-cycle-v1': '🌸 周期', 'kurashi-checkup-v1': '🩺 検診結果', 'kurashi-workout-v1': '🏃 運動', 'kurashi-sleep-v1': '😴 睡眠', 'kurashi-mind-v1': '🧘 呼吸・休憩',
     'kurashi-til-v1': '💡 今日の学び', 'kurashi-quotes-v1': '💬 名言', 'kurashi-bucket-v1': '🌈 やりたいこと', 'kurashi-phrase-v1': '🗣️ 1日1フレーズ', 'kurashi-practice-v1': '🎸 練習ログ',
+    'kurashi-where-v1': '🔎 あれどこ？', 'kurashi-car-v1': '🚗 車・バイク', 'kurashi-repairs-v1': '🔧 修理・工事', 'kurashi-prices-v1': '🏷️ 底値', 'kurashi-belongings-v1': '📺 持ち物台帳', 'kurashi-parcels-v1': '🚚 届く荷物', 'kurashi-utility-v1': '⚡ 光熱費',
   };
   const fmt = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)}MB` : `${Math.max(1, Math.round(bytes / 1024))}KB`);
 
@@ -55,7 +56,7 @@
     if (kind === 'photos') {
       const s = await Pages.photos.stats().catch(() => null);
       if (!s || !s.orphans.length) { toast('使われていない写真はありません'); return; }
-      if (!await ask(`どのメモにも使われていない写真 ${s.orphans.length}枚（${fmt(s.orphans.reduce((a, p) => a + p.size, 0))}）を削除します。元に戻せません。よろしいですか？`)) return;
+      if (!await ask(`どこにも使われていない写真 ${s.orphans.length}枚（${fmt(s.orphans.reduce((a, p) => a + p.size, 0))}）を削除します。元に戻せません。よろしいですか？`)) return;
       toast(`📷 ${await Pages.photos.cleanOrphans()}枚の写真を削除しました`);
     } else {
       const job = JOBS[kind];
