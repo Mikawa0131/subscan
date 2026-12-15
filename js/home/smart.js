@@ -54,6 +54,10 @@
     safe(() => { Pages.parcels.soon().filter((s) => s.days === 0).forEach((s) => add('🚚', `今日「${s.name}」が届く予定です`, '#parcels', 1)); });
     safe(() => { const r = Pages.social.returnsDue(); if (r.length) add('🎁', `お返しがまだのものが${r.length}件あります（${r.slice(0, 2).map((x) => x.person).join('・')}）`, Pages.gifts.all().includes(r[0]) ? '#gifts' : '#shugi', 4); });
     safe(() => { const n = Pages.social.nengaTodo(); if (n.length) add('📮', today().getMonth() === 0 ? `年賀状が届いたけれど、まだ出していない人が${n.length}人います` : `年賀状をまだ出していない人が${n.length}人います`, '#nenga', 3); });
+    safe(() => { if (h < 12) Pages.shift.on(toISO(t)).filter((x) => x.start >= `${String(h).padStart(2, '0')}`).forEach((x) => add('💼', `今日は${x.start}から${x.job}のシフトです`, '#shift', 2)); });
+    safe(() => { if (h < 9) { const c = Pages.timetable.on(t); if (c.length) add('🗓️', `今日の時間割：${c.map((x) => x.subject).join('・')}`, '#timetable', 6); } });
+    safe(() => { Pages.study.all().filter((x) => x.done < x.total && x.exam >= toISO(t) && !(x.log || {})[toISO(t)] && h >= 18).slice(0, 1).forEach((x) => add('📚', `「${x.name}」今日の分は ${Pages.study.perDay(x)}${x.unit} です`, '#study', 4)); });
+    safe(() => { const r = Pages.timelog.running(); if (r && Date.now() - r.start > 3 * 3600000) add('⏱️', `「${r.what}」を計ったままです（${Math.floor((Date.now() - r.start) / 3600000)}時間）`, '#timelog', 2); });
     safe(() => { Pages.loans.unpaid().forEach((x) => add('🏦', `「${x.name}」の今月分を記録しましょう`, '#loans', 3)); });
     safe(() => { Pages.poikatsu.soon(2).forEach(({ x }) => add('🪙', `ポイ活「${x.name}」の期限が近いです（${x.stage}）`, '#poikatsu', 2)); });
     safe(() => { if (h >= 14 && usesWater() && (Pages.health.day(toISO(t)).water || 0) < 4) add('💧', '水分が少なめです。コップ1杯どうぞ', '#meals', 4); });

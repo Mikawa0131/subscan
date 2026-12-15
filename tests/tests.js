@@ -763,6 +763,63 @@
     location.hash = '#home';
     await wait(20);
   });
+  await t('シフト', '日をまたぐ勤務・休憩・深夜の割増し・交通費から給料を計算', () => {
+    const c = Pages.shift.calc({ start: '20:00', end: '02:00', rest: 60, wage: 1200, transport: 300, night: true });
+    eq([c.min, c.night], [300, 240]); // 6時間−休憩1時間、深夜は22〜2時の4時間
+    eq(c.pay, 1200 * 5 + 1200 * 0.25 * 4 + 300);
+    eq(Pages.shift.calc({ start: '09:00', end: '17:30', rest: 45, wage: 1100, night: true }).pay, Math.round(1100 * 465 / 60));
+  });
+  await t('時間の記録', '計りはじめて止めると、その分が記録される', () => {
+    const before = Pages.timelog.all().length;
+    Pages.timelog.start('テスト勉強');
+    ok(Pages.timelog.running()?.what === 'テスト勉強');
+    Pages.timelog.running().start -= 25 * 60000; // 25分たったことにする
+    const x = Pages.timelog.stop();
+    eq([x.what, x.minutes, x.date, Pages.timelog.all().length - before, Pages.timelog.running()], ['テスト勉強', 25, T(), 1, null]);
+    Pages.timelog.remove(x.id);
+  });
+  await t('時間割', '表の空いたところを押すと、その曜日・時限で入力できる', async () => {
+    const x = Pages.timetable.add({ day: '2', period: 3, subject: 'テスト数学', room: 'A101' });
+    location.hash = '#timetable';
+    await wait(20);
+    ok($(`[data-tt-edit="${x.id}"]`).textContent.includes('テスト数学'), '表に出ない');
+    $('[data-tt-new="4-2"]').click();
+    eq([$('#timetable-form').elements.day.value, $('#timetable-form').elements.period.value], ['4', '2']);
+    const d = new Date(today()); while (d.getDay() !== 2) d.setDate(d.getDate() + 1);
+    ok(Pages.timetable.on(d).some((y) => y.id === x.id), '火曜の授業に出ない');
+    Pages.timetable.remove(x.id);
+    location.hash = '#home';
+    await wait(20);
+  });
+  await t('学習計画', '残りの量と日数から1日の量を出し、遅れを計算する', () => {
+    const x = Pages.study.add({ name: 'テスト問題集', exam: plus(10), total: 200, unit: 'ページ', done: 50, from: plus(-10) });
+    eq(Pages.study.perDay(x), 15); // 残り150 ÷ 10日
+    eq(Pages.study.expected(x), Math.round(200 * 11 / 20));
+    Pages.study.progress(x, 20);
+    eq([x.done, x.log[T()]], [70, 20]);
+    ok(Pages.things.soon().every((s) => s.id !== x.id), '10日先はまだ出さない');
+    x.exam = plus(5);
+    ok(Pages.things.soon().some((s) => s.id === x.id), '試験が近いのに出ない');
+    Pages.study.remove(x.id);
+  });
+  await t('世界時計', '時差を計算し、日付をまたぐときは前日・翌日を出す', () => {
+    const at = new Date(Date.UTC(2026, 0, 15, 3, 0)); // 冬（夏時間なし）
+    eq([Pages.worldclock.offset('Asia/Tokyo', at), Pages.worldclock.offset('America/New_York', at), Pages.worldclock.offset('Asia/Kolkata', at)], [540, -300, 330]);
+    eq(Pages.worldclock.offset('America/New_York', new Date(Date.UTC(2026, 6, 15, 3, 0))), -240, '夏時間：');
+    const ny = Pages.worldclock.zoneTime('America/New_York', at);
+    const local = new Date(at.getTime() + (-300 + at.getTimezoneOffset()) * 60000);
+    eq(ny.hm, `${String(local.getHours()).padStart(2, '0')}:00`);
+  });
+  await t('比較して決める', '重要度をかけた点数で、いちばん合う候補を出す（採点していない項目は数えない）', () => {
+    const d = Pages.decide.create('テスト引っ越し先');
+    d.criteria = [{ id: 'c1', name: '家賃', w: 3 }, { id: 'c2', name: '広さ', w: 1 }];
+    const a = Pages.decide.addOption(d, 'テストA'), b = Pages.decide.addOption(d, 'テストB'), c = Pages.decide.addOption(d, 'テストC');
+    a.s = { c1: 5, c2: 1 }; b.s = { c1: 2, c2: 5 }; c.s = { c2: 4 };
+    eq(Pages.decide.scores(d).map((x) => x.pct), [80, 55, 80]); // A=(15+1)/20、B=(6+5)/20、C=4/5
+    const all = Pages.decide.all();
+    all.splice(all.indexOf(d), 1);
+    Pages.decide.render();
+  });
   await t('ことば', '「毎週火曜に燃えるゴミ」→ 毎週くり返し・次の火曜', () => {
     const p = NLP.parse('毎週火曜に燃えるゴミ');
     eq([p.repeat, parseDate(p.date).getDay(), p.title], ['weekly', 2, '燃えるゴミ']);

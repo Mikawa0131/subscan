@@ -1401,3 +1401,41 @@ button.icon-btn > .ic:first-child { margin-right: 0; }
 .crud-summary h3 { margin: 4px 0 0; font-size: .9rem; }
 .good-text { color: var(--good); }
 .crud-form .photo-field .btn-like { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+
+/* ===================== 時間割・比較の表・世界時計・時間の記録 ===================== */
+.tt-wrap { overflow-x: auto; }
+.tt-table { border-collapse: separate; border-spacing: 4px; width: 100%; table-layout: fixed; }
+.tt-table th:first-child { width: 22px; }
+.tt-table th { font-size: .8rem; color: var(--muted); font-weight: 600; }
+.tt-table th.today { color: var(--accent); }
+.tt-table td { padding: 0; vertical-align: top; }
+.tt-table td.today .tt-cell:not(.tt-empty) { border-color: var(--accent); }
+.tt-cell { width: 100%; min-height: 52px; padding: 6px 4px; display: grid; align-content: center; gap: 2px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: .8rem; line-height: 1.3; text-align: center; }
+.tt-cell small { color: var(--muted); font-size: .7rem; }
+.tt-empty { border-style: dashed; background: transparent; color: var(--muted); }
+.dc-h { margin: 14px 0 6px; font-size: .85rem; color: var(--muted); }
+.dc-crits, .dc-opts { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+.dc-opt { grid-template-columns: minmax(0, 1fr); }
+.dc-scores { grid-template-columns: repeat(auto-fill, minmax(min(100%, 92px), 1fr)) !important; }
+.dc-scores select, .dc-scores label, .dc-crit select { min-width: 0; }
+.dc-crit { display: flex; gap: 6px; align-items: center; }
+.dc-crit input { flex: 1; min-width: 0; }
+.dc-crit select { flex: none; width: auto; }
+.dc-opt { padding: 10px 12px; border-radius: 12px; background: var(--sunken, var(--bg)); border: 1px solid transparent; display: grid; gap: 8px; }
+.dc-opt.best { border-color: var(--good); }
+.dc-opt-head { display: flex; gap: 8px; align-items: center; }
+.dc-opt-head input { flex: 1; min-width: 0; font-weight: 600; }
+.dc-scores { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+.dc-scores label { display: grid; gap: 4px; font-size: .78rem; color: var(--muted); }
+.dc-scores select { width: 100%; color: var(--text); }
+.dc-total { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; }
+.dc-opt.best .dc-total { color: var(--good); }
+.dc-total small { display: block; font-size: .7rem; }
+.wc-list { display: grid; gap: 6px; margin-bottom: 10px; }
+.wc-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; background: var(--sunken, var(--bg)); }
+.wc-item > div { flex: 1; display: grid; }
+.wc-item small { color: var(--muted); font-size: .75rem; }
+.wc-time { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wc-time.night { color: var(--muted); }
+.tl-run { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#tl-elapsed { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; }

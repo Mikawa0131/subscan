@@ -70,6 +70,13 @@ const DATA_KEYS = [
   'kurashi-nenga-v1',    // 年賀状
   'kurashi-lend-v1',     // 貸し借りメモ
   'kurashi-shops-v1',    // お店リスト
+  'kurashi-shift-v1',    // シフト・バイト代
+  'kurashi-timelog-v1',  // 時間の記録
+  'kurashi-timelog-run-v1', // 時間の記録：計っている途中のもの
+  'kurashi-timetable-v1', // 時間割
+  'kurashi-study-v1',    // 試験の学習計画
+  'kurashi-clocks-v1',   // 世界時計の都市
+  'kurashi-decide-v1',   // 比較して決める表
 ];
 
 // CSV ファイルとして保存（Excel で文字化けしないよう BOM つき UTF-8）
