@@ -229,7 +229,7 @@
         <button type="button" class="primary" id="mi-start">はじめる</button>
       </div>
       <div class="breath-stage" id="mi-stage" aria-live="polite"><div class="breath-circle" id="mi-circle"><span id="mi-phase">準備ができたら「はじめる」</span><small id="mi-left"></small></div></div>
-      <p class="note" id="mi-stats"></p>
+      <p class="note" id="mind-stats"></p>
     </section>
     <section class="panel">
       <h2>目の休憩（20-20-20）</h2>
@@ -293,7 +293,7 @@
   const mindWeekMin = () => Math.round(sum(mind.log.filter((l) => l.date >= toISO(weekStart())), (l) => l.sec) / 60);
   function renderMind() {
     const todayN = mind.log.filter((l) => l.date === toISO(today())).length;
-    $m('mi-stats').textContent = mind.log.length ? `今日 ${todayN}回・今週 ${mindWeekMin()}分・これまで ${mind.log.length}回` : '';
+    $m('mind-stats').textContent = mind.log.length ? `今日 ${todayN}回・今週 ${mindWeekMin()}分・これまで ${mind.log.length}回` : '';
     $m('ey-status').textContent = `${eyes ? '動いています（次の休憩まで ' + Math.max(0, Math.ceil((eyes.next - Date.now()) / 60000)) + '分）' : '止まっています'}・今日の休憩 ${mind.eyes[toISO(today())] || 0}回`;
     $m('ey-toggle').textContent = eyes ? '止める' : '開始する';
   }

@@ -82,6 +82,9 @@ const DATA_KEYS = [
   'kurashi-clinic-v1',   // 通院の記録
   'kurashi-quit-v1',     // 禁煙・禁酒カウンター
   'kurashi-lifts-v1',    // 筋トレメニュー
+  'kurashi-loansim-v1',  // ローン返済の試算（最後に入れた条件）
+  'kurashi-future-v1',   // 将来のお金の見通し
+  'kurashi-challenge-v1', // 貯金チャレンジ
 ];
 
 // CSV ファイルとして保存（Excel で文字化けしないよう BOM つき UTF-8）

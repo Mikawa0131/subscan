@@ -879,6 +879,48 @@
     location.hash = '#home';
     await wait(20);
   });
+  await t('ローンの試算', '元利均等・元金均等の返済額と、繰上げ返済で利息が減る', () => {
+    const s = Pages.loansim.schedule({ principal: 1200000, rate: 0, years: 1 });
+    eq([Math.round(s.first), s.months, Math.round(s.interest)], [100000, 12, 0]);
+    const e = Pages.loansim.schedule({ principal: 30000000, rate: 1.2, years: 35, method: 'equal' });
+    eq(Math.floor(e.first), 87510); // 一般的な返済額の表と同じ
+    const p = Pages.loansim.schedule({ principal: 30000000, rate: 1.2, years: 35, method: 'principal' });
+    ok(p.first > e.first && p.interest < e.interest, '元金均等ははじめが多く、利息は少ない');
+    eq(Math.round(p.interest), Math.round(30000000 * 0.001 * 421 / 2)); // 利息の合計 = 元金×月利×(回数+1)÷2
+    const pre = Pages.loansim.schedule({ principal: 30000000, rate: 1.2, years: 35, method: 'equal', extra: 3000000, extraAt: 10 });
+    ok(pre.months < e.months && pre.interest < e.interest, '繰上げ返済の効果が出ない');
+  });
+  await t('将来の見通し', '収入・支出・利回り・大きな出費から年ごとの残高と足りなくなる年を出す', () => {
+    const r = Pages.future.project({ now: 100, income: 20, expense: 20, bonus: 0, ret: 0, years: 5, events: [{ year: 3, amount: -150 }] });
+    eq(r.rows.map((x) => x.balance / 1e4), [100, 100, -50, -50, -50]);
+    eq(r.shortAt.y, 3);
+    const g = Pages.future.project({ now: 100, income: 0, expense: 0, bonus: 0, ret: 10, years: 2 });
+    eq(Math.round(g.rows[1].balance / 1e4), 121);
+    const old = Pages.future.project({ now: 0, age: 64, stopAge: 65, income: 30, expense: 20, pension: 15, bonus: 0, ret: 0, years: 2 });
+    eq(old.rows.map((x) => x.balance / 1e4), [120, 60]); // 65歳までは働く収入、66歳からは年金
+  });
+  await t('貯金チャレンジ', '52週は週ごとに増え、マスを押すと貯まった額が増える。今週の分はおすすめに出る', async () => {
+    const c = Pages.challenge.create({ kind: 'w52', name: 'テスト52週', base: 100 });
+    eq(Pages.challenge.goal(c), 137800);
+    ok(Pages.challenge.dueThisWeek().includes(c), '今週の分が出ない');
+    location.hash = '#challenge';
+    await wait(20);
+    $(`[data-ch-cell="${c.id}|0"]`).click();
+    $(`[data-ch-cell="${c.id}|9"]`).click();
+    eq(Pages.challenge.saved(c), 100 + 1000);
+    ok(!Pages.challenge.dueThisWeek().includes(c), '入れたのにまだ出る');
+    $(`[data-ch-cell="${c.id}|9"]`).click();
+    eq(Pages.challenge.saved(c), 100);
+    const d = Pages.challenge.create({ kind: 'd365', base: 1 });
+    eq(Pages.challenge.goal(d), 66795);
+    const coin = Pages.challenge.create({ kind: 'coin', target: 1000 });
+    Pages.challenge.render();
+    $(`[data-ch-coin="${coin.id}|1"]`).click(); $(`[data-ch-coin="${coin.id}|1"]`).click();
+    eq(Pages.challenge.saved(coin), 1000);
+    [c, d, coin].forEach((x) => Pages.challenge.remove(x.id));
+    location.hash = '#home';
+    await wait(20);
+  });
   await t('ことば', '「毎週火曜に燃えるゴミ」→ 毎週くり返し・次の火曜', () => {
     const p = NLP.parse('毎週火曜に燃えるゴミ');
     eq([p.repeat, parseDate(p.date).getDay(), p.title], ['weekly', 2, '燃えるゴミ']);

@@ -1449,3 +1449,20 @@ button.icon-btn > .ic:first-child { margin-right: 0; }
 .lv { font-size: .6rem; letter-spacing: 1px; color: var(--warn); vertical-align: middle; }
 .lv1, .lv2 { color: var(--muted); }
 .qt-days { font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+
+/* ===================== お金の計画 ===================== */
+.ls-pre { padding: 10px 12px; border-radius: 10px; background: var(--sunken, var(--bg)); }
+.warn-text { color: var(--warn); }
+.ls-bars, .fu-bars { display: grid; gap: 8px; }
+.fu-bars .bar-row, .ls-bars .bar-row { grid-template-columns: 70px 1fr 96px; }
+.fu-bars .name small, .fu-bars .amt small { display: block; color: var(--muted); font-size: .7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar.neg > span { background: var(--warn); }
+.fu-ev-add { flex-wrap: wrap; }
+.fu-ev-add input { flex: 1 1 90px; min-width: 0; }
+.fu-ev-add #fu-ev-name { flex: 2 1 140px; }
+.ch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 4px; margin-top: 10px; }
+.ch-grid.small { grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)); gap: 3px; }
+.ch-cell { min-height: 36px; padding: 2px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: .72rem; font-variant-numeric: tabular-nums; }
+.ch-grid.small .ch-cell { min-height: 30px; font-size: .62rem; border-radius: 6px; }
+.ch-cell.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ch-cell.now:not(.on) { border-color: var(--accent); color: var(--accent); font-weight: 700; }

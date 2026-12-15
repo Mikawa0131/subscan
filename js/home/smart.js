@@ -60,6 +60,7 @@
     safe(() => { const r = Pages.timelog.running(); if (r && Date.now() - r.start > 3 * 3600000) add('⏱️', `「${r.what}」を計ったままです（${Math.floor((Date.now() - r.start) / 3600000)}時間）`, '#timelog', 2); });
     safe(() => { Pages.clinic.soon(1).forEach((s) => add('🏥', s.days === 0 ? `今日は${s.name}の受診です${Pages.clinic.find(s.id)?.ask ? '。聞きたいことを確認しておきましょう' : ''}` : `明日は${s.name}の受診です`, '#clinic', 2)); });
     safe(() => { Pages.quit.all().filter((x) => Pages.quit.streak(x) > 0 && Pages.quit.MILESTONES.includes(Pages.quit.streak(x))).forEach((x) => add('🎉', `「${x.name}」をやめて${Pages.quit.streak(x)}日です。すごい！`, '#quit', 3)); });
+    safe(() => { Pages.challenge.dueThisWeek().slice(0, 1).forEach((c) => add('🐷', `「${c.name}」今週は${Pages.challenge.weekIndex(c) + 1}週目：${yen(c.base * (Pages.challenge.weekIndex(c) + 1))}`, '#challenge', 5)); });
     safe(() => { Pages.loans.unpaid().forEach((x) => add('🏦', `「${x.name}」の今月分を記録しましょう`, '#loans', 3)); });
     safe(() => { Pages.poikatsu.soon(2).forEach(({ x }) => add('🪙', `ポイ活「${x.name}」の期限が近いです（${x.stage}）`, '#poikatsu', 2)); });
     safe(() => { if (h >= 14 && usesWater() && (Pages.health.day(toISO(t)).water || 0) < 4) add('💧', '水分が少なめです。コップ1杯どうぞ', '#meals', 4); });
