@@ -820,6 +820,65 @@
     all.splice(all.indexOf(d), 1);
     Pages.decide.render();
   });
+  await t('血圧・体温', '家庭血圧の目安（135/85）と37.5℃で「高め」「熱あり」を出す', () => {
+    eq([{ sys: 134, dia: 84 }, { sys: 135, dia: 70 }, { sys: 120, dia: 85 }].map((x) => !!Pages.vitals.bpHigh(x)), [false, true, true]);
+    const x = Pages.vitals.add({ date: T(), time: '07:00', sys: 128, dia: 80, pulse: 70, temp: 37.6 });
+    location.hash = '#vitals';
+    Pages.vitals.render();
+    ok($(`#vitals-list li[data-id="${x.id}"]`).textContent.includes('熱あり'));
+    Pages.vitals.remove(x.id);
+    location.hash = '#home';
+  });
+  await t('症状の日記', '同じ症状で多かったきっかけを数える', () => {
+    const xs = [['寝不足', '天気・気圧'], ['天気・気圧'], ['ストレス', '天気・気圧']].map((triggers, i) => Pages.symptoms.add({ name: 'テスト頭痛', date: plus(-i), level: '3', triggers }));
+    const t = Pages.symptoms.triggersOf('てすと頭痛');
+    eq([t.n, t.top[0]], [3, ['天気・気圧', 3]]);
+    xs.forEach((x) => Pages.symptoms.remove(x.id));
+  });
+  await t('通院', '予定・医療費控除へ1回だけ送れて、明日の受診はホームに出る', async () => {
+    const x = Pages.clinic.add({ place: 'テスト内科', date: plus(1), time: '10:30', cost: 1500, ask: '薬のこと' });
+    location.hash = '#clinic';
+    await wait(20);
+    const li = () => $(`#clinic-list li[data-id="${x.id}"]`);
+    li().querySelector('[data-act="cal"]').click();
+    li().querySelector('[data-act="med"]').click();
+    ok(!li().querySelector('[data-act="cal"]') && !li().querySelector('[data-act="med"]'), '2回送れてしまう');
+    const ev = Pages.events.all().find((e) => e.id === x.eventId);
+    const med = Pages.medical.find(x.medId);
+    eq([ev.date, ev.time, med.amount, med.place], [plus(1), '10:30', 1500, 'テスト内科']);
+    ok(Pages.things.soon().some((s) => s.id === x.id && s.days === 1));
+    Pages.events.remove(ev.id); Pages.medical.remove(med.id); Pages.clinic.remove(x.id);
+    location.hash = '#home';
+    await wait(20);
+  });
+  await t('禁煙・禁酒', 'やめた日数と浮いたお金、やり直しても一番長い記録は残る', async () => {
+    const x = Pages.quit.add({ name: 'テストたばこ', from: plus(-30), cost: 600, count: 20, unit: '本' });
+    eq(Pages.quit.streak(x), 30);
+    location.hash = '#quit';
+    await wait(20);
+    ok($(`#quit-list li[data-id="${x.id}"]`).textContent.includes('¥18,000'), '浮いたお金');
+    const orig = window.ask;
+    window.ask = async () => true;
+    $(`#quit-list li[data-id="${x.id}"] [data-act="reset"]`).click();
+    await wait(20);
+    window.ask = orig;
+    eq([Pages.quit.streak(x), Pages.quit.best(x)], [0, 30]);
+    Pages.quit.remove(x.id);
+    location.hash = '#home';
+    await wait(20);
+  });
+  await t('筋トレ', '最大重量の目安（Epley）と「もう一度」で今日の記録を作る', async () => {
+    const x = Pages.lifts.add({ name: 'テストベンチ', date: plus(-3), weight: 60, reps: 10, sets: 3 });
+    eq(Pages.lifts.oneRM(x), 80);
+    location.hash = '#lifts';
+    await wait(20);
+    $(`#lifts-list li[data-id="${x.id}"] [data-act="again"]`).click();
+    const y = Pages.lifts.all().at(-1);
+    eq([y.name, y.date, y.weight, y.reps], ['テストベンチ', T(), 60, 10]);
+    Pages.lifts.remove(x.id); Pages.lifts.remove(y.id);
+    location.hash = '#home';
+    await wait(20);
+  });
   await t('ことば', '「毎週火曜に燃えるゴミ」→ 毎週くり返し・次の火曜', () => {
     const p = NLP.parse('毎週火曜に燃えるゴミ');
     eq([p.repeat, parseDate(p.date).getDay(), p.title], ['weekly', 2, '燃えるゴミ']);

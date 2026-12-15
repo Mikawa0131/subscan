@@ -77,6 +77,11 @@ const DATA_KEYS = [
   'kurashi-study-v1',    // 試験の学習計画
   'kurashi-clocks-v1',   // 世界時計の都市
   'kurashi-decide-v1',   // 比較して決める表
+  'kurashi-vitals-v1',   // 血圧・体温
+  'kurashi-symptoms-v1', // 症状の日記
+  'kurashi-clinic-v1',   // 通院の記録
+  'kurashi-quit-v1',     // 禁煙・禁酒カウンター
+  'kurashi-lifts-v1',    // 筋トレメニュー
 ];
 
 // CSV ファイルとして保存（Excel で文字化けしないよう BOM つき UTF-8）

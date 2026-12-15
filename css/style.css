@@ -1439,3 +1439,13 @@ button.icon-btn > .ic:first-child { margin-right: 0; }
 .wc-time.night { color: var(--muted); }
 .tl-run { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 #tl-elapsed { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ===================== 血圧のグラフ・症状の強さ・禁煙の日数 ===================== */
+.vt-chart { display: flex; align-items: flex-end; gap: 4px; height: 90px; padding: 4px 0; }
+.vt-chart span { flex: 1; height: 100%; display: flex; align-items: flex-end; gap: 1px; }
+.vt-chart i { flex: 1; background: var(--accent); border-radius: 3px 3px 0 0; min-height: 2px; }
+.vt-chart i.lo { opacity: .4; }
+.vt-chart i.hi { background: var(--warn); }
+.lv { font-size: .6rem; letter-spacing: 1px; color: var(--warn); vertical-align: middle; }
+.lv1, .lv2 { color: var(--muted); }
+.qt-days { font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
