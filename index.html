@@ -6,9 +6,11 @@
   <!-- 読み込み制限（CSP）：決まった相手以外からは、スクリプトの読み込みや通信をしない。
        相手を足すとき：天気＝open-meteo、同期＝api.github.com、QRコード＝cdnjs、レシート読み取り＝jsdelivr と tessdata（文字のデータ） -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://api.github.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'" />
-  <title>くらし帳</title>
+  <title>くらし帳 ― 暮らしのことを、ぜんぶひとつに</title>
   <meta name="theme-color" content="#3b6ef5" />
-  <meta name="description" content="支払い・家計簿・ToDo・習慣・メモをまとめた、暮らしの管理アプリ" />
+  <meta name="description" content="くらし帳 ― 暮らしのことを、ぜんぶひとつに。予定・ToDo・からだ・お金・買い物・メモまで、100の機能をひとつのアプリに。" />
+  <meta property="og:title" content="くらし帳 ― 暮らしのことを、ぜんぶひとつに" />
+  <meta property="og:description" content="予定・ToDo・からだ・お金・買い物・メモまで、100の機能をひとつのアプリに。" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="くらし帳" />
@@ -1556,7 +1558,8 @@
   <dialog id="dlg-welcome" class="welcome">
     <form id="form-welcome" class="dlg-form" method="dialog">
       <h2>くらし帳へようこそ 👋</h2>
-      <p>予定・ToDo・習慣・お金・買い物・メモを、ひとつにまとめたアプリです。<br />まずは<b>使いたい機能</b>を選んでください（あとから ⚙️ 設定でいつでも変えられます）。</p>
+      <p class="welcome-tagline">暮らしのことを、ぜんぶひとつに</p>
+      <p>予定・ToDo・からだ・お金・買い物・メモまで、100の機能をひとつにまとめたアプリです。<br />まずは<b>使いたい機能</b>を選んでください（あとから ⚙️ 設定でいつでも変えられます）。</p>
       <div class="feature-picks" id="welcome-features"></div>
       <div class="welcome-tips">
         <div>🔍 <b>検索・追加</b>：「明日10時に歯医者」「ランチ 1200円」のように書くだけで追加できます（<kbd>Ctrl</kbd>+<kbd>K</kbd>）</div>

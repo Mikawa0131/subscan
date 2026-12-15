@@ -1,5 +1,7 @@
 # くらし帳
 
+**暮らしのことを、ぜんぶひとつに。**
+
 予定・ToDo・習慣・お金・買い物・メモを、ひとつにまとめた暮らしの管理 Web アプリ（PWA）です。
 ビルド不要、HTML / CSS / JavaScript だけで動きます。公開先：https://mikawa0131.github.io/subscan/
 

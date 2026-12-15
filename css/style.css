@@ -1524,3 +1524,5 @@ button.icon-btn > .ic:first-child { margin-right: 0; }
 .ty-done { color: var(--muted); opacity: .55; }
 .ty-next { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; color: var(--accent); }
 .ty-input { width: 100%; text-align: center; font-size: 1rem; }
+
+.welcome .welcome-tagline { margin: -4px 0 4px; font-weight: 700; color: var(--accent); letter-spacing: .04em; }

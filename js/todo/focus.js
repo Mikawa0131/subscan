@@ -3,6 +3,7 @@
 // ===================== 集中タイマー（ポモドーロ） =====================
 // 終了時刻で管理するので、タブを切り替えたり画面を読み直したりしても正しく進む。
 (() => {
+  const BASE_TITLE = document.title; // 「くらし帳 ― …」。タイマーが止まったらこれに戻す
   const KEY = 'kurashi-focus-v1';        // { sessions: [{ date, min, title, at }] } ※同期対象
   const RUN_KEY = 'kurashi-focus-run-v1'; // 動いているタイマーの状態（この端末だけ）
 
@@ -94,7 +95,7 @@
     mini.hidden = run.phase === 'idle';
     mini.textContent = `${run.phase === 'work' ? '⏱' : '☕'} ${mmss(left)}${run.left != null ? ' ⏸' : ''}`;
     if (running()) document.title = `${mmss(left)} ${run.phase === 'work' ? '集中' : '休憩'}｜くらし帳`;
-    else if (document.title !== 'くらし帳') document.title = 'くらし帳';
+    else if (document.title !== BASE_TITLE) document.title = BASE_TITLE;
   }
 
   function render() {
