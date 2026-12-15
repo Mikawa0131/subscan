@@ -64,6 +64,12 @@ const DATA_KEYS = [
   'kurashi-belongings-v1', // 持ち物台帳
   'kurashi-parcels-v1',  // 届く荷物
   'kurashi-utility-v1',  // 光熱費
+  'kurashi-people-v1',   // 人のメモ
+  'kurashi-gifts-v1',    // 贈り物の記録
+  'kurashi-shugi-v1',    // ご祝儀・香典帳
+  'kurashi-nenga-v1',    // 年賀状
+  'kurashi-lend-v1',     // 貸し借りメモ
+  'kurashi-shops-v1',    // お店リスト
 ];
 
 // CSV ファイルとして保存（Excel で文字化けしないよう BOM つき UTF-8）

@@ -16,6 +16,7 @@
     'kurashi-cycle-v1': '🌸 周期', 'kurashi-checkup-v1': '🩺 検診結果', 'kurashi-workout-v1': '🏃 運動', 'kurashi-sleep-v1': '😴 睡眠', 'kurashi-mind-v1': '🧘 呼吸・休憩',
     'kurashi-til-v1': '💡 今日の学び', 'kurashi-quotes-v1': '💬 名言', 'kurashi-bucket-v1': '🌈 やりたいこと', 'kurashi-phrase-v1': '🗣️ 1日1フレーズ', 'kurashi-practice-v1': '🎸 練習ログ',
     'kurashi-where-v1': '🔎 あれどこ？', 'kurashi-car-v1': '🚗 車・バイク', 'kurashi-repairs-v1': '🔧 修理・工事', 'kurashi-prices-v1': '🏷️ 底値', 'kurashi-belongings-v1': '📺 持ち物台帳', 'kurashi-parcels-v1': '🚚 届く荷物', 'kurashi-utility-v1': '⚡ 光熱費',
+    'kurashi-people-v1': '🙂 人のメモ', 'kurashi-gifts-v1': '🎁 贈り物', 'kurashi-shugi-v1': '💌 ご祝儀・香典', 'kurashi-nenga-v1': '📮 年賀状', 'kurashi-lend-v1': '🤝 貸し借り', 'kurashi-shops-v1': '🍽️ お店リスト',
   };
   const fmt = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)}MB` : `${Math.max(1, Math.round(bytes / 1024))}KB`);
 

@@ -20,6 +20,7 @@
 //   defaults: () => ({…}),       // 新しく作るときの初期値（任意）
 //   afterRender: (api) => {},    // 描画のあとに追加でしたいこと（任意）
 //   onSave: (item, api) => {},   // 追加・更新したあと（任意）
+//   visible: (x) => bool,        // 一覧に出すものを絞る（任意。年ごとに切り替えるときなど）
 //   find: { icon, label, text: (x) => '探す対象の文字', title: (x) => '', sub: (x) => '' }, // 書くと、一覧の絞り込みと全体検索（Ctrl+K）で探せる（任意）
 // }
 crudPage.searchables = []; // 全体検索が見る一覧
@@ -136,13 +137,14 @@ function crudPage(cfg) {
 
   function render() {
     const words = foldText(filter).split(/\s+/).filter(Boolean);
-    const sorted = cfg.sort ? [...items].sort(cfg.sort) : [...items].reverse();
+    const shown = cfg.visible ? items.filter(cfg.visible) : items;
+    const sorted = cfg.sort ? [...shown].sort(cfg.sort) : [...shown].reverse();
     const list = words.length ? sorted.filter((x) => { const s = foldText(cfg.find.text(x)); return words.every((w) => s.includes(w)); }) : sorted;
-    if (cfg.find) root.querySelector(`#${id('filter')}`).hidden = items.length < 5 && !filter;
+    if (cfg.find) root.querySelector(`#${id('filter')}`).hidden = shown.length < 5 && !filter;
     for (const f of cfg.fields) {
       if (f.suggest) root.querySelector(`#${id(`${f.name}-opts`)}`).innerHTML = [...new Set(f.suggest(items).filter(Boolean))].slice(0, 100).map((v) => `<option value="${esc(v)}"></option>`).join('');
     }
-    root.querySelector(`#${id('count')}`).textContent = words.length ? `${list.length} / ${items.length}件` : items.length ? `${items.length}件` : '';
+    root.querySelector(`#${id('count')}`).textContent = words.length ? `${list.length} / ${shown.length}件` : shown.length ? `${shown.length}件` : '';
     root.querySelector(`#${id('summary')}`).innerHTML = cfg.summary ? cfg.summary(items, api) || '' : '';
     root.querySelector(`#${id('list')}`).innerHTML = list.length
       ? list.map((x) => {

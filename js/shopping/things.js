@@ -199,7 +199,7 @@
   });
 
   // ---------------- ホームの「もうすぐ」と通知にまとめて出すもの（家のこと・もの） ----------------
-  const soon = () => ['parcels', 'car', 'repairs', 'belongings'].filter((p) => Pages.features.enabled(Pages.groupOf(p))).flatMap((p) => Pages[p].soon()).sort((a, b) => a.days - b.days);
+  const soon = () => ['parcels', 'car', 'repairs', 'belongings', 'lend'].filter((p) => Pages.features.enabled(Pages.groupOf(p))).flatMap((p) => Pages[p].soon()).sort((a, b) => a.days - b.days);
   Pages.things = {
     soon,
     notify: () => soon().forEach((s) => notifyOnce(`${s.go}|${s.id}|${s.date}`, `${s.icon} ${s.text}`, `${fmtDate(parseDate(s.date))}（${s.days < 0 ? `${-s.days}日過ぎ` : s.days === 0 ? '今日' : `あと${s.days}日`}）`)),

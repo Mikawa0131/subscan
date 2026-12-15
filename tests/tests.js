@@ -702,6 +702,67 @@
     location.hash = '#home';
     await wait(20);
   });
+  await t('人づきあい', '人のメモに、贈り物などの記録の件数と、しばらく会っていない人が出る', async () => {
+    const p = Pages.people.add({ name: 'テスト山田', met: plus(-200) });
+    const g = Pages.gifts.add({ dir: 'あげた', person: 'てすと山田', item: 'お菓子', occasion: '誕生日', date: T() });
+    location.hash = '#people';
+    await wait(20);
+    ok($(`#people-list li[data-id="${p.id}"]`).textContent.includes('贈り物などの記録 1件'), 'ひらがなの名前でも同じ人として数える');
+    ok($('#people-summary').textContent.includes('テスト山田'), 'しばらく会っていない人に出ない');
+    $(`#people-list li[data-id="${p.id}"] [data-act="met"]`).click();
+    eq(p.met, T());
+    Pages.people.remove(p.id); Pages.gifts.remove(g.id);
+    location.hash = '#home';
+    await wait(20);
+  });
+  await t('人づきあい', 'お返しが必要なものは、7日たつとおすすめに出て、済んだら消える', () => {
+    const g = Pages.gifts.add({ dir: 'もらった', person: 'テスト佐藤', item: 'テストお菓子', occasion: '出産祝い', date: plus(-8), needReturn: true, returned: false });
+    const s = Pages.shugi.add({ dir: 'いただいた', person: 'テスト鈴木', kind: '香典', amount: 10000, date: plus(-2), returned: false });
+    eq(Pages.social.returnsDue().map((x) => x.id), [g.id], '7日たっていない香典は出さない：');
+    g.returned = true;
+    eq(Pages.social.returnsDue(), []);
+    Pages.gifts.remove(g.id); Pages.shugi.remove(s.id);
+  });
+  await t('年賀状', '選んだ年だけを並べ、前の年の相手をコピーできる', async () => {
+    const y = Pages.social.nengaYear();
+    const a = Pages.nenga.add({ year: y - 1, name: 'テスト田中', sent: true, got: true });
+    const b = Pages.nenga.add({ year: y - 1, name: 'テスト高橋', sent: false, got: true });
+    location.hash = '#nenga';
+    await wait(20);
+    $(`[data-ny="${y}"]`).click();
+    ok(!$(`#nenga-list li[data-id="${a.id}"]`), '別の年の相手が出ている');
+    $('#ny-copy').click();
+    const copied = Pages.nenga.all().filter((x) => Number(x.year) === y && /^テスト(田中|高橋)$/.test(x.name));
+    eq([copied.length, copied.every((x) => !x.sent && !x.got)], [2, true]);
+    $('#ny-copy').click();
+    eq(Pages.nenga.all().filter((x) => Number(x.year) === y && /^テスト/.test(x.name)).length, 2, '2回押すと重なる：');
+    [a, b, ...copied].forEach((x) => Pages.nenga.remove(x.id));
+    location.hash = '#home';
+    await wait(20);
+  });
+  await t('貸し借り', '返す日が近いとホームに出て、済んだら消える', () => {
+    const x = Pages.lend.add({ dir: '借りた', item: 'テスト文庫本', person: 'テスト伊藤', date: plus(-10), due: plus(2) });
+    const s = () => Pages.things.soon().find((y) => y.id === x.id);
+    ok(s() && s().text.includes('テスト伊藤さんに返す'), 'ホームに出ない');
+    x.person = 'テスト伊藤さん';
+    ok(s().text.includes('テスト伊藤さんに返す'), '「さん」が重なる');
+    x.back = true;
+    ok(!s(), '済んでも出る');
+    Pages.lend.remove(x.id);
+  });
+  await t('お店リスト', '「行った」で日付が入り、「今日どこ行く？」は行きたいお店から選ぶ', async () => {
+    const a = Pages.shops.add({ name: 'テスト食堂', status: '行きたい', url: 'javascript:alert(1)' });
+    location.hash = '#shops';
+    await wait(20);
+    ok(!$(`#shops-list li[data-id="${a.id}"] a`), 'http 以外のアドレスをリンクにしてしまう');
+    for (let i = 0; i < 5; i++) $('#shops-pick').click();
+    ok($('#shops-picked').textContent.includes('テスト食堂') || Pages.shops.all().filter((x) => x.status !== '行った').length > 1);
+    $(`#shops-list li[data-id="${a.id}"] [data-act="went"]`).click();
+    eq([a.status, a.visited], ['行った', T()]);
+    Pages.shops.remove(a.id);
+    location.hash = '#home';
+    await wait(20);
+  });
   await t('ことば', '「毎週火曜に燃えるゴミ」→ 毎週くり返し・次の火曜', () => {
     const p = NLP.parse('毎週火曜に燃えるゴミ');
     eq([p.repeat, parseDate(p.date).getDay(), p.title], ['weekly', 2, '燃えるゴミ']);

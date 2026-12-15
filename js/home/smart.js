@@ -52,6 +52,8 @@
     safe(() => { const m = Pages.mealprep.soon(); if (m.length) add('🍱', `作り置きの「${m[0].x.name}」を早めに食べましょう`, '#mealprep', 2); });
     safe(() => { const p = Pages.plants.due(); if (p.length) add('🪴', `${p.map((x) => x.name).slice(0, 3).join('・')}に水やりの時期です`, '#plants', 3); });
     safe(() => { Pages.parcels.soon().filter((s) => s.days === 0).forEach((s) => add('🚚', `今日「${s.name}」が届く予定です`, '#parcels', 1)); });
+    safe(() => { const r = Pages.social.returnsDue(); if (r.length) add('🎁', `お返しがまだのものが${r.length}件あります（${r.slice(0, 2).map((x) => x.person).join('・')}）`, Pages.gifts.all().includes(r[0]) ? '#gifts' : '#shugi', 4); });
+    safe(() => { const n = Pages.social.nengaTodo(); if (n.length) add('📮', today().getMonth() === 0 ? `年賀状が届いたけれど、まだ出していない人が${n.length}人います` : `年賀状をまだ出していない人が${n.length}人います`, '#nenga', 3); });
     safe(() => { Pages.loans.unpaid().forEach((x) => add('🏦', `「${x.name}」の今月分を記録しましょう`, '#loans', 3)); });
     safe(() => { Pages.poikatsu.soon(2).forEach(({ x }) => add('🪙', `ポイ活「${x.name}」の期限が近いです（${x.stage}）`, '#poikatsu', 2)); });
     safe(() => { if (h >= 14 && usesWater() && (Pages.health.day(toISO(t)).water || 0) < 4) add('💧', '水分が少なめです。コップ1杯どうぞ', '#meals', 4); });

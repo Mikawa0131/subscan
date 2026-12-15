@@ -12,8 +12,8 @@
     todo: 'やること・プロジェクト・集中タイマー', chores: '掃除などを最後にやった日から数える', garbage: '曜日ごとのゴミの日', plants: '水やり・肥料', care: '服の洗い方のメモ', where: 'しまった場所を写真つきで・探しもの', car: '給油と燃費・車検・オイル交換', repairs: '業者・費用・連絡先と保証',
     habits: '続いた日数と週の目標', health: '体重・睡眠・歩数・水・気分', meds: '飲み忘れの防止と残りの数', meals: '栄養のバランス', cycle: '生理などの次の予定日', checkup: '健康診断の数値を前回とくらべる', workout: '週150分の運動の目標', sleep: '寝た時刻・起きた時刻', mind: '呼吸ガイド・瞑想・目の休憩',
     budget: '収入と支出・カテゴリ別の予算', subs: 'サブスク・固定費', income: '給料・年金・手当', assets: '口座・証券の残高の推移', savings: '目標までのペース', loans: '分割払いの残り回数', wish: '買う前に考える期間つき', split: '立て替えの精算', points: '寄付の上限とポイントの期限', poikatsu: 'キャンペーンの管理', allowance: '人ごとの残高', medical: '病院代・薬代を年ごとに集計', exchange: '外貨と円の換算', utility: '電気・ガス・水道の使用量と去年との差',
-    shop: '買うもののチェックリスト', stock: '日用品の残り・バーコード', fridge: '賞味期限と使い切り', mealprep: '食べきる順に並ぶ', recipes: '作り方と1週間の献立', bousai: '水・食料の必要量と期限', prices: '最安値とお店・100gあたりで比較', parcels: '注文したものの到着予定と追跡', belongings: '家電などの型番・購入日・保証書の期限',
-    notes: 'メモと日記・写真', media: '感想と「観たい」のリスト', cards: '忘れかけたころに出題', til: '学んだことを1行で', quotes: '好きな言葉', bucket: 'いつか体験したいこと', phrase: '語学・読み上げつき', practice: '楽器・語学・資格の練習時間', goals: '数字で進み具合を見る', family: 'サイズ・アレルギー・予防接種', emergency: '緊急連絡先・持病・血液型',
+    shop: '買うもののチェックリスト', stock: '日用品の残り・バーコード', fridge: '賞味期限と使い切り', mealprep: '食べきる順に並ぶ', recipes: '作り方と1週間の献立', bousai: '水・食料の必要量と期限', prices: '最安値とお店・100gあたりで比較', parcels: '注文したものの到着予定と追跡', belongings: '家電などの型番・購入日・保証書の期限', shops: '行きたいお店・行ったお店の感想',
+    notes: 'メモと日記・写真', media: '感想と「観たい」のリスト', cards: '忘れかけたころに出題', til: '学んだことを1行で', quotes: '好きな言葉', bucket: 'いつか体験したいこと', phrase: '語学・読み上げつき', practice: '楽器・語学・資格の練習時間', goals: '数字で進み具合を見る', family: 'サイズ・アレルギー・予防接種', emergency: '緊急連絡先・持病・血液型', people: '好きなもの・前に話したこと・最後に会った日', gifts: 'あげたもの・もらったもの・お返し', shugi: '包んだ金額・いただいた金額・半返しの目安', nenga: '出した人・届いた人を年ごとに', lend: '本や道具を貸した・借りた',
   };
   // 何も選んでいないときのピン。新しい機能はここに足さなければ、一覧にだけ出る
   const DEFAULT_PINS = ['today', 'tools', 'anniv', 'expiry', 'trips', 'chores', 'garbage', 'health', 'meds', 'sleep', 'subs', 'savings', 'wish', 'stock', 'fridge', 'recipes', 'media', 'cards', 'goals'];
