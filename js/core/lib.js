@@ -85,6 +85,12 @@ const DATA_KEYS = [
   'kurashi-loansim-v1',  // ローン返済の試算（最後に入れた条件）
   'kurashi-future-v1',   // 将来のお金の見通し
   'kurashi-challenge-v1', // 貯金チャレンジ
+  'kurashi-sketch-v1',   // 手書きメモ（絵そのものは端末の IndexedDB）
+  'kurashi-voice-v1',    // 録音メモ（音そのものは端末の IndexedDB）
+  'kurashi-mindmap-v1',  // マインドマップ
+  'kurashi-closet-v1',   // クローゼット
+  'kurashi-brain-v1',    // 脳トレの記録
+  'kurashi-typing-v1',   // タイピング練習の記録
 ];
 
 // CSV ファイルとして保存（Excel で文字化けしないよう BOM つき UTF-8）

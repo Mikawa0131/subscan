@@ -921,6 +921,61 @@
     location.hash = '#home';
     await wait(20);
   });
+  await t('タイピング', 'ローマ字はいろいろな打ち方を受けつける（shi/si、っ、ん）', () => {
+    const typeAll = (kana, keys) => { let pos = 0, buf = '', miss = 0, done = false; for (const k of keys) { const r = Pages.typing.typeKey(kana, pos, buf, k); if (!r.ok) { miss++; continue; } ({ pos, buf, done } = r); } return { miss, done }; };
+    for (const keys of ['shinkansenn', 'sinkannsenn', 'shinnkansenn']) eq(typeAll('しんかんせん', keys), { miss: 0, done: true }, keys);
+    for (const keys of ['issho', 'issyo', 'ixtusyo', 'iltusixyo']) eq(typeAll('いっしょ', keys), { miss: 0, done: true }, keys);
+    eq(typeAll('こんにちは', 'konnnichiha'), { miss: 0, done: true });
+    eq(typeAll('こんにちは', 'konichiha').miss > 0, true, '「ん」の前に n が1つでは足りない');
+    eq(typeAll('げんいん', 'genninn'), { miss: 0, done: true });
+    eq(typeAll('ちゅうしゃじょう', 'tyuusyazyou'), { miss: 0, done: true });
+    eq(Pages.typing.guide('しんかんせん', 0, ''), 'shinkansenn');
+    eq(Pages.typing.guide('いっしょ', 0, ''), 'issho');
+    eq(Pages.typing.guide('ふぁみりー', 0, ''), 'famiri-');
+  });
+  await t('脳トレ', '計算の答えが正しく、記録の最高を覚える', () => {
+    for (let i = 0; i < 50; i++) { const p = Pages.brain.problem(); const [a, op, b] = p.q.split(' '); eq(p.a, op === '×' ? a * b : op === '−' ? a - b : Number(a) + Number(b)); ok(p.a >= 0); }
+    const n = Pages.brain.log().length;
+    Pages.brain.record('calc', 9999);
+    eq(Pages.brain.best('calc'), 9999);
+    Pages.brain.log().splice(n);
+  });
+  await t('マインドマップ', '枝を足す・となりに足す・消す、字下げの文章にする', () => {
+    const m = Pages.mindmap.create('テスト旅行');
+    const a = Pages.mindmap.addChild(m, m.root.id, '行き先');
+    Pages.mindmap.addChild(m, a.id, '京都');
+    const b = Pages.mindmap.addSibling(m, a.id, '予算');
+    eq(Pages.mindmap.outline(m.root), 'テスト旅行\n  - 行き先\n    - 京都\n  - 予算');
+    const l = Pages.mindmap.layout(m.root);
+    const y = (id) => l.boxes.find((x) => x.n.id === id).y;
+    ok(y(m.root.id) > y(a.id) && y(m.root.id) < y(b.id), '親は子のまん中');
+    eq(Pages.mindmap.removeNode(m, a.id).id, m.root.id);
+    eq(Pages.mindmap.outline(m.root), 'テスト旅行\n  - 予算');
+    Pages.mindmap.remove(m.id);
+  });
+  await t('クローゼット', '季節に合う上下を選び、着た回数から1回あたりの値段を出す', async () => {
+    const s = Pages.closet.seasonNow();
+    const other = ['春', '夏', '秋', '冬'].find((x) => x !== s);
+    const top = Pages.closet.add({ name: 'テストシャツ', kind: 'トップス', seasons: [s], price: 3000 });
+    Pages.closet.add({ name: 'テスト季節外', kind: 'トップス', seasons: [other] });
+    const bottom = Pages.closet.add({ name: 'テストパンツ', kind: 'ボトムス', seasons: [] });
+    const mine = Pages.closet.all().filter((x) => x.name.startsWith('テスト'));
+    for (let i = 0; i < 10; i++) { const o = Pages.closet.outfit(mine); eq(o.map((x) => x.name).filter((n) => n !== 'テストパンツ').every((n) => n === 'テストシャツ'), true); ok(o.includes(bottom)); }
+    location.hash = '#closet';
+    await wait(20);
+    $(`#closet-list li[data-id="${top.id}"] [data-act="wear"]`).click();
+    top.worn.push('2026-01-01');
+    eq(Pages.closet.perWear(top), 1500);
+    mine.forEach((x) => Pages.closet.remove(x.id));
+    location.hash = '#home';
+    await wait(20);
+  });
+  await t('画面', 'すべての画面を描いても、同じIDの部品が2つできない', async () => {
+    for (const [p] of Object.values(Pages.nav.GROUPS).flat()) { try { Pages[p]?.render?.(); } catch { /* 画面が出ていないと描けないものは飛ばす */ } }
+    const ids = {};
+    document.querySelectorAll('[id]').forEach((e) => { ids[e.id] = (ids[e.id] || 0) + 1; });
+    eq(Object.keys(ids).filter((k) => ids[k] > 1), []);
+  });
   await t('ことば', '「毎週火曜に燃えるゴミ」→ 毎週くり返し・次の火曜', () => {
     const p = NLP.parse('毎週火曜に燃えるゴミ');
     eq([p.repeat, parseDate(p.date).getDay(), p.title], ['weekly', 2, '燃えるゴミ']);
